@@ -1,0 +1,75 @@
+# Public RSS feeds & official open APIs only (no headless browser scraping)
+sources:
+  # --- Frontier Papers ---
+  - name: "HuggingFace Daily Papers"
+    type: "hf_papers"
+    url: "https://huggingface.co/api/daily_papers"
+    default_category: "paper"
+    max_items: 10
+    enabled: true
+
+  - name: "ArXiv cs.AI"
+    type: "rss"
+    url: "https://export.arxiv.org/api/query?search_query=cat:cs.AI&sortBy=submittedDate&sortOrder=descending&max_results=8"
+    default_category: "paper"
+    max_items: 8
+    enabled: true
+
+  - name: "ArXiv cs.CL"
+    type: "rss"
+    url: "https://export.arxiv.org/api/query?search_query=cat:cs.CL&sortBy=submittedDate&sortOrder=descending&max_results=8"
+    default_category: "paper"
+    max_items: 8
+    enabled: true
+
+  - name: "ArXiv cs.LG"
+    type: "rss"
+    url: "https://export.arxiv.org/api/query?search_query=cat:cs.LG&sortBy=submittedDate&sortOrder=descending&max_results=8"
+    default_category: "paper"
+    max_items: 8
+    enabled: true
+
+  # --- Lab Releases & Engineering Blogs ---
+  - name: "OpenAI News"
+    type: "rss"
+    url: "https://openai.com/news/rss.xml"
+    default_category: "release"
+    max_items: 6
+    enabled: true
+
+  - name: "Anthropic News"
+    type: "rss"
+    url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml"
+    default_category: "release"
+    max_items: 6
+    enabled: true
+
+  - name: "Anthropic Engineering"
+    type: "rss"
+    url: "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml"
+    default_category: "engineering"
+    max_items: 6
+    enabled: true
+
+  - name: "Google DeepMind Blog"
+    type: "rss"
+    url: "https://deepmind.google/blog/rss.xml"
+    default_category: "release"
+    max_items: 6
+    enabled: true
+
+  - name: "HuggingFace Blog"
+    type: "rss"
+    url: "https://huggingface.co/blog/feed.xml"
+    default_category: "engineering"
+    max_items: 6
+    enabled: true
+
+  # --- Open Source AI/ML Projects (Official GitHub Search REST API) ---
+  - name: "GitHub AI/ML Trending"
+    type: "github_search"
+    url: "https://api.github.com/search/repositories"
+    query: "topic:llm stars:>=50"
+    default_category: "opensource"
+    max_items: 8
+    enabled: true

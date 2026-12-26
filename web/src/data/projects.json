@@ -1,0 +1,28 @@
+[
+  {
+    "id": "course2notebook",
+    "name": "course2notebook",
+    "tagline": "本地课程视频转结构化 KaTeX 笔记工作台：将长课时教学视频自动化提炼为带公式、知识点脉络与复习清单的 Markdown 笔记。",
+    "status": "Active · AI Workflow",
+    "techStack": ["Python", "TypeScript", "React", "KaTeX", "Gemini API", "FFmpeg"],
+    "highlights": [
+      "音视频本地预处理与关键帧抽取管线，低成本处理 1~3 小时高校专业课录像",
+      "面向理工科公式场景定制提示词与后处理校验，自动规范化行内 $...$ 与块级 $$...$$ LaTeX 数学语法",
+      "输出标准 Markdown 与结构化摘要，可直接无缝导入个人知识库与 Notebook RAG 复习"
+    ],
+    "githubUrl": "https://github.com/your-username/course2notebook"
+  },
+  {
+    "id": "tieba-fetcher",
+    "name": "tieba-fetcher",
+    "tagline": "双平台公开数据归档与 ECharts 可视化分析工具：支持增量采集、结构化存储与多维度活跃趋势交互看板。",
+    "status": "Active · Data & Visualization",
+    "techStack": ["Python", "SQLite", "React", "TypeScript", "ECharts", "Tailwind CSS"],
+    "highlights": [
+      "增量去重与断点续采归档引擎，确保历史帖子、楼层与时间线数据可长期本地留存",
+      "内置多维度统计聚合指标（时段热力分布、高频关键词、回复趋势）并输出轻量 JSON 快照",
+      "基于 ECharts 构建响应式可视化交互看板，支持时间窗口筛选与主题联动切换"
+    ],
+    "githubUrl": "https://github.com/your-username/tieba-fetcher"
+  }
+]

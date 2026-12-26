@@ -1,0 +1,84 @@
+import type { ThemeMode } from '../types';
+
+const KEYS = {
+  READ_IDS: 'ai_hub_read_ids',
+  BASKET_IDS: 'ai_hub_basket_ids',
+  HIDE_READ: 'ai_hub_hide_read',
+  THEME: 'ai_hub_theme',
+} as const;
+
+function readStringArray(key: string): string[] {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === 'string');
+  } catch {
+    return [];
+  }
+}
+
+function writeJson(key: string, value: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota or private-mode exceptions gracefully
+  }
+}
+
+export function loadReadIds(): Set<string> {
+  return new Set(readStringArray(KEYS.READ_IDS));
+}
+
+export function saveReadIds(ids: Set<string>): void {
+  writeJson(KEYS.READ_IDS, Array.from(ids));
+}
+
+export function loadBasketIds(): string[] {
+  return readStringArray(KEYS.BASKET_IDS);
+}
+
+export function saveBasketIds(ids: string[]): void {
+  writeJson(KEYS.BASKET_IDS, ids);
+}
+
+export function loadHideRead(): boolean {
+  try {
+    return localStorage.getItem(KEYS.HIDE_READ) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveHideRead(hideRead: boolean): void {
+  try {
+    localStorage.setItem(KEYS.HIDE_READ, hideRead ? 'true' : 'false');
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(KEYS.THEME);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore
+  }
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
+}
+
+export function saveTheme(theme: ThemeMode): void {
+  try {
+    localStorage.setItem(KEYS.THEME, theme);
+  } catch {
+    // Ignore
+  }
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }
+}

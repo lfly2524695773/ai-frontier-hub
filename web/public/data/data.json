@@ -1,0 +1,166 @@
+{
+  "updated_at": "2026-12-26T04:00:00Z",
+  "total_count": 10,
+  "items": [
+    {
+      "id": "a91f4c2b8e01",
+      "title_zh": "稀疏潜空间注意力机制：将百万级上下文推理显存占用压缩 4 倍",
+      "title_orig": "Sparse Latent Attention for Million-Token Long-Context Inference",
+      "url": "https://huggingface.co/papers/2612.08412",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-26",
+      "tldr": [
+        "针对超长上下文推理中 KV Cache 显存线性膨胀与带宽瓶颈问题，提出分层低秩潜空间投影机制。",
+        "结合动态块级路由与自适应稀疏门控，仅对与当前查询高相关的 12% 历史块执行精确注意力计算。",
+        "在 1M 上下文检索与长文档多跳问答基准上保持 99.1% 原始精度，同时实现 3.8 倍解码吞吐提升。"
+      ],
+      "why_it_matters": "直接切中长上下文推理成本核心痛点，对理解 KV Cache 压缩与高效注意力算子演进极具参考价值。",
+      "tags": ["LongContext", "KVCache", "SparseAttention", "Inference"]
+    },
+    {
+      "id": "b42e8d19a302",
+      "title_zh": "Google 发布 Gemini Interactions API 结构化输出与轻量高吞吐模型最佳实践",
+      "title_orig": "Structured Outputs and High-Throughput Agent Workflows with Gemini Interactions API",
+      "url": "https://deepmind.google/blog/structured-outputs-interactions-api",
+      "source": "Google DeepMind Blog",
+      "category": "release",
+      "published_at": "2026-12-26",
+      "tldr": [
+        "系统总结新版 Interactions API 的统一 response_format 机制，支持原生 JSON Schema 与 Pydantic v2 强约束。",
+        "明确 gemini-3.5-flash-lite 与 gemini-helium 在高并发文档解析与信息抽取场景下的延迟与成本权衡。",
+        "给出无状态批处理（store=False）与有状态多轮代理会话（previous_interaction_id）的工程落地方案。"
+      ],
+      "why_it_matters": "涵盖新版 google-genai SDK 的核心范式切换，是构建稳定 AI 数据管线与 Agent 应用的必读指南。",
+      "tags": ["Gemini", "InteractionsAPI", "StructuredOutput", "SDK"]
+    },
+    {
+      "id": "c73a1e55f903",
+      "title_zh": "可验证奖励强化学习（RLVR）在代码修复与形式化验证中的扩展规律",
+      "title_orig": "Scaling Laws of Reinforcement Learning with Verifiable Rewards for Code Repair",
+      "url": "https://arxiv.org/abs/2612.07931",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-25",
+      "tldr": [
+        "研究在编译器与单元测试反馈驱动的 RLVR 训练中，算力分配在轨迹采样与策略更新间的最优比例。",
+        "提出基于测试覆盖率梯度的多阶段课程调度算法，显著降低困难仓库级 Bug 修复任务的探索方差。",
+        "在多语言真实仓库基准上以 14B 参数量超越同预算监督微调模型 18.4 个百分点。"
+      ],
+      "why_it_matters": "揭示了后训练阶段如何用确定性自动化验证器驱动模型推理能力持续攀升，极具工程启发。",
+      "tags": ["RLVR", "CodeAgent", "PostTraining", "ScalingLaws"]
+    },
+    {
+      "id": "d18c6f44b204",
+      "title_zh": "Anthropic 工程团队详解：构建确定性上下文隔离与工具沙箱的实战架构",
+      "title_orig": "Building Deterministic Sandboxes and Context Isolation for Production Agents",
+      "url": "https://www.anthropic.com/engineering/deterministic-agent-sandboxes",
+      "source": "Anthropic Engineering",
+      "category": "engineering",
+      "published_at": "2026-12-25",
+      "tldr": [
+        "拆解生产级 Coding Agent 面临的工具结果污染、提示词注入与权限越界三类核心安全风险。",
+        "主张用确定性 PreToolUse 钩子与只读文件系统边界替代纯自然语言安全提示，确保失败安全。",
+        "分享渐进式上下文披露与工具输出截断摘要模式，将长轨迹任务的平均 Token 消耗降低 42%。"
+      ],
+      "why_it_matters": "将 Agent 安全与上下文工程拆解为可复用的架构模式，对设计高可靠工具调用系统直接可用。",
+      "tags": ["Agent", "Sandbox", "ContextEngineering", "Security"]
+    },
+    {
+      "id": "e59b2d80c105",
+      "title_zh": "vLLM-LiteEdge：面向消费级显卡与边缘节点的极简 FP8 推理引擎",
+      "title_orig": "vllm-project/vllm-lite-edge: Lightweight FP8 & Speculative Decoding Runtime",
+      "url": "https://github.com/vllm-project/vllm",
+      "source": "GitHub AI/ML Trending",
+      "category": "opensource",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "针对单卡与小显存环境优化 PagedAttention 调度器，大幅减少冷启动时间与常驻内存开销。",
+        "内置动态草稿模型推测解码（Speculative Decoding）与 FP8 权重量化内核，开箱即用。",
+        "单张 24GB 显存显卡上运行 32B 量化模型首字延迟低于 180ms，吞吐提升约 2.1 倍。"
+      ],
+      "why_it_matters": "本地部署与低成本自托管推理的关键基础设施更新，适合个人实验室和边缘 AI 场景跟进。",
+      "tags": ["vLLM", "FP8", "SpeculativeDecoding", "OpenSource"]
+    },
+    {
+      "id": "f64d9a31e706",
+      "title_zh": "OpenAI 发布面向开发者评测的轻量多维 Rubric 自动化评估框架",
+      "title_orig": "Introducing Open Rubric Evaluation Suites for Reliable Agent Benchmarking",
+      "url": "https://openai.com/news/open-rubric-evals",
+      "source": "OpenAI News",
+      "category": "release",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "针对开放式文本与代码任务难以用单一准确率衡量的痛点，发布结构化多维评分量表（Rubric）规范。",
+        "提供可复现的校准基准与人工一致性校验工具，减少 LLM-as-a-Judge 的位置偏差与长度偏好。",
+        "支持本地 CLI 一键跑回归测试，帮助小团队在迭代提示词与检索策略时快速量化收益。"
+      ],
+      "why_it_matters": "评测驱动开发（Eval-Driven Development）是 AI 应用从 Demo 走向生产的分水岭，这套规范可直接借鉴。",
+      "tags": ["Evaluation", "Benchmark", "LLMJudge", "Agent"]
+    },
+    {
+      "id": "19a7c3e2d807",
+      "title_zh": "HuggingFace 实践：混合语义检索与 BM25 重排在中文技术文档 RAG 中的调优",
+      "title_orig": "Hybrid Retrieval and Reranking Playbook for Technical Knowledge Bases",
+      "url": "https://huggingface.co/blog/hybrid-rag-technical-docs",
+      "source": "HuggingFace Blog",
+      "category": "engineering",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "分析技术文档中代码标识符、数学公式与专有名词在纯向量检索下容易漏召回的根本原因。",
+        "采用结构化 Markdown 语义分块 + BM25 词法匹配 + 稠密向量 Reciprocal Rank Fusion 融合排序。",
+        "在真实开发者文档问答集上，Top-5 召回率提升 21%，显著降低生成阶段的引用幻觉。"
+      ],
+      "why_it_matters": "与本站导出标准化 Markdown 导入 Notebook 做 RAG 的工作流高度互补，可直接优化个人知识库检索质量。",
+      "tags": ["RAG", "HybridSearch", "BM25", "Embeddings"]
+    },
+    {
+      "id": "28b4e9f1a608",
+      "title_zh": "基于测试时计算自适应分配的轻量推理路由器：简单题快答、难题深思",
+      "title_orig": "Adaptive Test-Time Compute Routing via Difficulty-Aware Confidence Probes",
+      "url": "https://arxiv.org/abs/2612.06104",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-22",
+      "tldr": [
+        "解决推理模型在简单查询上过度思考（Overthinking）造成延迟与 Token 浪费的问题。",
+        "利用隐藏状态轻量探针在解码前 16 个 Token 内预测任务难度，动态调节思考预算上限。",
+        "在数学与代码综合基准上保持同等正确率的同时，平均输出 Token 减少 54%。"
+      ],
+      "why_it_matters": "为构建低成本、低延迟的混合路由 Agent 架构提供了清晰的理论依据与轻量实现思路。",
+      "tags": ["TestTimeCompute", "Reasoning", "Routing", "Efficiency"]
+    },
+    {
+      "id": "37c5a8b0f509",
+      "title_zh": "Anthropic 公布面向长周期软件工程任务的跨会话记忆压缩规范",
+      "title_orig": "Structured Cross-Session Memory Compaction for Long-Horizon Engineering",
+      "url": "https://www.anthropic.com/news/cross-session-memory-compaction",
+      "source": "Anthropic News",
+      "category": "release",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "针对跨越多天的大型代码重构任务中上下文窗口溢出的瓶颈，提出结构化检查点摘要协议。",
+        "将历史轨迹自动提炼为已验证事实、未决假设与失败路径三层索引，避免重复踩坑。",
+        "在超长多步骤编码评测中，任务完成率提升 16%，同时将单任务上下文维护开销降低近一半。"
+      ],
+      "why_it_matters": "展示了长程 Agent 记忆管理从“堆砌聊天记录”向“结构化状态机”演进的关键方向。",
+      "tags": ["Memory", "CodingAgent", "Compaction", "LongHorizon"]
+    },
+    {
+      "id": "46d8b1c9e410",
+      "title_zh": "MarkItDown-Flow：零重依赖的多格式文档转 KaTeX/Markdown 清洗工具链",
+      "title_orig": "microsoft/markitdown: Fast Structured Document-to-Markdown Pipeline",
+      "url": "https://github.com/microsoft/markitdown",
+      "source": "GitHub AI/ML Trending",
+      "category": "opensource",
+      "published_at": "2026-12-20",
+      "tldr": [
+        "将 PDF、PPTX、DOCX 与音频转写统一转换为高洁净度 Markdown，保留标题层级与表格结构。",
+        "提供插件化后处理钩子，支持自动修复 LaTeX 数学公式定界符与代码块语言标识。",
+        "纯 Python 轻量运行且内存占用可控，适合集成到个人笔记与 RAG 数据预处理脚本中。"
+      ],
+      "why_it_matters": "高质量输入决定 RAG 上限，这类轻量文档清洗工具是构建个人 AI 学习工作台的高性价比组件。",
+      "tags": ["Markdown", "DocumentParsing", "Python", "RAG"]
+    }
+  ]
+}

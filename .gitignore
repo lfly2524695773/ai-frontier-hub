@@ -1,0 +1,46 @@
+# Environment variables & secrets (STRICTLY IGNORED)
+.env
+.env.*
+!.env.example
+scripts/.env
+scripts/.env.*
+!scripts/.env.example
+.env.deploy
+
+# Private keys & certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*id_ed25519*
+*id_rsa*
+
+# Python / uv
+.venv/
+scripts/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+scripts/.pytest_cache/
+.ruff_cache/
+
+# Node / Vite frontend
+node_modules/
+web/node_modules/
+dist/
+web/dist/
+web/.vite/
+*.local
+
+# Atomic write temp files & logs
+*.tmp
+data.json.tmp
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

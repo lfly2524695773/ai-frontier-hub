@@ -1,0 +1,17 @@
+{
+  "secret-hard-gate": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/check_secrets.py --antigravity-hook",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}
