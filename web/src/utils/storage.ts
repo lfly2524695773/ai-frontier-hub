@@ -1,10 +1,12 @@
-import type { ThemeMode } from '../types';
+import type { SearchMode, ThemeMode } from '../types';
 
 const KEYS = {
   READ_IDS: 'ai_hub_read_ids',
   BASKET_IDS: 'ai_hub_basket_ids',
   HIDE_READ: 'ai_hub_hide_read',
   THEME: 'ai_hub_theme',
+  SEARCH_HIGHLIGHT: 'ai_hub_search_highlight',
+  SEARCH_MODE: 'ai_hub_search_mode',
 } as const;
 
 function readStringArray(key: string): string[] {
@@ -80,5 +82,43 @@ export function saveTheme(theme: ThemeMode): void {
   }
   if (typeof document !== 'undefined') {
     document.documentElement.classList.toggle('dark', theme === 'dark');
+  }
+}
+
+export function loadSearchHighlight(): boolean {
+  try {
+    const saved = localStorage.getItem(KEYS.SEARCH_HIGHLIGHT);
+    if (saved === 'false') return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function saveSearchHighlight(enabled: boolean): void {
+  try {
+    localStorage.setItem(KEYS.SEARCH_HIGHLIGHT, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadSearchMode(): SearchMode {
+  try {
+    const saved = localStorage.getItem(KEYS.SEARCH_MODE);
+    if (saved === 'fuzzy' || saved === 'exact' || saved === 'regex') {
+      return saved;
+    }
+  } catch {
+    // Ignore
+  }
+  return 'fuzzy';
+}
+
+export function saveSearchMode(mode: SearchMode): void {
+  try {
+    localStorage.setItem(KEYS.SEARCH_MODE, mode);
+  } catch {
+    // Ignore
   }
 }

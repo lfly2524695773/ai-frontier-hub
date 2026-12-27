@@ -1,21 +1,27 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   BookOpen,
+  Highlighter,
   Layers,
   Menu,
   Moon,
   Radar,
+  Settings,
   Sun,
   Terminal,
   User,
   X,
 } from 'lucide-react';
-import type { ThemeMode } from '../types';
+import type { SearchMode, ThemeMode } from '../types';
 
 interface NavbarProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
+  searchHighlight: boolean;
+  onToggleSearchHighlight: () => void;
+  searchMode: SearchMode;
+  onSearchModeChange: (mode: SearchMode) => void;
 }
 
 const NAV_ITEMS = [
@@ -26,8 +32,49 @@ const NAV_ITEMS = [
   { to: '/about', label: '关于我', icon: User, end: false },
 ] as const;
 
-export function Navbar({ theme, onToggleTheme }: NavbarProps) {
+const SEARCH_MODE_OPTIONS: Array<{ value: SearchMode; label: string }> = [
+  { value: 'fuzzy', label: '模糊' },
+  { value: 'exact', label: '精准' },
+  { value: 'regex', label: '正则' },
+];
+
+export function Navbar({
+  theme,
+  onToggleTheme,
+  searchHighlight,
+  onToggleSearchHighlight,
+  searchMode,
+  onSearchModeChange,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!settingsOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        settingsContainerRef.current &&
+        !settingsContainerRef.current.contains(event.target as Node)
+      ) {
+        setSettingsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSettingsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [settingsOpen]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/85">
@@ -71,6 +118,148 @@ export function Navbar({ theme, onToggleTheme }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-1.5">
+          {/* Top-right Settings Popover */}
+          <div ref={settingsContainerRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setSettingsOpen((prev) => !prev)}
+              aria-label="站点设置"
+              aria-expanded={settingsOpen}
+              aria-haspopup="dialog"
+              title="站点设置"
+              className={[
+                'inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors',
+                settingsOpen
+                  ? 'border-indigo-500/60 bg-indigo-50 text-indigo-600 dark:border-indigo-400/50 dark:bg-indigo-500/15 dark:text-indigo-300'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100',
+              ].join(' ')}
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+
+            {settingsOpen && (
+              <div
+                role="dialog"
+                aria-label="显示与搜索设置"
+                className="absolute top-full right-0 z-50 mt-2 w-72 rounded-xl border border-zinc-200/90 bg-white p-3.5 shadow-lg ring-1 ring-black/5 dark:border-zinc-800 dark:bg-zinc-900 dark:ring-white/5"
+              >
+                <div className="mb-3 flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
+                  <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    显示与搜索设置
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSettingsOpen(false)}
+                    aria-label="关闭设置"
+                    className="rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                <div className="space-y-3.5">
+                  {/* Toggle: Search Highlight */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-100">
+                        <Highlighter className="h-3.5 w-3.5 text-amber-500" />
+                        <span>搜索结果文本高亮</span>
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+                        速查表搜索时高亮标出匹配的文字与代码片段
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={searchHighlight}
+                      aria-label="切换搜索结果文本高亮"
+                      onClick={onToggleSearchHighlight}
+                      className={[
+                        'relative mt-0.5 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500/40 focus:outline-none',
+                        searchHighlight ? 'bg-indigo-600 dark:bg-indigo-500' : 'bg-zinc-300 dark:bg-zinc-700',
+                      ].join(' ')}
+                    >
+                      <span
+                        className={[
+                          'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform',
+                          searchHighlight ? 'translate-x-4.5' : 'translate-x-1',
+                        ].join(' ')}
+                      />
+                    </button>
+                  </div>
+
+                  {/* Quick Sync: Default Search Mode */}
+                  <div className="space-y-1.5 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-zinc-800 dark:text-zinc-100">
+                        速查表搜索模式
+                      </span>
+                      <span className="font-mono text-[10px] text-zinc-400">
+                        {searchMode === 'fuzzy'
+                          ? '默认'
+                          : searchMode === 'exact'
+                            ? '字面'
+                            : 'RegExp'}
+                      </span>
+                    </div>
+                    <div
+                      role="radiogroup"
+                      aria-label="速查表搜索模式"
+                      className="grid grid-cols-3 gap-1 rounded-lg border border-zinc-200/80 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950"
+                    >
+                      {SEARCH_MODE_OPTIONS.map((opt) => {
+                        const active = searchMode === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => onSearchModeChange(opt.value)}
+                            className={[
+                              'rounded-md py-1 text-[11px] font-medium transition-colors',
+                              active
+                                ? 'bg-zinc-900 text-white shadow-2xs dark:bg-zinc-100 dark:text-zinc-950'
+                                : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
+                            ].join(' ')}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Quick Sync: Theme */}
+                  <div className="flex items-center justify-between border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                    <span className="text-xs font-medium text-zinc-800 dark:text-zinc-100">
+                      深色外观
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={theme === 'dark'}
+                      aria-label="切换深色外观"
+                      onClick={onToggleTheme}
+                      className={[
+                        'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500/40 focus:outline-none',
+                        theme === 'dark' ? 'bg-indigo-600 dark:bg-indigo-500' : 'bg-zinc-300 dark:bg-zinc-700',
+                      ].join(' ')}
+                    >
+                      <span
+                        className={[
+                          'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform',
+                          theme === 'dark' ? 'translate-x-4.5' : 'translate-x-1',
+                        ].join(' ')}
+                      />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={onToggleTheme}

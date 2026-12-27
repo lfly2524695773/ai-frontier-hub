@@ -19,4 +19,9 @@ export default defineConfig({
       },
     },
   },
+  server: {
+  host: '127.0.0.1',
+  port: 5173,
+  open: true, // 启动后自动在浏览器打开页面，不用手动复制网址
+  },
 });

@@ -6,6 +6,8 @@ export type DateRangeFilter = 'all' | 'today' | '3d' | '7d' | '30d' | string;
 
 export type ThemeMode = 'light' | 'dark';
 
+export type SearchMode = 'fuzzy' | 'exact' | 'regex';
+
 export interface FeedItem {
   id: string;
   title_zh: string;

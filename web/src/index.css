@@ -144,3 +144,21 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(113, 113, 122, 0.55);
 }
+
+/* Search match highlight (works seamlessly across prose, inline code & hljs spans) */
+mark.search-highlight {
+  background-color: rgba(251, 191, 36, 0.45);
+  color: #18181b;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+  padding: 0;
+  font-weight: inherit;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.dark mark.search-highlight {
+  background-color: rgba(251, 191, 36, 0.32);
+  color: #fef3c7;
+  box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+}

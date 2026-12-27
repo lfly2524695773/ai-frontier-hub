@@ -1,4 +1,4 @@
-import { isValidElement, useState, type ReactNode } from 'react';
+import { isValidElement, useMemo, useState, type ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -6,10 +6,14 @@ import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import { Check, Copy } from 'lucide-react';
 import { copyToClipboard } from '../utils/markdownExporter';
+import { rehypeSearchHighlight } from '../utils/rehypeSearchHighlight';
+import type { SectionSearchPlan } from '../utils/searchMatcher';
 
 interface MarkdownRendererProps {
   content: string;
   className?: string;
+  highlightPlan?: SectionSearchPlan | null;
+  highlightEnabled?: boolean;
 }
 
 function extractPlainText(node: ReactNode): string {
@@ -76,7 +80,21 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   );
 }
 
-export function MarkdownRenderer({ content, className = '' }: MarkdownRendererProps) {
+export function MarkdownRenderer({
+  content,
+  className = '',
+  highlightPlan = null,
+  highlightEnabled = false,
+}: MarkdownRendererProps) {
+  const rehypePlugins = useMemo(() => {
+    const base: Array<unknown> = [rehypeKatex, rehypeHighlight];
+    if (highlightEnabled && highlightPlan && highlightPlan.compiled.isActive) {
+      base.push([rehypeSearchHighlight, { plan: highlightPlan }]);
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return base as any;
+  }, [highlightEnabled, highlightPlan]);
+
   return (
     <div
       className={[
@@ -90,7 +108,7 @@ export function MarkdownRenderer({ content, className = '' }: MarkdownRendererPr
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex, rehypeHighlight]}
+        rehypePlugins={rehypePlugins}
         components={{
           pre({ children }) {
             return <CodeBlock>{children}</CodeBlock>;
