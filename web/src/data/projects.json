@@ -10,7 +10,7 @@
       "面向理工科公式场景定制提示词与后处理校验，自动规范化行内 $...$ 与块级 $$...$$ LaTeX 数学语法",
       "输出标准 Markdown 与结构化摘要，可直接无缝导入个人知识库与 Notebook RAG 复习"
     ],
-    "githubUrl": "https://github.com/your-username/course2notebook"
+    "githubUrl": "https://github.com/lfly2524695773/course2notebook"
   },
   {
     "id": "tieba-fetcher",
@@ -23,6 +23,6 @@
       "内置多维度统计聚合指标（时段热力分布、高频关键词、回复趋势）并输出轻量 JSON 快照",
       "基于 ECharts 构建响应式可视化交互看板，支持时间窗口筛选与主题联动切换"
     ],
-    "githubUrl": "https://github.com/your-username/tieba-fetcher"
+    "githubUrl": "https://github.com/lfly2524695773/tieba-fetcher"
   }
 ]

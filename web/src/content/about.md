@@ -2,7 +2,7 @@
 name: AI Frontier Builder
 role: 计算机科学背景 · AI 应用与全栈工程方向
 domain: node.lfly520.top
-github: https://github.com/your-username
+github: https://github.com/lfly2524695773
 stack: [Python, TypeScript, React, Tailwind CSS, Vite, Pydantic, Gemini API, PyTorch, Linux]
 ---
 
