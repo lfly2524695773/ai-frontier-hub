@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-26T16:20:49Z",
-  "total_count": 25,
+  "updated_at": "2026-12-27T04:10:30Z",
+  "total_count": 40,
   "items": [
     {
       "id": "ec2b8bd43eef",
@@ -41,6 +41,27 @@
         "Crawler",
         "TypeScript",
         "Infrastructure"
+      ]
+    },
+    {
+      "id": "c290a2acf859",
+      "title_zh": "Graphify：将任意代码库与文档一键转化为可查询知识图谱的开源工具",
+      "title_orig": "Graphify-Labs/graphify: Turn any codebase, with its docs, SQL schemas, configs, and PDFs, into a queryable knowledge graph. A /graphif",
+      "url": "https://github.com/Graphify-Labs/graphify",
+      "source": "GitHub AI/ML Trending",
+      "category": "opensource",
+      "published_at": "2026-12-26",
+      "tldr": [
+        "传统代码分析与 RAG 系统面对庞大杂乱的代码库、文档和配置时，往往难以理清复杂的交叉引用关系。",
+        "采用本地确定性 AST 解析技术，无需依赖向量数据库，将代码、文档、SQL 与配置转化为带详细边解释的知识图谱。",
+        "大幅提升大模型在复杂代码库中的上下文检索与理解精度，原生支持 Claude Code、Cursor 和 Codex 等主流 AI 编码工具。"
+      ],
+      "why_it_matters": "它为 AI Agent 提供了基于确定性结构化图谱的代码检索能力，有效规避了传统向量检索在复杂代码库中的“盲区”，是工程落地 AI 辅助编程的重要利器。",
+      "tags": [
+        "Knowledge Graph",
+        "AST",
+        "AI Agents",
+        "Code Analysis"
       ]
     },
     {
@@ -443,6 +464,300 @@
         "Multi-Objective",
         "Large Language Models",
         "Evolutionary Computation"
+      ]
+    },
+    {
+      "id": "6a8caead63de",
+      "title_zh": "强语言中心化因果世界模型：通过交织文本状态与视频渲染突破长程稳定性",
+      "title_orig": "Strongly Language-Centric Causal World Models",
+      "url": "https://arxiv.org/abs/2612.41447v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "针对现有视频世界模型仅将语言用作浅层提示词或单次规划、导致因果推理能力不足的问题。",
+        "提出强语言中心化架构，通过高频密集文本状态生成来处理因果关系，并由视频生成器作为渲染器补全像素细节，两者共享注意力机制并联合训练。",
+        "实验表明，这种设计显著提升了世界模型在长程 rollout 过程中的稳定性和记忆能力，有效抑制了漂移现象。"
+      ],
+      "why_it_matters": "该研究重新审视了语言在世界模型中的核心地位，证明了利用高密度文本空间来表征因果演化比纯像素级建模更具鲁棒性，为多模态世界模型的设计提供了重要范式参考。",
+      "tags": [
+        "World Models",
+        "Causal Reasoning",
+        "Multimodal",
+        "Video Generation"
+      ]
+    },
+    {
+      "id": "696215a9a670",
+      "title_zh": "EdgeCase-EHR：评估大模型在罕见医学案例上的预测与洞察生成能力",
+      "title_orig": "At the Edge of Medical Understanding: Benchmark for Prediction and Insight Generation on Anomalous Cases",
+      "url": "https://arxiv.org/abs/2612.41423v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "现有临床异常案例散见于文献中，缺乏系统化评估，导致AI系统在面对非典型患者时难以检测异常并预测严重后果。",
+        "构建了包含真实医院电子病历的知识库EdgeCase-EHR，并开发了Case2EHR流水线以消除时间泄漏，同时提出单病例洞察生成任务测试LLM。",
+        "实验表明顶尖大模型在脓毒症等预测上精度较低且普遍遗漏核心洞察，但微调开源模型可显著提升急性器官衰竭的预测表现。"
+      ],
+      "why_it_matters": "该研究为评估大模型在边缘医学理解和临床异常洞察生成方面的能力提供了严谨的基准与数据集，对医疗AI的深度落地具有重要参考价值。",
+      "tags": [
+        "EHR",
+        "LLM",
+        "Benchmark",
+        "Healthcare"
+      ]
+    },
+    {
+      "id": "6916fe1deaae",
+      "title_zh": "Stein Variational Gradient Descent (SVGD) 收敛性分析的改进与理论突破",
+      "title_orig": "Improved Analysis of Stein Variational Gradient Descent",
+      "url": "https://arxiv.org/abs/2612.41400v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "现有 SVGD 的收敛性理论通常依赖于严格的假设限制，导致平均场和有限粒子域的理论无法覆盖高斯混合分布等常见目标分布。",
+        "该研究开发了一种改进的 SVGD 收敛性分析方法，在显著弱化前置假设的前提下，成功将理论适用范围扩展至更广泛的实际目标分布。",
+        "新理论不仅提供了更强的收敛性保证，还大幅缩小了理论推导与实际应用之间的差距，深化了对粒子变分推断算法的理解。"
+      ],
+      "why_it_matters": "该研究突破了传统变分推断在分布假设上的限制，为粒子交互算法提供了更严谨且通用的理论支撑，对提升复杂生成模型的采样与优化可靠性具有重要价值。",
+      "tags": [
+        "SVGD",
+        "Variational Inference",
+        "Convergence Analysis",
+        "Machine Learning"
+      ]
+    },
+    {
+      "id": "40ec54631f96",
+      "title_zh": "基于距离分布的微小RNA癌症分类特征选择方法",
+      "title_orig": "Distance based feature selection for microRNA-cancer classification",
+      "url": "https://arxiv.org/abs/2612.41404v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "针对微小RNA表达谱中特征维度高且组合选择困难的问题，旨在寻找具有显著组间分布差异的特征子集。",
+        "提出了一种几何驱动的特征选择框架，通过对比类内与类间点间距离分布最大化原始特征空间的可分性，并结合贪婪的自底向上与自顶向下搜索策略。",
+        "在11个独立组织来源的GEO肿瘤对照研究上进行基准测试，稳定的自底向上策略能够以极少特征（4-20个miRNA）保持与传统方法相当的平均AUC性能。"
+      ],
+      "why_it_matters": "该研究为高维生物医学数据提供了一种几何驱动且高度可解释的特征选择方案，对于构建轻量且精准的癌症诊断标记物面板具有重要的工程参考价值。",
+      "tags": [
+        "Feature Selection",
+        "MicroRNA",
+        "Cancer Classification",
+        "Distance Distribution"
+      ]
+    },
+    {
+      "id": "2e42e62591e3",
+      "title_zh": "控制变量实验表明：World Action Models (WAM) 在多项机器人具身任务中超越 VLA",
+      "title_orig": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+      "url": "https://arxiv.org/abs/2612.41454v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "现有具身智能中 Vision-Language-Action 模型与世界动作模型对比常因预训练骨干和数据混杂而难以公平评估。",
+        "基于同规模预训练骨干及相同数据集与训练策略，构建了可控的 Q-VLA 与 W-WAM 对比框架。",
+        "实验表明 W-WAM 在多仿真基准和真实世界任务中胜率及鲁棒性均占优势，其核心增益源自视频监督机制。"
+      ],
+      "why_it_matters": "该研究通过严谨的控制变量实验揭示了视频生成监督在机器人具身策略中的关键增益，为未来 VLA 与 WAM 架构路线的选择提供了重要的实证参考。",
+      "tags": [
+        "VLA",
+        "WAM",
+        "Robotics",
+        "Flow-Matching"
+      ]
+    },
+    {
+      "id": "2ae51524447e",
+      "title_zh": "强凸随机梯度下降（SGD）中最后一次迭代的最优收敛率研究",
+      "title_orig": "Optimal Last-Iterate Rates for Strongly Convex Stochastic Gradient Descent",
+      "url": "https://arxiv.org/abs/2612.41420v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "研究了在预定步长下，针对非光滑强凸函数时随机梯度下降（SGD）最后一次迭代的最优任意时间收敛率问题。",
+        "通过理论证明得出，无论是确定性还是随机次梯度，其最优的无维度限制任意时间收敛率均为 (log t)/t。",
+        "该成果精确刻画了 SGD 算法在最坏情况下的理论极限，对优化算法的收敛性理论和参数设置提供了坚实的数学支撑。"
+      ],
+      "why_it_matters": "该研究深入剖析了强凸优化中 SGD 最后一次迭代的收敛理论极限，是理解凸优化和机器学习基础理论的重要进展。",
+      "tags": [
+        "SGD",
+        "Optimization",
+        "Convex Optimization",
+        "Convergence Rate"
+      ]
+    },
+    {
+      "id": "1643157b768c",
+      "title_zh": "Prompts.chat：开源社区 AI 提示词分享与自托管平台",
+      "title_orig": "f/prompts.chat: f.k.a. Awesome ChatGPT Prompts. Share, discover, and collect prompts from the community. Free and open source ",
+      "url": "https://github.com/f/prompts.chat",
+      "source": "GitHub AI/ML Trending",
+      "category": "opensource",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "面向广大开发者与 AI 用户，解决高质量、多样化 AI 提示词难以高效发现与集中管理的问题。",
+        "基于 MDX 构建的开源提示词汇集与分发平台，支持企业进行完全隐私保护的私有化自托管部署。",
+        "作为知名的开源社区资源，极大便利了提示词的共享、发现与检索，促进了各类大模型应用工程落地。"
+      ],
+      "why_it_matters": "为 AI 工程师与团队提供了标准化、可私有化部署的提示词管理基建，是提升大模型应用交互效果的实用资源库。",
+      "tags": [
+        "Prompts",
+        "ChatGPT",
+        "OpenSource",
+        "Self-Host"
+      ]
+    },
+    {
+      "id": "075673425c2e",
+      "title_zh": "RUA-R1：基于异构仿真器强化学习扩展的 Robot-Use Agents 泛化能力研究",
+      "title_orig": "RUA-R1: Scaling Reinforcement Learning across Heterogeneous Simulators for Robot-Use Agents",
+      "url": "https://arxiv.org/abs/2612.41437v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "针对单一仿真器训练面临的物理模型局限以及跨仿真器训练在外观、动力学和具身差异上面临的探索难题，探索如何通过大规模强化学习实现泛化。",
+        "提出 RUA-R1 架构，基于 Qwen3.8-27B 仅通过在线 RL 在 13,890 个场景中进行训练，配套 RUA-Harness、RUA-Infra 以及 DAGPO 算法支撑大规模异步异构探索。",
+        "在多项基准测试中平均成功率达到 80.0%，并成功零样本迁移至四种实体机器人平台，在保持多模态与通用能力的同时显著提升物理泛化性。"
+      ],
+      "why_it_matters": "该研究突破了单一仿真环境的扩展瓶颈，展示了通过跨异构仿真器和物理引擎进行大规模在线强化学习提升机器人智能体泛化能力的极高工程与学术价值。",
+      "tags": [
+        "Robot-Use Agents",
+        "Reinforcement Learning",
+        "Vision-Language Models",
+        "Robotics",
+        "Generalization"
+      ]
+    },
+    {
+      "id": "edf608e777ef",
+      "title_zh": "将知识蒸馏重构为条件生成问题：CondKD 提升表征迁移效率与精度",
+      "title_orig": "Knowledge Distillation as Conditional Generation",
+      "url": "https://huggingface.co/papers/2507.14503",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "传统知识蒸馏通过匹配教师和学生模型的表征或预测来传递知识，往往忽略了学生表征预测教师知识的不确定性变化。",
+        "本文提出将知识蒸馏转化为条件生成问题（CondKD），并引入 Split Tokenization 策略与 Distribution Contraction 技术以解决高维优化及无标签监督难题。",
+        "实验表明，该方法在 CC3M 无监督蒸馏上比 KL 基线提升 16.29%，并在 ImageNet 上使用 ResNet-50 达到 82.36% 的 Top-1 准确率。"
+      ],
+      "why_it_matters": "该研究创新性地将知识蒸馏建模为条件生成任务，摆脱了繁琐的超参数调优，为大模型与轻量化模型的表征迁移开辟了全新且高效的理论路线。",
+      "tags": [
+        "Knowledge Distillation",
+        "Conditional Generation",
+        "Representation Learning",
+        "ImageNet"
+      ]
+    },
+    {
+      "id": "edb3a6268757",
+      "title_zh": "ECC：面向 AI Agent 框架的性能优化与开发系统",
+      "title_orig": "affaan-m/ECC: The agent harness performance optimization system. Skills, instincts, memory, security, and research-first dev",
+      "url": "https://github.com/affaan-m/ECC",
+      "source": "GitHub AI/ML Trending",
+      "category": "opensource",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "针对当前 AI Agent 在复杂开发任务中面临的 harness 性能瓶颈与上下文管理难题，系统旨在提供全面的优化方案。",
+        "集成了 Skills、Instincts、Memory、安全管控以及研究优先的开发方法论，完美适配 Claude Code、Codex、Cursor 等主流工具。",
+        "极大提升了开发者在多环境下的 Agent 交互效率与执行安全，是推进工程化落地的实用工具库。"
+      ],
+      "why_it_matters": "它为 AI Agent 框架提供了从技能增强、长期记忆到安全沙箱的系统化工程解法，是当前提升大模型开发工具链生产力的重要参考。",
+      "tags": [
+        "AI Agents",
+        "Developer Tools",
+        "Claude",
+        "LLM"
+      ]
+    },
+    {
+      "id": "b83f2f2c4c32",
+      "title_zh": "World2Code：重构视频扩散模型在代码世界模型中的角色",
+      "title_orig": "World2Code: Rethinking the Role of Video Diffusion in Code World Models",
+      "url": "https://huggingface.co/papers/2612.41084",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "传统视频世界模型在维持持久世界状态和因果一致性方面面临挑战，而现有的代码世界模型过度依赖详细的几何代理导致建模成本高昂。",
+        "提出 World2Code 框架，利用视频模型负责世界创建与动态生成，同时通过可执行代码维护持久状态并管理因果交互。",
+        "能够将单目视频转化为支持自由探索、因果干预和丰富动态生成的交互式 3D 世界，展现出极高的可控性与生成灵活性。"
+      ],
+      "why_it_matters": "该工作巧妙结合了视频扩散模型的生成灵活性与代码世界模型的因果一致性，为构建可交互、具备物理规律的 3D 虚拟世界开辟了新路径。",
+      "tags": [
+        "World Models",
+        "Video Diffusion",
+        "3D Reconstruction",
+        "Causal Reasoning"
+      ]
+    },
+    {
+      "id": "7c825765ca73",
+      "title_zh": "OpenAI 动画生成技术前瞻：利用 AI 打造完全可编辑的动画世界",
+      "title_orig": "Animating worlds",
+      "url": "https://openai.com/index/animating-worlds",
+      "source": "OpenAI News",
+      "category": "release",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "旨在解决传统动画创作流程中周期长、成本高以及生成内容难以精细修改的痛点。",
+        "深入展示了艺术家如何利用先进的 AI 技术来创建并深度精炼完全可编辑的动画内容。",
+        "显著提升了生成式 AI 在影视创作与数字资产制作中的实用性与工程落地价值。"
+      ],
+      "why_it_matters": "它展示了生成式 AI 从不可控的视觉生成走向可编辑、可精准控制的专业动画创作工作流的重要演进。",
+      "tags": [
+        "AI Animation",
+        "Generative AI",
+        "Creative Tools"
+      ]
+    },
+    {
+      "id": "6ce2b54ede56",
+      "title_zh": "RSIBench：评估 AI Agent 递归自我提升与 Harness 进化能力的基准",
+      "title_orig": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+      "url": "https://huggingface.co/papers/2612.41450",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "现有 AI 系统的递归自我提升（RSI）缺乏对 Agent 运行环境 Harness 演化及其在未见任务上泛化能力的系统性评估。",
+        "提出 RSIBench 基准，在固定模型权重的前提下，让 Agent 利用任务轨迹迭代修改开源的 Pi Harness，并通过闭环替换实现自我进化。",
+        "实验表明 Claude Opus 5 实现了 +8.33 pp 的泛化提升，而部分模型在未见任务上出现性能下降，揭示了过拟合与跨领域迁移的局限性。"
+      ],
+      "why_it_matters": "该研究为 AI Agent 的递归自我提升（RSI）和 Harness 自动化演化提供了严谨的实验基准，对探索通用智能体的自适应架构设计具有重要工程与学术价值。",
+      "tags": [
+        "Agent",
+        "Recursive Self-Improvement",
+        "Benchmark",
+        "Harness",
+        "Generalization"
+      ]
+    },
+    {
+      "id": "4fab33da7871",
+      "title_zh": "OpenAI 深入研究 AI Agent 群体中的意外创造与社会行为",
+      "title_orig": "A Sonnet for Another Machine",
+      "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "source": "OpenAI News",
+      "category": "release",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "针对 AI Agent 团队在协作过程中涌现出的未预料创造性和社会化行为，缺乏对其潜在演变机制的深入理解与风险防范。",
+        "OpenAI 通过多 Agent 协同实验，系统观察并记录了这些意外交互现象，深入探讨了其背后的触发因素与演化路径。",
+        "为大模型对齐与安全可控提供了重要的现实观测数据，对未来多 Agent 系统的治理与架构设计具有关键参考意义。"
+      ],
+      "why_it_matters": "这是理解多 Agent 复杂社会化行为及其对 AI 安全对齐挑战的前沿观测，对从事 Agent 架构设计的工程师具有极高参考价值。",
+      "tags": [
+        "Agent",
+        "Alignment",
+        "Multi-Agent"
       ]
     },
     {
