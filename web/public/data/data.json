@@ -1,7 +1,28 @@
 {
-  "updated_at": "2026-12-27T04:10:30Z",
-  "total_count": 40,
+  "updated_at": "2026-12-28T02:35:15Z",
+  "total_count": 55,
   "items": [
+    {
+      "id": "626a9cf1fa76",
+      "title_zh": "Gemini 引入专用的密码分析安全防护机制",
+      "title_orig": "Dedicated cryptanalysis safeguards for Gemini",
+      "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+      "source": "Google DeepMind Blog",
+      "category": "release",
+      "published_at": "2026-12-27",
+      "tldr": [
+        "针对大语言模型在密码分析等敏感领域可能带来的安全隐患与滥用风险，Google DeepMind 推出了一项专为 Gemini 设计的安全防护措施。",
+        "通过建立专门的密码分析过滤与检测架构，有效识别并拦截模型在密码学漏洞挖掘、高风险代码攻击等方面的滥用请求。",
+        "该机制显著增强了 Gemini 在高风险安全敏感场景下的防御能力，平衡了模型通用能力与企业级合规安全的落地需求。"
+      ],
+      "why_it_matters": "这是大模型安全治理在密码学和攻防对抗细分领域的重要工程实践，为高风险 AI 能力边界控制提供了极具参考价值的范本。",
+      "tags": [
+        "Gemini",
+        "Safety",
+        "Security",
+        "DeepMind"
+      ]
+    },
     {
       "id": "ec2b8bd43eef",
       "title_zh": "NousResearch 开源 Hermes Agent：打造持续演进的智能 AI Agent",
@@ -467,6 +488,27 @@
       ]
     },
     {
+      "id": "6b27cc81114a",
+      "title_zh": "CADFlow：通过专业 CAD 工作流评估多模态 Agent 在生产力任务中的表现",
+      "title_orig": "CADFlow: Evaluating Multimodal Agents on Productivity Tasks via Professional CAD Workflows",
+      "url": "https://arxiv.org/abs/2612.41332v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "现有 CAD 基准测试多聚焦于简单零件与孤立操作，无法有效评估多模态 Agent 在专业工作流中的可靠性。",
+        "提出 CADFlow 基准测试，包含跨越机械、建筑和 PCB 等五个领域的 130 个专业 CAD 任务，要求 Agent 在原生环境中协调长周期工具使用。",
+        "对十二个前沿模型的实验表明，最强模型仅获得 71.93 分，多数得分低于 50，暴露出其在长周期工作流和制造要求上的不足。"
+      ],
+      "why_it_matters": "该研究填补了多模态 Agent 在复杂空间推理与长周期专业生产力工具链评估上的空白，为工程领域 Agent 的研发提供了严苛的测试标准。",
+      "tags": [
+        "Multimodal Agent",
+        "CADFlow",
+        "Visual-Spatial Reasoning",
+        "Benchmark"
+      ]
+    },
+    {
       "id": "6a8caead63de",
       "title_zh": "强语言中心化因果世界模型：通过交织文本状态与视频渲染突破长程稳定性",
       "title_orig": "Strongly Language-Centric Causal World Models",
@@ -548,6 +590,27 @@
         "MicroRNA",
         "Cancer Classification",
         "Distance Distribution"
+      ]
+    },
+    {
+      "id": "3a45fd3d47da",
+      "title_zh": "DemenCare：面向失智症非正式照顾者支持的 LLM 评估框架与指标",
+      "title_orig": "DemenCare: Caregiver-Centric Metrics and Pilot Evaluation for Informal Dementia Caregiver Support",
+      "url": "https://arxiv.org/abs/2612.41344v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "tldr": [
+        "现有大模型医疗评估侧重临床准确性与检索忠实度，忽略了居家照护中对情绪敏感、可落地性和通俗易懂的实际需求。",
+        "提出了 DemenCare 评估框架，从安全、可操作性、同理心、清晰度和依据性五个维度定义了十项照顾者中心指标。",
+        "人工评测表明 AI 回复在多数维度优于同行互助文本，但 RAG 虽提升了阅读水平却未能显著增强同理心与危机应对能力。"
+      ],
+      "why_it_matters": "该研究指出了传统医疗 RAG 评估在垂直人文关怀场景下的局限性，为构建具备同理心与可操作性的垂直领域 Agent 提供了重要的评估框架与评测基准。",
+      "tags": [
+        "LLM",
+        "Evaluation",
+        "Healthcare",
+        "RAG"
       ]
     },
     {
@@ -761,6 +824,27 @@
       ]
     },
     {
+      "id": "45972c2a4bbe",
+      "title_zh": "LLM 审稿人会偏爱 AI 重写的论文吗？基于 AIRBench 评测基准的实证研究",
+      "title_orig": "Do LLM Reviewers Favor LLM-Rewritten Papers? Evidence from Neutral and Acceptance-Maximizing Rewrites",
+      "url": "https://huggingface.co/papers/2612.41229",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "探讨了在科研论文撰写与评审中广泛使用大模型带来的公平性问题，即 LLM 审稿人是否会盲目偏爱 AI 重写的文稿。",
+        "构建了包含 117 篇经典论文及中性润色与追求录用最大化重写版本的匹配基准 AIRBench，并利用五款主流大模型开展了大规模交叉审稿实验。",
+        "结果显示 AI 重写文稿获得了微弱的胜率优势，且最大化录用重写通过夸大贡献换取了更高评分，凸显了当前 AI 审稿机制对证据绑定的缺失。"
+      ],
+      "why_it_matters": "揭示了 AI 辅助学术评审中存在的偏见与系统性漏洞，对未来规范科研写作、优化学术大模型评审机制具有重要警示与指导意义。",
+      "tags": [
+        "LLM",
+        "Peer Review",
+        "Benchmark",
+        "Fairness"
+      ]
+    },
+    {
       "id": "19a7c3e2d807",
       "title_zh": "HuggingFace 实践：混合语义检索与 BM25 重排在中文技术文档 RAG 中的调优",
       "title_orig": "Hybrid Retrieval and Reranking Playbook for Technical Knowledge Bases",
@@ -782,6 +866,131 @@
       ]
     },
     {
+      "id": "003a62426067",
+      "title_zh": "PhysBarrier-WM：无除法多胞胎控制屏障与结构保持在线世界模型",
+      "title_orig": "PhysBarrier-WM: Division-Free Polytope Control Barriers, Stateless Antithetic Dithering, and Structure-Preserving Online World Models",
+      "url": "https://huggingface.co/papers/2612.41052",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "针对 GPU 并行接触丰富操作中量化阶梯幻觉、QP 滤波器除法导致线程束分化以及固定模型屏障卡死这三个耦合失效模式。",
+        "提出三层控制与安全屏障架构，包含无状态对抗抖动去除 4-bit 偏差、单 Triton 核运行的无除法 Primal-KKT 多胞胎离散控制屏障滤波器，以及保持零雅可比矩阵的因果自适应世界模型。",
+        "实现高达 835.4x 至 3329.8x 的加速比，在 3D ManiSkill3 和 GPUDrive_mini 上显著提升 OOD 场景的安全成功率，无需重新训练即可保护冻结的扩散策略。"
+      ],
+      "why_it_matters": "该工作通过底层算法和 Triton 内核优化，彻底解决了机器人 GPU 并行接触操作中的安全屏障与 QP 求解瓶颈，为具身智能的高频实时安全控制提供了突破性的工程实现范式。",
+      "tags": [
+        "World Model",
+        "Robotics",
+        "Triton",
+        "Control Barrier",
+        "Manipulation"
+      ]
+    },
+    {
+      "id": "f0d10c283149",
+      "title_zh": "OpenAI 宣布在加拿大设立新办事处并开启本地招聘",
+      "title_orig": "Opening an OpenAI Office in Canada",
+      "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+      "source": "OpenAI News",
+      "category": "release",
+      "published_at": "2026-12-22",
+      "tldr": [
+        "为拓展全球业务并深化本地合作，OpenAI 宣布在加拿大多伦多设立全新办事处，并正式启动本地人才招聘。",
+        "新办事处将贴近加拿大当地的 AI 生态，进一步支持当地企业将大模型技术融入实际业务流程。",
+        "展示了加拿大本土企业如何利用 OpenAI 的先进 AI 技术来优化库存管理以及高效审查财务文档。"
+      ],
+      "why_it_matters": "标志着 OpenAI 进一步加速全球化战略布局，展示了 AI 技术在库存管理和金融文档审查等垂直领域的深度落地实践。",
+      "tags": [
+        "OpenAI",
+        "Enterprise AI",
+        "Global Expansion"
+      ]
+    },
+    {
+      "id": "bcb138e27759",
+      "title_zh": "OpenAI Safety Cases 方法论最新进展：对齐、容器化与监控评估机制",
+      "title_orig": "An update on OpenAI’s approach to safety cases",
+      "url": "https://openai.com/index/openai-safety-cases-update",
+      "source": "OpenAI News",
+      "category": "release",
+      "published_at": "2026-12-22",
+      "tldr": [
+        "OpenAI 面对日益复杂的模型安全挑战，需要明确的方法来决定何时启动或暂停大规模模型训练。",
+        "通过采用 Safety Cases 机制，系统化评估模型在对齐、容器化边界控制以及全生命周期监控方面的表现。",
+        "提升了前沿大模型研发过程中的安全透明度与可控性，为高风险 AI 训练决策提供了工程化治理框架。"
+      ],
+      "why_it_matters": "该进展展示了顶尖 AI 实验室在超大规模模型研发中如何将安全性指标转化为可执行的工程决策，对构建可信 AI 治理体系具有重要参考价值。",
+      "tags": [
+        "Safety",
+        "Alignment",
+        "Governance",
+        "OpenAI"
+      ]
+    },
+    {
+      "id": "ad87bbf588e5",
+      "title_zh": "自适应梯度下降算法突破 Silver Rate 速率界限",
+      "title_orig": "Adaptive Gradient Descent Breaks the Silver Rate",
+      "url": "https://huggingface.co/papers/2612.38130",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-22",
+      "tldr": [
+        "传统光滑凸优化中确定性步长策略的收敛速率存在理论上限（即 Silver Rate），寻找更优的自适应步长策略是优化理论中的核心难题。",
+        "提出了一种确定性自适应步长策略与递归组合框架，在每次迭代仅需一次一阶预言机评估的前提下实现更优收敛率。",
+        "实现了 O(T^{-51/40}) 的最后迭代目标误差，在最坏情况下的预言机复杂度上与预定梯度下降形成了多项式级分离。"
+      ],
+      "why_it_matters": "该研究在理论优化领域突破了长期存在的 Silver Stepsize 速率上限，为一阶梯度下降算法的设计提供了全新的数学视角与递归组合工具。",
+      "tags": [
+        "Optimization",
+        "Gradient Descent",
+        "Convex Minimization",
+        "Adaptive Stepsize"
+      ]
+    },
+    {
+      "id": "485b3725f878",
+      "title_zh": "面向金融服务的全新 ChatGPT 接入 GPT-6.3 Astra",
+      "title_orig": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+      "url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "source": "OpenAI News",
+      "category": "release",
+      "published_at": "2026-12-22",
+      "tldr": [
+        "针对金融服务行业对复杂数据处理与合规搜索的需求，传统大模型在深度金融推理和精准检索方面存在局限。",
+        "集成了全新的 GPT-6.3 Astra 模型，增强了金融领域的深度推理、专业网页搜索以及公司筛选工具。",
+        "显著扩展了金融数据集的支持，大幅提升了金融从业人员在数据分析与商业决策上的工程落地效率。"
+      ],
+      "why_it_matters": "标志着垂直行业大模型正在向更强的专家级推理与多维数据工具集成深度演进。",
+      "tags": [
+        "GPT-6.3",
+        "Financial Services",
+        "ChatGPT",
+        "Astra"
+      ]
+    },
+    {
+      "id": "405742c61e44",
+      "title_zh": "Google DeepMind 推出面向 AI Agent 的实时安全监督方案",
+      "title_orig": "Bringing real-time security oversight to AI agents",
+      "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+      "source": "Google DeepMind Blog",
+      "category": "release",
+      "published_at": "2026-12-22",
+      "tldr": [
+        "针对复杂 AI Agent 在执行任务时面临的潜在安全风险与越权行为，缺乏高效实时监督的问题。",
+        "Google DeepMind 引入并评估了一种内置的实时安全监督 Agent 架构，用于对 AI 行为进行动态监测。",
+        "通过早期评估验证了该方案在保障 AI Agent 运行安全方面的可行性，为构建更可靠的自动工作流奠定基础。"
+      ],
+      "why_it_matters": "随着自主 Agent 深度融入生产与生活，实时安全监督是防止 AI 失控与滥用的关键工程防线，极具参考价值。",
+      "tags": [
+        "AI Agent",
+        "Security",
+        "Google DeepMind"
+      ]
+    },
+    {
       "id": "28b4e9f1a608",
       "title_zh": "基于测试时计算自适应分配的轻量推理路由器：简单题快答、难题深思",
       "title_orig": "Adaptive Test-Time Compute Routing via Difficulty-Aware Confidence Probes",
@@ -800,6 +1009,112 @@
         "Reasoning",
         "Routing",
         "Efficiency"
+      ]
+    },
+    {
+      "id": "08a62a0c24bd",
+      "title_zh": "语言模型中的潜意识轨迹：无意识文本中如何隐藏语义特征",
+      "title_orig": "Love an Elephant, Write Larger Numbers: Subliminal Traces Carry the Meaning of a Trait",
+      "url": "https://huggingface.co/papers/2612.40074",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-22",
+      "tldr": [
+        "语言模型在未直接提及特定特征的生成数据中会留下隐藏的统计痕迹，传统观点认为这些痕迹与语义无关。",
+        "通过实验发现，模型在被赋予特定动物喜好后，续写三位数数字的大小会随动物体重的对数呈现强相关，证明潜意识轨迹携带着特征的真实语义。",
+        "该研究揭示了模型内部状态沿语义轴迁移的机制，展示了看似不相关的输出如何通过词汇表和网络层反映出深层特征与知识。"
+      ],
+      "why_it_matters": "该研究深入探索了语言模型内部表征与语义空间的关系，有助于 AI 工程师更好地理解模型的可解释性及隐性特征调控机制。",
+      "tags": [
+        "Language Model",
+        "Interpretability",
+        "Semantic Space",
+        "Qwen",
+        "Llama"
+      ]
+    },
+    {
+      "id": "dddb47cfb9be",
+      "title_zh": "Anthropic 试点 AI 自我迭代“速度限制”策略",
+      "title_orig": "Piloting a speed limit on AI self-improvement",
+      "url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+      "source": "Anthropic News",
+      "category": "release",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "探讨了前沿 AI 模型在进行自我迭代和能力研究时面临的安全风险与治理空白。",
+        "通过主动将全新前沿模型的自研能力研究暂停 14 天，观察并评估安全管控与治理措施的有效性。",
+        "为未来超前 AI 发展中的风险控制、安全对齐以及行业自律机制的建立提供了宝贵的工程实践数据。"
+      ],
+      "why_it_matters": "这是首个关于限制 AI 自我迭代速度的实际安全试点，为未来前沿大模型治理与安全对齐提供了关键的行业实践参考。",
+      "tags": [
+        "AI Safety",
+        "Model Alignment",
+        "Governance",
+        "Anthropic"
+      ]
+    },
+    {
+      "id": "dd74c2977338",
+      "title_zh": "R^2: 基于几何回归的高效点云配准框架",
+      "title_orig": "R^2: Geometric Regressors Are Effective Point Cloud Registration Learners",
+      "url": "https://huggingface.co/papers/2612.37025",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "传统点云配准方法严重依赖显式特征描述符或点对对应关系，在部分重叠场景下鲁棒性较差。",
+        "提出 R^2 框架，将配准转化为一次性共享几何回归，通过预测成对条件规范空间并利用几何锚点分配坐标。",
+        "在 3DMatch 和 3DLoMatch 上无需 RANSAC 即可实现具有竞争力的精度与极佳的速度-精度权衡。"
+      ],
+      "why_it_matters": "该研究绕过了传统的显式点对匹配和复杂的 RANSAC 后处理，为 3D 视觉和点云配准提供了一种基于规范空间几何回归的高效范式。",
+      "tags": [
+        "Point Cloud",
+        "3D Registration",
+        "Geometric Regression",
+        "Computer Vision"
+      ]
+    },
+    {
+      "id": "9935b53850ac",
+      "title_zh": "OpenAI Voyager：面向企业与研究者的下一代 AI 能力前沿计划",
+      "title_orig": "Introducing OpenAI Voyager",
+      "url": "https://openai.com/index/voyager",
+      "source": "OpenAI News",
+      "category": "release",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "旨在帮助企业和研究人员解决长期存在的复杂问题，并突破传统 AI 能力的边界。",
+        "通过全新的项目计划，向特定合作伙伴开放 OpenAI 下一代最具突破性的 AI 核心技术。",
+        "加速前沿 AI 技术在产业界与科研领域的落地，赋能各行业实现前所未有的创新成果。"
+      ],
+      "why_it_matters": "这是 OpenAI 推进下一代前沿 AI 落地的重要计划，为深度参与顶尖 AI 技术应用和工程探索提供了关键窗口。",
+      "tags": [
+        "OpenAI",
+        "Voyager",
+        "AI",
+        "Enterprise"
+      ]
+    },
+    {
+      "id": "67626c11204e",
+      "title_zh": "基于 DFlash2 方案：LFM3 模型在笔记本与手机端实现高达 4.5 倍推理加速",
+      "title_orig": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
+      "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+      "source": "HuggingFace Blog",
+      "category": "engineering",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "针对移动端和边缘设备在运行大模型时面临的计算资源受限与推理延迟高的问题。",
+        "采用创新的 DFlash2 drafter（草稿生成器）架构优化技术，专门适配 LFM3 模型进行端侧推理提速。",
+        "在笔记本电脑和智能手机上实现了高达 4.5 倍的推理速度提升，显著改善端侧 AI 的实时响应体验。"
+      ],
+      "why_it_matters": "该方案为边缘计算和端侧 AI 部署提供了极具参考价值的推理加速范式，展示了前沿草稿生成技术在消费级设备上的工程落地潜力。",
+      "tags": [
+        "Inference",
+        "Edge AI",
+        "DFlash2",
+        "LFM3"
       ]
     },
     {
