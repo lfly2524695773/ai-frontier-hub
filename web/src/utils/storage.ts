@@ -7,6 +7,7 @@ const KEYS = {
   THEME: 'ai_hub_theme',
   SEARCH_HIGHLIGHT: 'ai_hub_search_highlight',
   SEARCH_MODE: 'ai_hub_search_mode',
+  SEARCH_CASE_SENSITIVE: 'ai_hub_search_case_sensitive',
 } as const;
 
 function readStringArray(key: string): string[] {
@@ -118,6 +119,22 @@ export function loadSearchMode(): SearchMode {
 export function saveSearchMode(mode: SearchMode): void {
   try {
     localStorage.setItem(KEYS.SEARCH_MODE, mode);
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadSearchCaseSensitive(): boolean {
+  try {
+    return localStorage.getItem(KEYS.SEARCH_CASE_SENSITIVE) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveSearchCaseSensitive(caseSensitive: boolean): void {
+  try {
+    localStorage.setItem(KEYS.SEARCH_CASE_SENSITIVE, caseSensitive ? 'true' : 'false');
   } catch {
     // Ignore
   }

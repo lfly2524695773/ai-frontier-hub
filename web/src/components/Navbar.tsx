@@ -22,6 +22,8 @@ interface NavbarProps {
   onToggleSearchHighlight: () => void;
   searchMode: SearchMode;
   onSearchModeChange: (mode: SearchMode) => void;
+  searchCaseSensitive: boolean;
+  onToggleSearchCaseSensitive: () => void;
 }
 
 const NAV_ITEMS = [
@@ -45,6 +47,8 @@ export function Navbar({
   onToggleSearchHighlight,
   searchMode,
   onSearchModeChange,
+  searchCaseSensitive,
+  onToggleSearchCaseSensitive,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -166,7 +170,7 @@ export function Navbar({
                         <span>搜索结果文本高亮</span>
                       </div>
                       <p className="text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400">
-                        速查表搜索时高亮标出匹配的文字与代码片段
+                        在各标签页搜索时高亮标出匹配的文字与代码片段
                       </p>
                     </div>
                     <button
@@ -189,11 +193,11 @@ export function Navbar({
                     </button>
                   </div>
 
-                  {/* Quick Sync: Default Search Mode */}
-                  <div className="space-y-1.5 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                  {/* Quick Sync: Global Search Mode */}
+                  <div className="space-y-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-zinc-800 dark:text-zinc-100">
-                        速查表搜索模式
+                        全局搜索模式
                       </span>
                       <span className="font-mono text-[10px] text-zinc-400">
                         {searchMode === 'fuzzy'
@@ -205,7 +209,7 @@ export function Navbar({
                     </div>
                     <div
                       role="radiogroup"
-                      aria-label="速查表搜索模式"
+                      aria-label="全局搜索模式"
                       className="grid grid-cols-3 gap-1 rounded-lg border border-zinc-200/80 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950"
                     >
                       {SEARCH_MODE_OPTIONS.map((opt) => {
@@ -228,6 +232,42 @@ export function Navbar({
                           </button>
                         );
                       })}
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="space-y-0.5">
+                        <span className="text-xs font-medium text-zinc-800 dark:text-zinc-100">
+                          区分大小写 <span className="font-mono text-[11px] text-zinc-400">(Aa)</span>
+                        </span>
+                        <p className="text-[10px] text-zinc-400 dark:text-zinc-500">
+                          {searchMode === 'fuzzy' ? '模糊查找自动忽略大小写' : '仅精准与正则模式生效'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        disabled={searchMode === 'fuzzy'}
+                        aria-checked={searchMode !== 'fuzzy' && searchCaseSensitive}
+                        aria-label="切换搜索区分大小写"
+                        onClick={onToggleSearchCaseSensitive}
+                        className={[
+                          'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500/40 focus:outline-none',
+                          searchMode === 'fuzzy'
+                            ? 'cursor-not-allowed bg-zinc-200 opacity-60 dark:bg-zinc-800'
+                            : searchCaseSensitive
+                              ? 'cursor-pointer bg-indigo-600 dark:bg-indigo-500'
+                              : 'cursor-pointer bg-zinc-300 dark:bg-zinc-700',
+                        ].join(' ')}
+                      >
+                        <span
+                          className={[
+                            'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform',
+                            searchMode !== 'fuzzy' && searchCaseSensitive
+                              ? 'translate-x-4.5'
+                              : 'translate-x-1',
+                          ].join(' ')}
+                        />
+                      </button>
                     </div>
                   </div>
 

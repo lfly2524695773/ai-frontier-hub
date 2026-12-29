@@ -25,6 +25,12 @@ export interface SectionSearchPlan {
   tokenTiers: Record<string, FuzzyTier>;
 }
 
+export interface SearchEvaluation {
+  matched: boolean;
+  matchCount: number;
+  plan: SectionSearchPlan | null;
+}
+
 const MAX_MATCHES_PER_BLOCK = 500;
 const FUZZY_MAX_CHAR_GAP = 8;
 
@@ -322,7 +328,7 @@ function findCompactSubsequenceRanges(text: string, token: string): MatchRange[]
  * Produces visible-text approximation of Markdown (preserving code block content verbatim)
  * so exact/regex/fuzzy search matches what users actually see on screen.
  */
-function toSearchableMarkdownText(markdown: string): string {
+export function toSearchableMarkdownText(markdown: string): string {
   const lines = markdown.split('\n');
   const out: string[] = [];
   let inFence = false;
@@ -340,9 +346,16 @@ function toSearchableMarkdownText(markdown: string): string {
     if (/^\s*\|?(\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?\s*$/.test(line)) {
       continue;
     }
-    const cleaned = line
-      .replace(/^#{1,6}\s+/, '')
-      .replace(/^>\s?/, '')
+    // Skip horizontal rules like ---, ***, ___
+    if (/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
+      continue;
+    }
+    const isHeading = /^#{1,6}\s+/.test(line);
+    let cleaned = line.replace(/^#{1,6}\s+/, '').replace(/^>\s?/, '');
+    if (!isHeading) {
+      cleaned = cleaned.replace(/^\s*[-*+]\s+/, '').replace(/^\s*\d+\.\s+/, '');
+    }
+    cleaned = cleaned
       .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
       .replace(/`([^`]+)`/g, '$1')
       .replace(/\*\*([^*]+)\*\*/g, '$1')
@@ -357,80 +370,121 @@ function toSearchableMarkdownText(markdown: string): string {
 }
 
 /**
- * Evaluates whether a cheatsheet section matches the compiled search and returns
- * a per-section highlight plan + approximate match count.
+ * Evaluates whether a list of visible text fields matches the compiled search and returns
+ * a per-item highlight plan + exact highlight match count across all fields.
  */
-export function evaluateSectionSearch(
-  title: string,
-  content: string,
+export function evaluateFieldsSearch(
+  fields: string[],
   compiled: CompiledSearch,
-): { matched: boolean; matchCount: number; plan: SectionSearchPlan | null } {
+): SearchEvaluation {
   if (!compiled.isActive) {
     return { matched: true, matchCount: 0, plan: null };
   }
 
-  const cleanContent = toSearchableMarkdownText(content);
-  const combined = `${title}\n${cleanContent}`;
+  const nonEmptyFields = fields.filter((f) => f.length > 0);
+  if (nonEmptyFields.length === 0) {
+    return { matched: false, matchCount: 0, plan: null };
+  }
 
   if (compiled.mode === 'exact') {
-    const ranges = findDirectSubstringRanges(combined, compiled.trimmedQuery, compiled.caseSensitive);
-    if (ranges.length === 0) {
+    let matchCount = 0;
+    for (const field of nonEmptyFields) {
+      matchCount += findDirectSubstringRanges(field, compiled.trimmedQuery, compiled.caseSensitive).length;
+    }
+    if (matchCount === 0) {
       return { matched: false, matchCount: 0, plan: null };
     }
     return {
       matched: true,
-      matchCount: ranges.length,
+      matchCount,
       plan: { compiled, tokenTiers: {} },
     };
   }
 
   if (compiled.mode === 'regex' && compiled.regexSource) {
-    const ranges = findRegexRanges(combined, compiled.regexSource, compiled.regexFlags);
-    if (ranges.length === 0) {
+    let matchCount = 0;
+    for (const field of nonEmptyFields) {
+      matchCount += findRegexRanges(field, compiled.regexSource, compiled.regexFlags).length;
+    }
+    if (matchCount === 0) {
       return { matched: false, matchCount: 0, plan: null };
     }
     return {
       matched: true,
-      matchCount: ranges.length,
+      matchCount,
       plan: { compiled, tokenTiers: {} },
     };
   }
 
-  // Fuzzy mode: every token must match via its highest available tier
+  // Fuzzy mode: every token must match at least one field via its highest available tier
   const tokenTiers: Record<string, FuzzyTier> = {};
-  const allRanges: MatchRange[] = [];
 
   for (const token of compiled.tokens) {
-    const direct = findDirectSubstringRanges(combined, token, false);
-    if (direct.length > 0) {
+    let matchedDirect = false;
+    for (const field of nonEmptyFields) {
+      if (findDirectSubstringRanges(field, token, false).length > 0) {
+        matchedDirect = true;
+        break;
+      }
+    }
+    if (matchedDirect) {
       tokenTiers[token] = 'direct';
-      allRanges.push(...direct);
       continue;
     }
 
-    const typo = findTypoWordRanges(combined, token);
-    if (typo.length > 0) {
+    let matchedTypo = false;
+    for (const field of nonEmptyFields) {
+      if (findTypoWordRanges(field, token).length > 0) {
+        matchedTypo = true;
+        break;
+      }
+    }
+    if (matchedTypo) {
       tokenTiers[token] = 'typo';
-      allRanges.push(...typo);
       continue;
     }
 
-    const subseq = findCompactSubsequenceRanges(combined, token);
-    if (subseq.length > 0) {
+    let matchedSubseq = false;
+    for (const field of nonEmptyFields) {
+      if (findCompactSubsequenceRanges(field, token).length > 0) {
+        matchedSubseq = true;
+        break;
+      }
+    }
+    if (matchedSubseq) {
       tokenTiers[token] = 'subsequence';
-      allRanges.push(...subseq);
       continue;
     }
 
     return { matched: false, matchCount: 0, plan: null };
   }
 
-  const merged = mergeRanges(allRanges);
+  const plan: SectionSearchPlan = { compiled, tokenTiers };
+  let matchCount = 0;
+  for (const field of nonEmptyFields) {
+    matchCount += findHighlightRanges(field, plan).length;
+  }
+
   return {
     matched: true,
-    matchCount: merged.length,
-    plan: { compiled, tokenTiers },
+    matchCount,
+    plan,
   };
+}
+
+/**
+ * Evaluates whether a Markdown section (title + markdown body) matches the compiled search
+ * and returns a per-section highlight plan + match count.
+ */
+export function evaluateSectionSearch(
+  title: string,
+  content: string,
+  compiled: CompiledSearch,
+): SearchEvaluation {
+  if (!compiled.isActive) {
+    return { matched: true, matchCount: 0, plan: null };
+  }
+  return evaluateFieldsSearch([title, toSearchableMarkdownText(content)], compiled);
 }
 
 /**

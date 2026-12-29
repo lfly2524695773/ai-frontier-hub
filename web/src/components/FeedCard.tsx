@@ -17,12 +17,17 @@ import {
   downloadMarkdownFile,
   formatArticleMarkdown,
 } from '../utils/markdownExporter';
+import type { SectionSearchPlan } from '../utils/searchMatcher';
+import { HighlightText } from './HighlightText';
 
 interface FeedCardProps {
   item: FeedItem;
   isRead: boolean;
   inBasket: boolean;
   activeTag: string | null;
+  searchPlan?: SectionSearchPlan | null;
+  highlightEnabled?: boolean;
+  matchCount?: number;
   onToggleRead: (id: string) => void;
   onMarkRead: (id: string) => void;
   onToggleBasket: (id: string) => void;
@@ -34,6 +39,9 @@ export function FeedCard({
   isRead,
   inBasket,
   activeTag,
+  searchPlan = null,
+  highlightEnabled = false,
+  matchCount = 0,
   onToggleRead,
   onMarkRead,
   onToggleBasket,
@@ -69,29 +77,39 @@ export function FeedCard({
           <span
             className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${meta.badgeClass}`}
           >
-            {meta.label}
+            <HighlightText text={meta.label} plan={searchPlan} enabled={highlightEnabled} />
           </span>
-          <span className="font-medium text-zinc-600 dark:text-zinc-300">{item.source}</span>
+          <span className="font-medium text-zinc-600 dark:text-zinc-300">
+            <HighlightText text={item.source} plan={searchPlan} enabled={highlightEnabled} />
+          </span>
           <span className="text-zinc-300 dark:text-zinc-700">·</span>
           <time className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-            {item.published_at}
+            <HighlightText text={item.published_at} plan={searchPlan} enabled={highlightEnabled} />
           </time>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onToggleRead(item.id)}
-          title={isRead ? '取消已读标记' : '标记为已读'}
-          className={[
-            'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors',
-            isRead
-              ? 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10'
-              : 'text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
-          ].join(' ')}
-        >
-          {isRead ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
-          <span>{isRead ? '已读' : '标为已读'}</span>
-        </button>
+        <div className="flex items-center gap-1.5">
+          {searchPlan?.compiled.isActive && matchCount > 0 && (
+            <span className="rounded bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+              {matchCount} 处匹配
+            </span>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onToggleRead(item.id)}
+            title={isRead ? '取消已读标记' : '标记为已读'}
+            className={[
+              'inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors',
+              isRead
+                ? 'text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-500/10'
+                : 'text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+            ].join(' ')}
+          >
+            {isRead ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+            <span>{isRead ? '已读' : '标为已读'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Titles */}
@@ -104,12 +122,14 @@ export function FeedCard({
             onClick={() => onMarkRead(item.id)}
             className="inline-flex items-start gap-1.5 transition-colors hover:text-indigo-600 dark:hover:text-indigo-400"
           >
-            <span>{item.title_zh}</span>
+            <span>
+              <HighlightText text={item.title_zh} plan={searchPlan} enabled={highlightEnabled} />
+            </span>
             <ExternalLink className="mt-1 h-3.5 w-3.5 shrink-0 opacity-50 transition-opacity group-hover:opacity-100" />
           </a>
         </h2>
         <p className="font-mono text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-          {item.title_orig}
+          <HighlightText text={item.title_orig} plan={searchPlan} enabled={highlightEnabled} />
         </p>
       </div>
 
@@ -120,7 +140,9 @@ export function FeedCard({
             <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded bg-zinc-100 font-mono text-[10px] font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
               {index + 1}
             </span>
-            <span>{point}</span>
+            <span>
+              <HighlightText text={point} plan={searchPlan} enabled={highlightEnabled} />
+            </span>
           </li>
         ))}
       </ol>
@@ -130,7 +152,7 @@ export function FeedCard({
         <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-500 dark:text-indigo-400" />
         <p>
           <span className="font-semibold text-indigo-700 dark:text-indigo-300">学习价值：</span>
-          {item.why_it_matters}
+          <HighlightText text={item.why_it_matters} plan={searchPlan} enabled={highlightEnabled} />
         </p>
       </div>
 
@@ -151,7 +173,7 @@ export function FeedCard({
                     : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700',
                 ].join(' ')}
               >
-                #{tag}
+                <HighlightText text={`#${tag}`} plan={searchPlan} enabled={highlightEnabled} />
               </button>
             );
           })}

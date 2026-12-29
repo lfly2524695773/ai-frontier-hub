@@ -3,8 +3,15 @@ import { AlertCircle, Clock, Inbox, RefreshCw, RotateCcw } from 'lucide-react';
 import { ExportBasket } from '../components/ExportBasket';
 import { FeedCard } from '../components/FeedCard';
 import { FilterBar } from '../components/FilterBar';
-import type { CategoryFilter, DateRangeFilter, FeedDataset, FeedItem } from '../types';
-import { getTodayDateString } from '../utils/markdownExporter';
+import type {
+  CategoryFilter,
+  DateRangeFilter,
+  FeedDataset,
+  FeedItem,
+  SearchSettingsProps,
+} from '../types';
+import { CATEGORY_META, getTodayDateString } from '../utils/markdownExporter';
+import { compileSearch, evaluateFieldsSearch } from '../utils/searchMatcher';
 import {
   loadBasketIds,
   loadHideRead,
@@ -47,7 +54,14 @@ function formatUpdatedAt(iso: string): string {
   });
 }
 
-export function FeedPage() {
+export function FeedPage({
+  highlightEnabled,
+  onToggleHighlight,
+  searchMode,
+  onSearchModeChange,
+  caseSensitive,
+  onToggleCaseSensitive,
+}: SearchSettingsProps) {
   const [dataset, setDataset] = useState<FeedDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -111,47 +125,81 @@ export function FeedPage() {
     return Array.from(unique).sort((a, b) => (a < b ? 1 : -1));
   }, [items]);
 
-  const baseFilteredItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  const compiled = useMemo(
+    () => compileSearch(query, searchMode, searchMode === 'fuzzy' ? false : caseSensitive),
+    [query, searchMode, caseSensitive],
+  );
+
+  const preSearchItems = useMemo(() => {
     return items.filter((item) => {
       if (hideRead && readIds.has(item.id)) return false;
       if (!matchesDateFilter(item.published_at, dateFilter, todayIso)) return false;
       if (activeTag && !item.tags.some((t) => t.toLowerCase() === activeTag.toLowerCase())) {
         return false;
       }
-      if (!q) return true;
-      const haystack = [
-        item.title_zh,
-        item.title_orig,
-        item.source,
-        item.why_it_matters,
-        ...item.tldr,
-        ...item.tags,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
+      return true;
     });
-  }, [items, query, hideRead, readIds, dateFilter, todayIso, activeTag]);
+  }, [items, hideRead, readIds, dateFilter, todayIso, activeTag]);
+
+  const evaluatedBaseItems = useMemo(() => {
+    if (compiled.error) {
+      return preSearchItems.map((item) => ({
+        item,
+        matched: true,
+        matchCount: 0,
+        plan: null,
+      }));
+    }
+
+    return preSearchItems
+      .map((item) => {
+        const fields = [
+          CATEGORY_META[item.category].label,
+          item.source,
+          item.published_at,
+          item.title_zh,
+          item.title_orig,
+          ...item.tldr,
+          item.why_it_matters,
+          ...item.tags.map((t) => `#${t}`),
+        ];
+        const result = evaluateFieldsSearch(fields, compiled);
+        return {
+          item,
+          ...result,
+        };
+      })
+      .filter((entry) => entry.matched);
+  }, [preSearchItems, compiled]);
 
   const categoryCounts = useMemo<Record<CategoryFilter, number>>(() => {
     const counts: Record<CategoryFilter, number> = {
-      all: baseFilteredItems.length,
+      all: evaluatedBaseItems.length,
       paper: 0,
       release: 0,
       opensource: 0,
       engineering: 0,
     };
-    for (const item of baseFilteredItems) {
+    for (const { item } of evaluatedBaseItems) {
       counts[item.category] += 1;
     }
     return counts;
-  }, [baseFilteredItems]);
+  }, [evaluatedBaseItems]);
 
-  const visibleItems = useMemo(() => {
-    if (category === 'all') return baseFilteredItems;
-    return baseFilteredItems.filter((item) => item.category === category);
-  }, [baseFilteredItems, category]);
+  const scopeTotalCount = useMemo(() => {
+    if (category === 'all') return preSearchItems.length;
+    return preSearchItems.filter((item) => item.category === category).length;
+  }, [preSearchItems, category]);
+
+  const visibleEntries = useMemo(() => {
+    if (category === 'all') return evaluatedBaseItems;
+    return evaluatedBaseItems.filter(({ item }) => item.category === category);
+  }, [evaluatedBaseItems, category]);
+
+  const totalMatches = useMemo(
+    () => visibleEntries.reduce((sum, entry) => sum + entry.matchCount, 0),
+    [visibleEntries],
+  );
 
   const unreadTotal = useMemo(
     () => items.filter((item) => !readIds.has(item.id)).length,
@@ -159,8 +207,8 @@ export function FeedPage() {
   );
 
   const visibleUnreadCount = useMemo(
-    () => visibleItems.filter((item) => !readIds.has(item.id)).length,
-    [visibleItems, readIds],
+    () => visibleEntries.filter(({ item }) => !readIds.has(item.id)).length,
+    [visibleEntries, readIds],
   );
 
   const basketItems = useMemo<FeedItem[]>(() => {
@@ -194,7 +242,7 @@ export function FeedPage() {
   const handleMarkVisibleRead = () => {
     setReadIds((prev) => {
       const next = new Set(prev);
-      for (const item of visibleItems) {
+      for (const { item } of visibleEntries) {
         next.add(item.id);
       }
       return next;
@@ -250,6 +298,16 @@ export function FeedPage() {
       <FilterBar
         query={query}
         onQueryChange={setQuery}
+        searchMode={searchMode}
+        onSearchModeChange={onSearchModeChange}
+        caseSensitive={caseSensitive}
+        onToggleCaseSensitive={onToggleCaseSensitive}
+        highlightEnabled={highlightEnabled}
+        onToggleHighlight={onToggleHighlight}
+        compiled={compiled}
+        matchedCount={visibleEntries.length}
+        totalCount={scopeTotalCount}
+        totalMatches={totalMatches}
         category={category}
         onCategoryChange={setCategory}
         categoryCounts={categoryCounts}
@@ -307,38 +365,54 @@ export function FeedPage() {
       )}
 
       {/* Empty State */}
-      {!loading && !error && visibleItems.length === 0 && (
+      {!loading && !error && visibleEntries.length === 0 && (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-zinc-300 bg-white/60 p-10 text-center dark:border-zinc-700 dark:bg-zinc-900/30">
           <Inbox className="h-8 w-8 text-zinc-400" />
           <div className="space-y-1">
             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
-              当前筛选条件下暂无匹配内容
+              {query.trim()
+                ? `没有匹配 “${query.trim()}” 的前沿动态`
+                : '当前筛选条件下暂无匹配内容'}
             </p>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              可以尝试切换分类、放宽日期范围或关闭“隐藏已读”。
+              可以尝试切换搜索模式、放宽日期范围或关闭“隐藏已读”。
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleResetFilters}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>重置全部筛选</span>
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {query.trim() && searchMode !== 'fuzzy' && (
+              <button
+                type="button"
+                onClick={() => onSearchModeChange('fuzzy')}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+              >
+                <span>切换至模糊查找重试</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>重置全部筛选</span>
+            </button>
+          </div>
         </div>
       )}
 
       {/* Feed Cards */}
-      {!loading && !error && visibleItems.length > 0 && (
+      {!loading && !error && visibleEntries.length > 0 && (
         <div className="space-y-3.5">
-          {visibleItems.map((item) => (
+          {visibleEntries.map(({ item, plan, matchCount }) => (
             <FeedCard
               key={item.id}
               item={item}
               isRead={readIds.has(item.id)}
               inBasket={basketIdSet.has(item.id)}
               activeTag={activeTag}
+              searchPlan={plan}
+              highlightEnabled={highlightEnabled}
+              matchCount={matchCount}
               onToggleRead={handleToggleRead}
               onMarkRead={handleMarkRead}
               onToggleBasket={handleToggleBasket}

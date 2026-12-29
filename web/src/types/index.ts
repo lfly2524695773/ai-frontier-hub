@@ -8,6 +8,15 @@ export type ThemeMode = 'light' | 'dark';
 
 export type SearchMode = 'fuzzy' | 'exact' | 'regex';
 
+export interface SearchSettingsProps {
+  highlightEnabled: boolean;
+  onToggleHighlight: () => void;
+  searchMode: SearchMode;
+  onSearchModeChange: (mode: SearchMode) => void;
+  caseSensitive: boolean;
+  onToggleCaseSensitive: () => void;
+}
+
 export interface FeedItem {
   id: string;
   title_zh: string;

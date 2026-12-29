@@ -1,20 +1,33 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, Calendar, Check, Clock, Copy, Search, Tag } from 'lucide-react';
+import { BookOpen, Calendar, Check, Clock, Copy, RotateCcw, Tag } from 'lucide-react';
+import { HighlightText } from '../components/HighlightText';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
-import type { NoteDocument } from '../types';
+import { UnifiedSearchBar } from '../components/UnifiedSearchBar';
+import type { NoteDocument, SearchSettingsProps } from '../types';
 import {
   estimateReadingMinutes,
   extractNoteFrontmatter,
   parseFrontmatter,
 } from '../utils/frontmatter';
 import { copyToClipboard } from '../utils/markdownExporter';
+import {
+  compileSearch,
+  evaluateFieldsSearch,
+  toSearchableMarkdownText,
+} from '../utils/searchMatcher';
 
 const rawNoteModules = import.meta.glob<string>('../content/notes/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
 });
+
+const NOTES_SEARCH_PLACEHOLDERS = {
+  fuzzy: '模糊搜索笔记标题、摘要、标签、正文或代码（支持多词/容错/跳字，如 rope gqa、pydantic）...',
+  exact: '精准匹配连续字面文本（如 FlashAttention、GroupedQueryAttention、RMSNorm）...',
+  regex: '正则表达式匹配（如 nn\\.[A-Za-z]+、RMSNorm|LayerNorm、def\\s+\\w+）...',
+};
 
 function loadAllNotes(): NoteDocument[] {
   const docs: NoteDocument[] = Object.entries(rawNoteModules).map(([filePath, raw]) => {
@@ -34,12 +47,19 @@ function loadAllNotes(): NoteDocument[] {
   return docs;
 }
 
-export function NotesPage() {
+export function NotesPage({
+  highlightEnabled,
+  onToggleHighlight,
+  searchMode,
+  onSearchModeChange,
+  caseSensitive,
+  onToggleCaseSensitive,
+}: SearchSettingsProps) {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
 
   const notes = useMemo(() => loadAllNotes(), []);
-  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('全部');
   const [copiedNote, setCopiedNote] = useState(false);
 
@@ -48,33 +68,61 @@ export function NotesPage() {
     return ['全部', ...Array.from(unique)];
   }, [notes]);
 
-  const filteredNotes = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return notes.filter((note) => {
-      if (activeCategory !== '全部' && note.frontmatter.category !== activeCategory) {
-        return false;
-      }
-      if (!q) return true;
-      const haystack = [
-        note.frontmatter.title,
-        note.frontmatter.category,
-        note.frontmatter.summary ?? '',
-        ...note.frontmatter.tags,
-        note.content,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [notes, search, activeCategory]);
+  const compiled = useMemo(
+    () => compileSearch(query, searchMode, searchMode === 'fuzzy' ? false : caseSensitive),
+    [query, searchMode, caseSensitive],
+  );
 
-  const activeNote = useMemo(() => {
+  const categoryFilteredNotes = useMemo(() => {
+    if (activeCategory === '全部') return notes;
+    return notes.filter((note) => note.frontmatter.category === activeCategory);
+  }, [notes, activeCategory]);
+
+  const evaluatedNotes = useMemo(() => {
+    if (compiled.error) {
+      return categoryFilteredNotes.map((note) => ({
+        note,
+        matched: true,
+        matchCount: 0,
+        plan: null,
+      }));
+    }
+
+    return categoryFilteredNotes
+      .map((note) => {
+        const fields = [
+          note.frontmatter.title,
+          note.frontmatter.category,
+          note.frontmatter.date,
+          note.frontmatter.summary ?? '',
+          ...note.frontmatter.tags,
+          toSearchableMarkdownText(note.content),
+        ];
+        const result = evaluateFieldsSearch(fields, compiled);
+        return {
+          note,
+          ...result,
+        };
+      })
+      .filter((entry) => entry.matched);
+  }, [categoryFilteredNotes, compiled]);
+
+  const totalMatches = useMemo(
+    () => evaluatedNotes.reduce((sum, entry) => sum + entry.matchCount, 0),
+    [evaluatedNotes],
+  );
+
+  const activeEntry = useMemo(() => {
     if (slug) {
-      const matched = notes.find((n) => n.slug === slug);
+      const matched = evaluatedNotes.find((entry) => entry.note.slug === slug);
       if (matched) return matched;
     }
-    return filteredNotes[0] ?? notes[0] ?? null;
-  }, [slug, notes, filteredNotes]);
+    return evaluatedNotes[0] ?? null;
+  }, [slug, evaluatedNotes]);
+
+  const activeNote = activeEntry?.note ?? null;
+  const activePlan = activeEntry?.plan ?? null;
+  const activeMatchCount = activeEntry?.matchCount ?? 0;
 
   const handleCopyMarkdown = async () => {
     if (!activeNote) return;
@@ -83,6 +131,11 @@ export function NotesPage() {
       setCopiedNote(true);
       window.setTimeout(() => setCopiedNote(false), 1600);
     }
+  };
+
+  const handleResetFilters = () => {
+    setQuery('');
+    setActiveCategory('全部');
   };
 
   return (
@@ -96,21 +149,30 @@ export function NotesPage() {
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
-        {/* Left Sidebar: Directory & Category Filter */}
-        <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
-          <div className="space-y-2.5 rounded-xl border border-zinc-200/90 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="检索笔记标题或内容..."
-                className="h-8 w-full rounded-lg border border-zinc-200 bg-zinc-50 pr-2.5 pl-8 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
-              />
-            </div>
+      {/* Unified Search Toolbar */}
+      <UnifiedSearchBar
+        query={query}
+        onQueryChange={setQuery}
+        searchMode={searchMode}
+        onSearchModeChange={onSearchModeChange}
+        caseSensitive={caseSensitive}
+        onToggleCaseSensitive={onToggleCaseSensitive}
+        highlightEnabled={highlightEnabled}
+        onToggleHighlight={onToggleHighlight}
+        compiled={compiled}
+        ariaLabel="搜索学习笔记内容"
+        sectionAriaLabel="笔记搜索与匹配模式"
+        placeholders={NOTES_SEARCH_PLACEHOLDERS}
+        matchedCount={evaluatedNotes.length}
+        totalCount={categoryFilteredNotes.length}
+        itemUnit="篇笔记"
+        totalMatches={totalMatches}
+      />
 
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
+        {/* Left Sidebar: Category Filter & Directory */}
+        <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
+          <div className="rounded-xl border border-zinc-200/90 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
             <div className="flex flex-wrap gap-1.5">
               {categories.map((cat) => {
                 const selected = activeCategory === cat;
@@ -134,12 +196,12 @@ export function NotesPage() {
           </div>
 
           <nav aria-label="笔记目录" className="space-y-2">
-            {filteredNotes.length === 0 ? (
+            {evaluatedNotes.length === 0 ? (
               <div className="rounded-xl border border-dashed border-zinc-300 p-4 text-center text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
                 未找到匹配的笔记
               </div>
             ) : (
-              filteredNotes.map((note) => {
+              evaluatedNotes.map(({ note, plan, matchCount }) => {
                 const isSelected = activeNote?.slug === note.slug;
                 return (
                   <button
@@ -155,12 +217,33 @@ export function NotesPage() {
                   >
                     <div className="mb-1 flex items-center justify-between gap-2 text-[10px]">
                       <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                        {note.frontmatter.category}
+                        <HighlightText
+                          text={note.frontmatter.category}
+                          plan={plan}
+                          enabled={highlightEnabled}
+                        />
                       </span>
-                      <span className="font-mono text-zinc-400">{note.frontmatter.date}</span>
+                      <div className="flex items-center gap-1.5">
+                        {compiled.isActive && matchCount > 0 && (
+                          <span className="rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                            {matchCount} 处
+                          </span>
+                        )}
+                        <span className="font-mono text-zinc-400">
+                          <HighlightText
+                            text={note.frontmatter.date}
+                            plan={plan}
+                            enabled={highlightEnabled}
+                          />
+                        </span>
+                      </div>
                     </div>
                     <h2 className="line-clamp-2 text-xs leading-snug font-semibold text-zinc-900 dark:text-zinc-100">
-                      {note.frontmatter.title}
+                      <HighlightText
+                        text={note.frontmatter.title}
+                        plan={plan}
+                        enabled={highlightEnabled}
+                      />
                     </h2>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {note.frontmatter.tags.slice(0, 3).map((tag) => (
@@ -168,7 +251,8 @@ export function NotesPage() {
                           key={tag}
                           className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400"
                         >
-                          #{tag}
+                          #
+                          <HighlightText text={tag} plan={plan} enabled={highlightEnabled} />
                         </span>
                       ))}
                     </div>
@@ -188,11 +272,19 @@ export function NotesPage() {
                   <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
                     <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                       <BookOpen className="h-3 w-3" />
-                      {activeNote.frontmatter.category}
+                      <HighlightText
+                        text={activeNote.frontmatter.category}
+                        plan={activePlan}
+                        enabled={highlightEnabled}
+                      />
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                       <Calendar className="h-3 w-3" />
-                      {activeNote.frontmatter.date}
+                      <HighlightText
+                        text={activeNote.frontmatter.date}
+                        plan={activePlan}
+                        enabled={highlightEnabled}
+                      />
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono text-[11px]">
                       <Clock className="h-3 w-3" />
@@ -200,32 +292,47 @@ export function NotesPage() {
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleCopyMarkdown}
-                    className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                  >
-                    {copiedNote ? (
-                      <>
-                        <Check className="h-3 w-3 text-emerald-500" />
-                        <span className="text-emerald-600 dark:text-emerald-400">已复制原文</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        <span>复制 MD</span>
-                      </>
+                  <div className="flex items-center gap-2">
+                    {compiled.isActive && activeMatchCount > 0 && (
+                      <span className="rounded bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                        {activeMatchCount} 处匹配
+                      </span>
                     )}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyMarkdown}
+                      className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                    >
+                      {copiedNote ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-500" />
+                          <span className="text-emerald-600 dark:text-emerald-400">已复制原文</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          <span>复制 MD</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 <h2 className="text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-50">
-                  {activeNote.frontmatter.title}
+                  <HighlightText
+                    text={activeNote.frontmatter.title}
+                    plan={activePlan}
+                    enabled={highlightEnabled}
+                  />
                 </h2>
 
                 {activeNote.frontmatter.summary && (
                   <p className="text-xs leading-relaxed text-zinc-600 sm:text-sm dark:text-zinc-400">
-                    {activeNote.frontmatter.summary}
+                    <HighlightText
+                      text={activeNote.frontmatter.summary}
+                      plan={activePlan}
+                      enabled={highlightEnabled}
+                    />
                   </p>
                 )}
 
@@ -237,17 +344,48 @@ export function NotesPage() {
                         key={tag}
                         className="rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-[11px] text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                       >
-                        {tag}
+                        <HighlightText text={tag} plan={activePlan} enabled={highlightEnabled} />
                       </span>
                     ))}
                   </div>
                 )}
               </header>
 
-              <MarkdownRenderer content={activeNote.content} />
+              <MarkdownRenderer
+                content={activeNote.content}
+                highlightPlan={activePlan}
+                highlightEnabled={highlightEnabled}
+              />
             </>
           ) : (
-            <p className="py-10 text-center text-sm text-zinc-500">暂无笔记内容</p>
+            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+              <p className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                {query.trim()
+                  ? `没有匹配 “${query.trim()}” 的学习笔记`
+                  : '暂无笔记内容'}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {query.trim() && searchMode !== 'fuzzy' && (
+                  <button
+                    type="button"
+                    onClick={() => onSearchModeChange('fuzzy')}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                  >
+                    <span>切换至模糊查找重试</span>
+                  </button>
+                )}
+                {(query.trim() || activeCategory !== '全部') && (
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>重置筛选</span>
+                  </button>
+                )}
+              </div>
+            </div>
           )}
         </article>
       </div>

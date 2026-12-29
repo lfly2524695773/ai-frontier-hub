@@ -162,3 +162,10 @@ mark.search-highlight {
   color: #fef3c7;
   box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
 }
+
+.bg-indigo-600 mark.search-highlight,
+.dark .bg-indigo-500 mark.search-highlight {
+  background-color: #fde047;
+  color: #18181b;
+  box-shadow: 0 0 0 1px rgba(254, 240, 138, 0.8);
+}
