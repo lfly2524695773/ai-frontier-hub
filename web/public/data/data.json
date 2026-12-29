@@ -1,7 +1,323 @@
 {
-  "updated_at": "2026-12-29T00:39:23Z",
-  "total_count": 70,
+  "updated_at": "2026-12-29T22:08:50Z",
+  "total_count": 85,
   "items": [
+    {
+      "id": "e322e50cc3a1",
+      "title_zh": "基于自适应 LLM 级联的自主性与学习权衡系统",
+      "title_orig": "Trading Off Autonomy and Learning with Adaptive LLM Cascades",
+      "url": "https://arxiv.org/abs/2612.45373v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "在线部署场景中，大教师模型和小学生模型构成级联系统，如何在流式查询中平衡模型性能与隐私等自主性需求是一个挑战。",
+        "将路由过程建模为上下文强盗问题，在调用大模型时持续更新路由器并对学生模型进行蒸馏，实现了一个双向动态适应的非平稳系统。",
+        "实验证明该方法在无需访问教师模型 logits（即支持 API 模型）的情况下，能有效平衡竞争激励，显著提升大模型服务的帕累托效率。"
+      ],
+      "why_it_matters": "该研究创新性地通过上下文强盗算法解决黑盒 API 场景下的 LLM 级联路由与持续蒸馏问题，为兼顾推理成本、性能与数据隐私提供了高效的工程范式。",
+      "tags": [
+        "LLM Cascades",
+        "Knowledge Distillation",
+        "Contextual Bandits",
+        "Model Serving"
+      ]
+    },
+    {
+      "id": "d8b794b5ecd9",
+      "title_zh": "基于通用哈密顿流映射的跨化学空间分子动力学模拟加速",
+      "title_orig": "Molecular Dynamics with Universal Hamiltonian Flow Maps Across Chemical Space",
+      "url": "https://arxiv.org/abs/2612.45361v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "传统机器学习力场（MLFF）虽然降低了量子力学力的预测成本，但分子动力学模拟仍受限于必须采用飞秒级（femtosecond）顺序积分步长的瓶颈。",
+        "提出通用哈密顿流映射（UHFMs）方法，通过结合瞬时力匹配与跨积分步长的时间自洽性，无需生成参考轨迹即可直接从静态数据训练可迁移的大步长分子传播器。",
+        "在 25fs 的大步长下，该模型能准确再现构象群体和跃迁统计，在 19,200 原子系统上较当前先进 MLFF 实现 27 倍吞吐量提升，并能成功捕获蛋白质-配体解离等复杂生物分子过程。"
+      ],
+      "why_it_matters": "该研究突破了分子动力学模拟中对微小时间步长的依赖，利用静态数据集实现了可变大步长的高效长时模拟，为生物大分子与材料科学的超大规模分子动力学计算提供了可扩展的新路径。",
+      "tags": [
+        "Molecular Dynamics",
+        "Machine-learned Force Fields",
+        "Hamiltonian Flow Maps",
+        "Simulation"
+      ]
+    },
+    {
+      "id": "c0c4a73e9075",
+      "title_zh": "RoPE-Filter：基于旋转位置编码频段特征的长文本数据选择方法",
+      "title_orig": "RoPE-Filter: Identifying Long-Range Dependencies for Long-Context Data Selection",
+      "url": "https://arxiv.org/abs/2612.45342v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "长文本持续预训练中盲目增加序列长度无法稳定提升长文本建模能力，核心在于缺乏对真正具备长距离依赖数据的高效筛选机制。",
+        "提出频段选择增益（FSG）量化 RoPE 各频段在长距离下的注意力贡献，并设计 RoPE-Filter 利用低频交互的预测损失精准识别长距离依赖文档。",
+        "在主流长文本基准测试上的实验表明，使用 RoPE-Filter 筛选的数据训练出的模型性能显著优于现有开源数据选择方法。"
+      ],
+      "why_it_matters": "该研究从 RoPE 频段特性的底层机理出发，为大模型长文本持续预训练的数据过滤与清洗提供了具备理论支撑和显著性能提升的高效工程方案。",
+      "tags": [
+        "RoPE",
+        "Long-Context",
+        "Data Selection",
+        "LLM"
+      ]
+    },
+    {
+      "id": "9ec2e9b6725d",
+      "title_zh": "PROVE：基于视觉证据概率推理的免训练组合式 VQA 框架",
+      "title_orig": "Probabilistic Reasoning Over Visual Evidence for Compositional VQA",
+      "url": "https://arxiv.org/abs/2612.45335v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "传统组合式 VQA 方法在感知阶段进行硬判定会丢弃不确定性，而保留不确定性的方法又往往采用固定的证据收集策略。",
+        "提出 PROVE 框架，通过校准的概率逻辑事实保留感知不确定性构建贝叶斯网络，并利用 ProbLog 进行精确推理以自适应收集视觉证据。",
+        "在五个基准测试中，该方法相比最佳免训练组合方法提升高达 21.2 个百分点，且显著超越底层非思考型 VLM 模型。"
+      ],
+      "why_it_matters": "该工作巧妙地结合了视觉感知与概率逻辑推理，展示了如何在不依赖模型微调的情况下，通过贝叶斯网络显著增强多模态大模型的组合式视觉问答能力。",
+      "tags": [
+        "VQA",
+        "Probabilistic Reasoning",
+        "Bayesian Network",
+        "Neuro-Symbolic"
+      ]
+    },
+    {
+      "id": "94be54db7d59",
+      "title_zh": "LexA：突破 GPU 显存限制的语言模型词汇适配器",
+      "title_orig": "LexA: Scaling Language Model Adaptation Beyond GPU Memory",
+      "url": "https://arxiv.org/abs/2612.45385v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "传统参数高效微调方法在扩展可训练容量时往往面临 GPU 显存成本急剧增加的挑战。",
+        "提出基于 CPU 的词汇适配器 LexA，通过驻留 CPU 的嵌入库与紧凑的 GPU 模块结合，利用上下文相关门控实现稀疏访问与异步优化更新。",
+        "实验表明可在保持 GPU 参数固定的同时大幅扩展容量，在问答准确率和知识获取任务上显著超越传统 LoRA 与 BoRA 方案。"
+      ],
+      "why_it_matters": "为大语言模型后训练提供了一种突破 GPU 显存瓶颈的创新架构，通过巧妙的 CPU-GPU 异构协同大幅扩展可训练容量且不牺牲吞吐量，对工程落地极具参考价值。",
+      "tags": [
+        "PEFT",
+        "LLM",
+        "CPU-Offload",
+        "Model Adaptation"
+      ]
+    },
+    {
+      "id": "8c281bb7b22e",
+      "title_zh": "DSparse：面向并行投机解码的长文本 KV 检索方法",
+      "title_orig": "DSparse: Long-Context KV Retrieval for Parallel Speculative Decoding",
+      "url": "https://arxiv.org/abs/2612.45354v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "随着序列长度增加，并行投机解码中缓存和关注全量历史隐藏状态的开销剧烈上升，而局部屋顶窗口限制则无法处理长距离依赖。",
+        "提出 DSparse 方法，利用目标模型中特定注意力头离线选择机制，基于已有的 KV 缓存进行稀疏检索，并对齐旋转位置与草稿槽。",
+        "在多个长上下文与 Agent 基准测试中，相较于 DFlash 2，贪婪解码平均接受长度提升 14.9% 至 21.2%，单请求解码速度提升 11.5% 至 19.2%。"
+      ],
+      "why_it_matters": "该研究巧妙利用目标模型的现成 KV 缓存实现稀疏检索，为长文本大模型的高效投机解码提供了显著提升性能且兼顾低开销的新架构设计思路。",
+      "tags": [
+        "Speculative Decoding",
+        "KV Cache",
+        "Long-Context",
+        "LLM Inference"
+      ]
+    },
+    {
+      "id": "892622227769",
+      "title_zh": "超越基准分数：小语言模型微调后接受度与正确性的配对审计",
+      "title_orig": "Beyond Benchmark Scores: A Paired Audit of Acceptance and Correctness After Fine-Tuning Small Language Models",
+      "url": "https://arxiv.org/abs/2612.45380v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "针对小语言模型微调后常出现基准分数上升但实际答案准确率反而下降的现象，揭示了传统指标掩盖真实效果的问题。",
+        "引入了配对接受度-正确性审计（PACA）方法，在微调前后对模型响应进行配对，并分别追踪评测器的接受度与答案的正确性。",
+        "实验表明微调带来的大部分收益来自于接受度提升，同时伴随着接受的错误答案显著增加，建议在评估中同时报告接受度、正确性和配对转移。"
+      ],
+      "why_it_matters": "该研究揭示了监督微调（SFT）中常见的好看指标背后可能隐藏的错误风险，为 AI 工程师更严谨地评估模型微调效果提供了全新的审计方法与度量标准。",
+      "tags": [
+        "Fine-Tuning",
+        "Small Language Models",
+        "Evaluation",
+        "SFT"
+      ]
+    },
+    {
+      "id": "888ce43e3e22",
+      "title_zh": "基于 RISTO 结构化 Tokenization 与会话记忆的高频限价订单簿中间价方向预测",
+      "title_orig": "RISTO and Intraday Context: Factored Order Book Tokenization and Session Memory for Predicting Limit Order Book Mid-Price Direction",
+      "url": "https://arxiv.org/abs/2612.45357v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "针对限价订单簿（LOB）中间价方向预测中输入表征效率低与长序列时间建模困难的问题，探讨了输入表达与时序建模对预测性能的影响。",
+        "提出 RISTO（相对不变结构化订单簿 Tokenizer），结合离散嵌入与连续残差进行因子化分词，并引入跨窗口的会话级状态循环记忆架构。",
+        "实验表明 RISTO 具有最佳校准表现与区分度，且全天候状态循环记忆的 LSTM 在保持极低推理延迟的同时，显著超越了复杂但缓慢的测试时训练模型。"
+      ],
+      "why_it_matters": "该研究为高频量化金融中的 LOB 数据提供了兼顾高效表征（RISTO）与低延迟时序记忆的工程落地范式，对高并发时序预测系统的架构设计极具参考价值。",
+      "tags": [
+        "Tokenizer",
+        "LSTM",
+        "Transformer",
+        "Time-Series",
+        "Quant"
+      ]
+    },
+    {
+      "id": "7a9041744baa",
+      "title_zh": "Constant Share：实现计算最优的递归自我提升",
+      "title_orig": "Constant Share: Compute-Optimal Recursive Self-Improvement",
+      "url": "https://arxiv.org/abs/2612.45343v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "自我提升系统在模型调用总预算有限的情况下，往往面临何时停止自我提升并转向部署的抉择，而盲目追求完整运行甚至可能劣于不改进的基线。",
+        "通过理论证明与随机排序假设，提出依据准确率弹性来决定候选重写最优份额的方法，并设计了无需观察分数的常数份额规则（Constant Share Rule）。",
+        "实验表明该规则在所有测试预算下，平均正确答案数均能保持在事后最优单份额的1%以内，并显著击败传统的不改进、完整运行及停滞基线。"
+      ],
+      "why_it_matters": "该研究为 AI 系统的递归自我提升提供了首个具有理论支撑的计算最优分配策略，有效解决了资源在提升与部署之间的权衡难题，对智能体工程落地具有重要指导意义。",
+      "tags": [
+        "Self-Improvement",
+        "Agent",
+        "Compute-Optimal",
+        "Prompt Optimization"
+      ]
+    },
+    {
+      "id": "6e6cda5f26f6",
+      "title_zh": "解密大模型强化学习：从权重残差反推真实奖励与训练日志",
+      "title_orig": "RL Can Be Unscrambled: LLM Checkpoints Show What Was Really Rewarded",
+      "url": "https://arxiv.org/abs/2612.45376v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "大模型强化学习（RL）训练日志常面临缺失、不完整甚至造假的问题，外界难以验证模型实际受到何种奖励驱动。",
+        "通过分析两个训练检查点之间的权重变化，利用梯度更新中正负奖励对词语概率的推拉效应，成功将数千个混杂的响应样本分离。",
+        "实验表明该方法能完美揭示隐藏的训练步骤与伪造日志，在多个大模型和优化器上验证了权重可有效还原真实奖励偏好。"
+      ],
+      "why_it_matters": "它提供了一种不依赖公开日志、直接从模型权重残差中审计强化学习真实对齐奖励的方法，对大模型安全监督和可信赖评估具有重大工程价值。",
+      "tags": [
+        "LLM",
+        "Reinforcement Learning",
+        "Model Audit",
+        "Weights Analysis"
+      ]
+    },
+    {
+      "id": "55ccf721e78e",
+      "title_zh": "AgentBounds：防止 LLM Agent 越权操作与证据操纵的安全防护系统",
+      "title_orig": "Don't Let the Agent Choose the Evidence: AgentBounds for Preventing Out-of-Scope Actions",
+      "url": "https://arxiv.org/abs/2612.45306v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "LLM Agent 在执行任务时容易产生越权操作，而依赖 Agent 自行选择授权证据的传统策略由于信息不全或被恶意诱导，极易导致安全合规检查失效。",
+        "本文提出了 AgentBounds，这是一个独立于模型的、不依赖 LLM 的入侵检测与防护系统，通过独立证据获取、任务条件授权和不确定性感知的执行机制来保障安全。",
+        "实验表明，AgentBounds 在保持合法服务不降级的前提下，显著降低了未授权操作的发生率，将由于证据选择偏差引起的不安全放行比例大幅减少。"
+      ],
+      "why_it_matters": "该研究精准指出了当前 LLM Agent 运行时安全监控中“由 Agent 自行提供证据”的根本盲区，提出的 AgentBounds 架构对构建高可靠的企业级安全 Agent 具有重要工程参考价值。",
+      "tags": [
+        "LLM",
+        "Agent",
+        "Security",
+        "Intrusion Detection"
+      ]
+    },
+    {
+      "id": "55444b297a02",
+      "title_zh": "CodeWorld-Bench：从场景构建到视频合成的代码生成视频评测框架",
+      "title_orig": "CodeWorld-Bench: Evaluating Code-to-Video Pipelines from Scene Construction to Video Synthesis",
+      "url": "https://arxiv.org/abs/2612.45348v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "针对代码生成视频任务中评估方案与执行规划缺乏完整基准的问题，当前亟需一套涵盖场景构建到视频合成的全链路评测方法。",
+        "提出 CodeWorld-Bench 基准，通过将目标镜头录制与跨六大任务族的编辑态参考程序配对，支持对编码 Agent 与视频生成器的系统化联合评估。",
+        "实验表明未贴图的 Agent 构建引导可将平均任务得分显著提升，同时证明了视频生成器会忠实复现规划中的错误，验证了该基准对链路缺陷的强大检测能力。"
+      ],
+      "why_it_matters": "该工作为代码驱动的视频生成全链路打通了自动化评估闭环，对于研究多模态 Agent 与复杂视频合成对齐的工程师具有极高参考价值。",
+      "tags": [
+        "Code-to-Video",
+        "Agent",
+        "Video Generation",
+        "Benchmark"
+      ]
+    },
+    {
+      "id": "42e407f83a5f",
+      "title_zh": "Q-PAIR：基于预测式提问在符号世界模型中获取与整合关系证据",
+      "title_orig": "Q-PAIR: Questions as Predictions for Acquiring and Integrating Relational Evidence in Symbolic World Models",
+      "url": "https://arxiv.org/abs/2612.45303v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "在多跳问答中，Agent需要从不同段落中提取并组合事实来回答用户问题，但如何有效预测和选择性地记录关键事实仍是一大挑战。",
+        "提出Q-PAIR框架，让语言模型在构建知识图谱时生成关于缺失信息的开放式问题，利用这些预测性问题来指导后续文档的证据获取与整合。",
+        "实验表明，通过问题索引事实能显著提升多跳问答的准确率，证明了利用上下文预测来选择和整合关系证据的有效性。"
+      ],
+      "why_it_matters": "该研究通过将预测性问题引入符号世界模型与知识图谱构建，为多跳推理中的知识获取与跨文档证据整合提供了新颖的工程思路。",
+      "tags": [
+        "Multi-Hop QA",
+        "Knowledge Graph",
+        "World Models",
+        "Reasoning"
+      ]
+    },
+    {
+      "id": "3baaf554ce5f",
+      "title_zh": "从字形到读音：基于成本最小化视角的阅读障碍跨语言计算模型",
+      "title_orig": "When a Phonological Deficit Becomes Dyslexia: Grain Size as Cost Minimization Across Orthographies",
+      "url": "https://arxiv.org/abs/2612.45337v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "探讨了为何同一语音缺陷在不同书写系统中会导致截然不同的阅读障碍表现，旨在形式化解释语素粒度与透明度假说。",
+        "将阅读过程建模为读者通过选择不同粒度（Grain Size）来最小化成本的最优化问题，成本函数包含发音不确定性、存储单元成本和受缺陷严重程度影响的链接成本。",
+        "通过理论证明与预测检验，发现阅读失败与否取决于各粒度成本阈值，并进一步修正了关于技能增长和日语汉字阅读障碍的假设局限。"
+      ],
+      "why_it_matters": "该研究为跨语言阅读障碍的认知建模提供了严谨的数学形式化框架，有助于深入理解人类语言认知与多语言处理机制。",
+      "tags": [
+        "Cognitive Modeling",
+        "Dyslexia",
+        "Phonology",
+        "Language Processing"
+      ]
+    },
+    {
+      "id": "3b4faa5f22ee",
+      "title_zh": "Look Ahead Together, Act Locally：面向多机器人操作的共享预测大脑架构",
+      "title_orig": "Look Ahead Together, Act Locally: Learning a Shared Predictive Brain for Multi-Robot Manipulation",
+      "url": "https://arxiv.org/abs/2612.45387v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "现有方法在完全去中心化缺乏全局协同与中心化紧密耦合策略之间存在两难困境。",
+        "提出了一种将协同与控制解耦的框架，通过共享预测 Brain 学习跨机器人协作未来，并指导独立的 Action Experts 执行动作。",
+        "在 RoboFactory 和 RoboTwin 2.0 双臂任务中成功率分别达到 86.8% 和 73.5%，并保持了良好的模块化可替换性。"
+      ],
+      "why_it_matters": "该研究成功解决了多机器人协同中全局调度与单机控制解耦的工程难题，为高鲁棒性的分布式机器人系统提供了优秀的架构范本。",
+      "tags": [
+        "Multi-Robot",
+        "Robotics",
+        "Coordination",
+        "Manipulation"
+      ]
+    },
     {
       "id": "626a9cf1fa76",
       "title_zh": "Gemini 引入专用的密码分析安全防护机制",
