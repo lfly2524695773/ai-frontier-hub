@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-28T02:35:15Z",
-  "total_count": 55,
+  "updated_at": "2026-12-29T00:39:23Z",
+  "total_count": 70,
   "items": [
     {
       "id": "626a9cf1fa76",
@@ -741,6 +741,27 @@
       ]
     },
     {
+      "id": "d66ad69fda5f",
+      "title_zh": "基于运动世界模型的具身智能机器人控制框架",
+      "title_orig": "Motion World Models for Robot Control",
+      "url": "https://huggingface.co/papers/2612.41448",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "针对传统机器人控制中仅依赖RGB视觉信息预测不足的问题，提出了一种结合语言条件的具身机器人控制框架。",
+        "将预训练的图文视频扩散模型改造为Motion Dreamer，联合预测未来RGB帧、密集像素运动和相对深度，并通过Transformer动作专家直接映射生成机器人动作。",
+        "在多个机器人学习基准测试中显著提升了任务成功率，且得益于联合训练设计，仅需有限数据和轻量微调即可实现高效适配。"
+      ],
+      "why_it_matters": "该研究成功将视频扩散模型转化为融合运动与几何特征的具身世界模型，为解决复杂视觉条件下的机器人精准控制提供了高效且通用的新范式。",
+      "tags": [
+        "World Models",
+        "Robot Control",
+        "Diffusion Model",
+        "Transformer"
+      ]
+    },
+    {
       "id": "b83f2f2c4c32",
       "title_zh": "World2Code：重构视频扩散模型在代码世界模型中的角色",
       "title_orig": "World2Code: Rethinking the Role of Video Diffusion in Code World Models",
@@ -759,6 +780,27 @@
         "Video Diffusion",
         "3D Reconstruction",
         "Causal Reasoning"
+      ]
+    },
+    {
+      "id": "a2d013ad2211",
+      "title_zh": "BenchSage：通过自然语言请求自动构建可执行的 Agent 评测基准",
+      "title_orig": "BenchSage: Building Executable Agent Benchmarks from Plain-Language Requests",
+      "url": "https://huggingface.co/papers/2612.40707",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "手动构建真实环境下的 AI Agent 评测基准成本高昂，且现有自动化方法常产生静态问答集或不可靠的任务。",
+        "提出 BenchSage 自主流水线，将自然语言请求转化为经验证的基准，通过提炼 1167 篇基准论文为 269 项可复用技能，并结合四角色多 Agent 审查与执行验证机制。",
+        "实验表明 BenchSage 实现了极高的任务区分度与评测效度，并揭示了 Agent 在编程与科学发现任务中的具体失效模式。"
+      ],
+      "why_it_matters": "该研究解决了 AI Agent 领域高成本、不可靠的基准构建痛点，为按需生成高质量评测任务提供了可落地的自动化流水线。",
+      "tags": [
+        "Agent",
+        "Evaluation",
+        "Benchmark",
+        "Automation"
       ]
     },
     {
@@ -863,6 +905,69 @@
         "HybridSearch",
         "BM25",
         "Embeddings"
+      ]
+    },
+    {
+      "id": "1285fe1397bd",
+      "title_zh": "基于深度学习的 Product Error Networks 实现美国本土雷达降水概率偏差校正",
+      "title_orig": "Product Error Networks: A Deep Learning Framework for Probabilistic Bias Correction of Radar Rainfall Errors across CONUS",
+      "url": "https://huggingface.co/papers/2612.40160",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "地面雷达网生成的格点降水数据在山区和覆盖盲区存在明显偏差，而现有机器学习方法多局限于区域日尺度，无法满足全美小时级概率估计的需求。",
+        "提出一种全新的深度学习框架 Product Error Networks，通过利用辅助变量映射到地面观测，实现小时至日尺度上的全美 MRMS 雷达降水概率偏差校正。",
+        "在 2025 年全年的测试评估中，该方法将西部地区的小时平均绝对误差降低了 23.2%，概率得分提升了 21.4%，显著增强了雷达降水产品的实际应用效能。"
+      ],
+      "why_it_matters": "该研究展示了深度学习在地球科学与气象预测中如何解决实际工程数据的系统性偏差与不确定性量化问题，对时空序列概率建模具有重要的参考价值。",
+      "tags": [
+        "Deep Learning",
+        "Probabilistic Modeling",
+        "Radar Rainfall",
+        "Bias Correction"
+      ]
+    },
+    {
+      "id": "079c24027311",
+      "title_zh": "UniLatent：跨异构图像与视频 VAE 的可扩展潜在空间对齐技术",
+      "title_orig": "UniLatent: Scalable Latent Alignment Across Heterogeneous Image and Video VAEs",
+      "url": "https://huggingface.co/papers/2612.40750",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "视觉生成模型严重依赖互不兼容的 VAE，导致解码器、超分、编辑和扩散 Transformer 被困在各自的 Tokenizer 孤岛中。",
+        "提出 UniLatent 规范空间 O(N) 潜在枢纽，通过解析相位核、对称嫁接和离线谱回拉，实现 13 种 2D 与 3D VAE 的无像素互操作。",
+        "两跳路由在未见视频上匹配了全预算两两桥接性能，编辑指标提升 7.59 dB，在 NPU 与 A800 上将视频处理速度提升高达 4.12 倍。"
+      ],
+      "why_it_matters": "它打破了视觉生成领域中不同 VAE 架构之间的孤岛壁垒，为多模型协同、图像视频编辑与高效推理提供了一种低开销的统一潜在空间对齐方案。",
+      "tags": [
+        "VAE",
+        "Latent Space",
+        "Diffusion Models",
+        "Interoperability"
+      ]
+    },
+    {
+      "id": "038dc6fd2a0c",
+      "title_zh": "SIFT-4D：基于强化学习的真实世界视频前馈4D重建与追踪选择性迁移方法",
+      "title_orig": "SIFT-4D: Learning Selective Transfer for Feed-forward 4D Reconstruction and Tracking in Real-world Videos",
+      "url": "https://huggingface.co/papers/2612.40950",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "tldr": [
+        "现有前馈4D模型在合成数据上扩展良好，但将其适配到充满噪声且分布不均的真实世界视频时面临巨大挑战。",
+        "提出SIFT-4D强化学习框架，结合运动感知过滤与轻量级策略，根据模型演进动态调整真实数据的训练贡献。",
+        "在Stereo4D和WorldTrack数据集上显著降低了世界坐标追踪的端点误差，同时在动态场景相机位姿估计上表现优异。"
+      ],
+      "why_it_matters": "该工作通过强化学习闭环解决了视觉基础模型伪标签在真实世界4D重建中的噪声与不平衡问题，为前馈4D视觉模型走向真实场景提供了可落地的有效泛化方案。",
+      "tags": [
+        "4D Reconstruction",
+        "Reinforcement Learning",
+        "Visual Foundation Models",
+        "Tracking"
       ]
     },
     {
@@ -991,6 +1096,27 @@
       ]
     },
     {
+      "id": "36363acd1182",
+      "title_zh": "AF-JEV：解决多任务训练“失聪”痛点的音视频联合判别模型",
+      "title_orig": "AF-JEV: Audio-Faithful JEV Models That Keep Listening as They Learn New Skills",
+      "url": "https://huggingface.co/papers/2612.38166",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-22",
+      "tldr": [
+        "现有音视频 JEV 模型在通过 Adapter 增量学习新技能而无数据回放时，常常会忽略音频输入而导致模型停止倾听。",
+        "提出基于 Muse Spark Open 的 AF-JEV 模型，采用三种决策原语并通过全新的 Prosody-Contrast Replay (PCR) 回放策略进行训练。",
+        "在相同计算预算下，AF-JEV 在同文本压力对测试中提升了 5.2 个百分点，且在 53 个任务上全面对齐或超越现有主流模型。"
+      ],
+      "why_it_matters": "该研究揭示了增量训练中回放数据的“质量”比“数量”更关键的本质，为多模态模型在持续学习中的听觉保留问题提供了通用的工程范式。",
+      "tags": [
+        "JEV",
+        "Audio-Faithful",
+        "Multimodal",
+        "Continual Learning"
+      ]
+    },
+    {
       "id": "28b4e9f1a608",
       "title_zh": "基于测试时计算自适应分配的轻量推理路由器：简单题快答、难题深思",
       "title_orig": "Adaptive Test-Time Compute Routing via Difficulty-Aware Confidence Probes",
@@ -1076,6 +1202,28 @@
       ]
     },
     {
+      "id": "a3705ae0369b",
+      "title_zh": "Basil 1B：基于资源高效训练的推理型 Diffusion 语言模型",
+      "title_orig": "Basil 1B: Building a Reasoning Diffusion Language Model with Resource-Efficient Training",
+      "url": "https://huggingface.co/papers/2612.37545",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "针对传统自回归模型参数量大且推理效率受限的问题，探索如何通过高效训练构建具备强大数学、代码和科学推理能力的 Diffusion 语言模型。",
+        "采用块状统一状态 diffusion 结构、中间层循环的 Diffusion Transformer、自条件机制，并结合监督微调、强化学习及多专家模型合并技术。",
+        "仅消耗极少算力即在多个推理基准上匹敌更大规模模型，配合自投机解码与专属推理引擎，在 H200 上最高可实现每秒生成超 1400 个 token 的极速吞吐。"
+      ],
+      "why_it_matters": "该研究为高效构建非自回归推理大模型提供了完整的工程配方与端到端训练方案，极大地提升了 Diffusion 语言模型的推理速度与实际落地价值。",
+      "tags": [
+        "Diffusion",
+        "Language Model",
+        "Reinforcement Learning",
+        "Inference Engine",
+        "Transformer"
+      ]
+    },
+    {
       "id": "9935b53850ac",
       "title_zh": "OpenAI Voyager：面向企业与研究者的下一代 AI 能力前沿计划",
       "title_orig": "Introducing OpenAI Voyager",
@@ -1118,6 +1266,48 @@
       ]
     },
     {
+      "id": "5685e97eef09",
+      "title_zh": "Anthropic 发布 Claude Opus 5.6 与 Claude Sonnet 5.6 智能模型",
+      "title_orig": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6",
+      "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+      "source": "Anthropic News",
+      "category": "release",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "针对复杂代码编写、深度知识工作和交互式 Artifacts 缺乏足够深度与视觉处理能力的问题进行了全面升级。",
+        "通过底层架构的优化与演进，推出了兼顾深度复杂任务与日常高效协作的双子星模型组合。",
+        "显著提升了复杂编程、深度分析、日常报告撰写及 Bug 修复的执行质量，全面赋能工程与分析场景。"
+      ],
+      "why_it_matters": "作为前沿大模型的重要迭代，它为开发者和企业级用户提供了更强的编程与分析生产力基座。",
+      "tags": [
+        "Claude",
+        "LLM",
+        "Code Generation",
+        "Anthropic"
+      ]
+    },
+    {
+      "id": "52890464b930",
+      "title_zh": "从提示词到执行：基于 Isaac Sim 与 Jetson Orin Nano 的 Microduck 智能 Agent 控制",
+      "title_orig": "From Prompt to Action: Agentic Control of Microduck in Isaac Sim and Jetson Orin Nano",
+      "url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+      "source": "HuggingFace Blog",
+      "category": "engineering",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "针对具身智能边缘端设备在复杂动态环境中难以高效实现自然语言指令理解与物理动作响应的问题。",
+        "结合 NVIDIA Isaac Sim 仿真环境与 Jetson Orin Nano 硬件平台，构建了端到端的 Agent 控制架构实现 Prompt 到物理动作的精准转化。",
+        "显著提升了边缘嵌入式设备在端侧大模型驱动下的响应速度与实时操控性能，推进了智能机器人的工程落地。"
+      ],
+      "why_it_matters": "该方案展示了如何将大模型 Agent 能力与边缘计算硬件及仿真物理引擎相结合，是具身智能工程落地的典型范本。",
+      "tags": [
+        "Agent",
+        "Isaac Sim",
+        "Jetson Orin Nano",
+        "Embodied AI"
+      ]
+    },
+    {
       "id": "37c5a8b0f509",
       "title_zh": "Anthropic 公布面向长周期软件工程任务的跨会话记忆压缩规范",
       "title_orig": "Structured Cross-Session Memory Compaction for Long-Horizon Engineering",
@@ -1139,6 +1329,49 @@
       ]
     },
     {
+      "id": "324818f1b837",
+      "title_zh": "Anthropic 官方宣布更新 Claude 宪法（Constitution）",
+      "title_orig": "Updating Claude’s constitution",
+      "url": "https://www.anthropic.com/news/updating-claudes-constitution",
+      "source": "Anthropic News",
+      "category": "release",
+      "published_at": "2026-12-21",
+      "tldr": [
+        "大语言模型在安全性、价值观对齐以及复杂交互中的行为规范面临持续演进的需求。",
+        "通过更新指导训练过程的宪法文件，系统性地重塑 Claude 的角色特征与行为准则。",
+        "提升模型在真实场景下的合规性与安全性，为 AI 系统的对齐工程提供重要的范本参考。"
+      ],
+      "why_it_matters": "这是理解当前领先 AI 实验室如何通过宪法式对齐（Constitutional AI）规范大模型底线行为的核心观测窗口。",
+      "tags": [
+        "Alignment",
+        "Safety",
+        "Claude",
+        "LLM"
+      ]
+    },
+    {
+      "id": "824e946c9bc8",
+      "title_zh": "Skydive Duo：基于可微隐空间桥接的无漂移多模态与全双工语音架构",
+      "title_orig": "Skydive Duo: Bridge, Don't Swallow -- Differentiable Latent Bridging for Drift-Free Multimodality and Full-Duplex Speech",
+      "url": "https://huggingface.co/papers/2612.27098",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-20",
+      "tldr": [
+        "针对现有大模型在处理连续感官流时面临的强行对齐导致推理能力下降，以及离散文本桥接丢失副语言线索并切断梯度的痛点。",
+        "提出 Skydive Duo 可微隐空间桥接框架，通过逐层低-rank 加法投影将冻结 LLM 与轻量语音塔耦合，并支持四路状态隔离的同步流与非破坏性静音门控。",
+        "在冻结的 27B 和 313B MoE 主干网络上仅更新不到 1% 的参数即可实现零文本漂移、4.30 倍实时统一语音理解与合成，以及 160ms 的首听响应。"
+      ],
+      "why_it_matters": "该研究证明了基础模型无需吞噬所有模态，通过可微隐空间桥接即可在不牺牲文本智能的前提下构建强大的多模态专家系统。",
+      "tags": [
+        "Multimodal",
+        "MoE",
+        "Speech",
+        "Full-Duplex",
+        "Foundation Models"
+      ]
+    },
+    {
       "id": "46d8b1c9e410",
       "title_zh": "MarkItDown-Flow：零重依赖的多格式文档转 KaTeX/Markdown 清洗工具链",
       "title_orig": "microsoft/markitdown: Fast Structured Document-to-Markdown Pipeline",
@@ -1157,6 +1390,90 @@
         "DocumentParsing",
         "Python",
         "RAG"
+      ]
+    },
+    {
+      "id": "d6aa18c5f02f",
+      "title_zh": "Anthropic 宣布扩大 AI 研究安全防护，放缓下一代 Opus 模型预训练",
+      "title_orig": "Expanding our safeguards on AI research",
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+      "source": "Anthropic News",
+      "category": "release",
+      "published_at": "2026-12-18",
+      "tldr": [
+        "面对前沿大模型在自主 AI 研究与开发能力上的快速跃升，现有的安全边界面临潜在风险。",
+        "Anthropic 首席责任扩展官 Sam McCandlish 宣布将主动阻断下一代 Opus 模型的预训练研究，并刻意放缓 Claude 在 LLM 研发能力的迭代速度。",
+        "此举开创了头部实验室主动放缓技术迭代以应对 AI 安全风险的先例，对平衡模型能力跃升与长远安全性具有重大工程和战略指导意义。"
+      ],
+      "why_it_matters": "它标志着前沿 AI 实验室从单纯追逐性能上限转变为主动控制技术增速，为 AI 安全治理与研发节奏设定了新的行业风向标。",
+      "tags": [
+        "Anthropic",
+        "Claude",
+        "LLM",
+        "AI Safety"
+      ]
+    },
+    {
+      "id": "69748ed58227",
+      "title_zh": "Qwen4 统一 LoRA 适配器：实现多推理级别下高效 Agent 编程",
+      "title_orig": "The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
+      "url": "https://huggingface.co/blog/qwen4-harness-adapters",
+      "source": "HuggingFace Blog",
+      "category": "engineering",
+      "published_at": "2026-12-18",
+      "tldr": [
+        "针对大模型在不同推理深度下进行 Agent 编程时成本高、适配复杂的痛点，探索统一的 LoRA 适配方案。",
+        "采用精心设计的 Qwen4 harness 适配器机制，通过单一 LoRA 适配器支持多级推理能力。",
+        "显著提升了模型在各类推理层级下的 Agent 编程效率，为轻量化微调与工程落地提供新范式。"
+      ],
+      "why_it_matters": "它展示了如何通过单一 LoRA 适配器优雅解决多推理级别下的 Agent 编程适配问题，对工程落地和资源优化极具参考价值。",
+      "tags": [
+        "LoRA",
+        "Agent",
+        "Qwen4",
+        "Fine-tuning"
+      ]
+    },
+    {
+      "id": "1f04753594b7",
+      "title_zh": "迈向日常第一视角助手：基于递归日常体验的记忆能力评测框架",
+      "title_orig": "Towards Everyday Egocentric Assistants: Benchmarking Memory Across Recurring Daily Experiences",
+      "url": "https://huggingface.co/papers/2612.32646",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-18",
+      "tldr": [
+        "智能眼镜的第一视角助手旨在帮人类回忆日常细节，但现有评测基准多为固定且成本高昂的录制历史，难以评估模型在高度相似且周期性变化的日常中区分记忆的能力。",
+        "本文提出了 EgoSandbox 可扩展框架，通过组合多日第一视角历史并自动生成扎实的问答对，构建了包含 5 种特征剖面、长达 28 天共 1,000 道题的基准集 EgoDays。",
+        "实验表明，当前最优记忆方法的准确率仅为 43.4%，远低于给定证据帧时的 77.7%，揭示了现有模型在相似日常中精准定位特定某一天的重大技术瓶颈。"
+      ],
+      "why_it_matters": "该研究精准指出了当前多模态大模型在日常长周期记忆检索与去伪存真上的性能短板，为第一视角 AI 助手的架构设计提供了重要的评测基准与演进方向。",
+      "tags": [
+        "Multimodal LLM",
+        "Egocentric Assistants",
+        "Memory Benchmark",
+        "Smart Glasses"
+      ]
+    },
+    {
+      "id": "ee706ac25855",
+      "title_zh": "Granite Switch 4.1.2：利用 Granite Switch 增强前沿大模型的性能",
+      "title_orig": "Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+      "url": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
+      "source": "HuggingFace Blog",
+      "category": "engineering",
+      "published_at": "2026-12-17",
+      "tldr": [
+        "针对大模型在复杂任务中面临的能力局限与多样化应用需求，亟需更高效的模型增强方案。",
+        "采用 Granite Switch 架构对前沿基础模型进行功能扩充与动态路由组合优化。",
+        "显著提升了模型在多任务场景下的性能表现与工程落地实用性。"
+      ],
+      "why_it_matters": "该实践展示了如何通过 Switch 架构组合与增强前沿模型，为提升大模型多任务处理能力提供了重要的工程落地方案。",
+      "tags": [
+        "Granite Switch",
+        "MoE",
+        "Model Augmentation",
+        "Engineering"
       ]
     }
   ]
