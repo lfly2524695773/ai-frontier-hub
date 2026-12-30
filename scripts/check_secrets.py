@@ -187,6 +187,14 @@ def scan_staged(repo_root: Path) -> list[Finding]:
     return findings
 
 
+def _safe_relpath(target: Path, start: Path) -> str:
+    """Compute forward-slash relative path, falling back to full path across Windows drives."""
+    try:
+        return os.path.relpath(target, start).replace("\\", "/")
+    except ValueError:
+        return str(target).replace("\\", "/")
+
+
 def scan_path(target: Path, base_dir: Path | None = None) -> list[Finding]:
     findings: list[Finding] = []
     if not target.exists():
@@ -194,7 +202,7 @@ def scan_path(target: Path, base_dir: Path | None = None) -> list[Finding]:
 
     root_ref = base_dir or target
     if target.is_file():
-        rel = os.path.relpath(target, root_ref.parent if root_ref == target else root_ref).replace("\\", "/")
+        rel = _safe_relpath(target, root_ref.parent if root_ref == target else root_ref)
         try:
             data = target.read_bytes()
         except OSError:
@@ -205,7 +213,7 @@ def scan_path(target: Path, base_dir: Path | None = None) -> list[Finding]:
         dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
         for filename in filenames:
             full_path = Path(dirpath) / filename
-            rel = os.path.relpath(full_path, root_ref).replace("\\", "/")
+            rel = _safe_relpath(full_path, root_ref)
             try:
                 data = full_path.read_bytes()
             except OSError:

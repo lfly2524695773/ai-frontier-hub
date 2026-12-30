@@ -155,3 +155,11 @@ def test_secret_scanner_rules_and_antigravity_hook(monkeypatch: pytest.MonkeyPat
     decision = json.loads(stdout_buf.getvalue())
     assert decision["decision"] == "deny"
     assert "--no-verify" in decision["reason"]
+
+
+def test_secret_scanner_handles_cross_drive_or_external_temp_file(tmp_path: Path) -> None:
+    # tmp_path on Windows lives on C:, while REPO_ROOT may live on D:
+    sample = tmp_path / "sync-ai-feed.sh"
+    sample.write_text("#!/usr/bin/env bash\necho ok\n", encoding="utf-8")
+    findings = check_secrets.scan_path(sample, base_dir=check_secrets.REPO_ROOT)
+    assert findings == []

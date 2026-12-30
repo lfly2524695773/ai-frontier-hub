@@ -1,16 +1,22 @@
-# 高质量 AI 实战创作者白名单（支持 YouTube 官方 RSS 与 B 站 UP 主投稿）
+# 高质量 AI 实战创作者白名单（支持 YouTube Data API v3 / Atom RSS 降级 与 B 站 UP 主投稿）
 #
 # 如何新增或替换创作者：
 # 1. YouTube 频道（type: youtube_channel）：
 #    - 填写 channel_id（以 "UC" 开头的 24 位字符串）。
 #    - 获取方式：打开频道主页 -> 右键查看网页源代码搜索 "channelId" 或 "externalId"，
 #      或访问任意频道页点“分享频道 -> 复制频道 ID”。
-#    - 抓取地址会自动拼接为：https://www.youtube.com/feeds/videos.xml?channel_id=<channel_id>
+#    - 抓取模式自动切换：
+#      * 配置环境变量 YOUTUBE_API_KEY 时，自动走官方 YouTube Data API v3
+#        （UC->UU 上传播放列表 + 批量 videos.list，低配额且免机房 IP 503 限流）。
+#        本地测试请将 YOUTUBE_API_KEY 放入 gitignored 的 scripts/.env，切勿写入本文件或代码！
+#      * 未配置 YOUTUBE_API_KEY 时，自动降级为官方 Atom RSS
+#        （https://www.youtube.com/feeds/videos.xml?channel_id=<channel_id>）。
 #
 # 2. B 站 UP 主（type: bilibili_up）：
 #    - 填写 uid（纯数字，即 UP 主个人空间 URL https://space.bilibili.com/<uid> 中的数字）。
 #    - 注意：GitHub Actions 机房 IP 访问 B 站接口偶发触发 -352/-412 风控；
 #      流水线已做单源容错隔离，触发风控时仅记录 warning 并跳过，不影响 YouTube 抓取。
+#    - 当前默认将 B 站示例条目设为 enabled: false，如需重新启用仅需改回 true。
 
 defaults:
   # 全局最小时长过滤（秒），默认 300 秒（5 分钟），过滤 Shorts 和碎片化短视频
@@ -48,11 +54,11 @@ sources:
     enabled: true
     note: "AI 工具链、MCP、开源项目部署与高效开发工作流实战"
 
-  # --- B 站硬核 AI / 开发实战 UP 主 ---
+  # --- B 站硬核 AI / 开发实战 UP 主（示例模板，当前暂不启用，保留完整代码与配置结构） ---
 
   - name: "跟李沐学AI"
     type: "bilibili_up"
     uid: "1567748478"
     min_duration_sec: 300
-    enabled: true
+    enabled: false
     note: "大模型与深度学习核心论文及工程原理硬核精读"

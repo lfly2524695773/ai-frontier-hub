@@ -2,9 +2,12 @@
 """Daily AI Skill (每日 AI 实战精选) two-stage funnel fetcher & Gemini synthesizer.
 
 Pipeline overview:
-1. Fetch recent videos from whitelisted YouTube channels (official Atom RSS) and
-   Bilibili UP accounts (lightweight cookie-less WBI signing), with strict per-source
-   fault isolation so Bilibili risk-control (-352/-412) never aborts the run.
+1. Fetch recent videos from whitelisted YouTube channels and Bilibili UP accounts:
+   - YouTube: automatically uses Official YouTube Data API v3 (`playlistItems` + batched
+     `videos.list`) when `YOUTUBE_API_KEY` is configured (put in gitignored `scripts/.env`
+     for local runs, or GitHub Actions Secrets in CI); falls back to Atom RSS when unset.
+   - Bilibili: lightweight cookie-less WBI signing with strict per-source fault isolation
+     so Bilibili risk-control (-352/-412) never aborts the run.
 2. Deduplicate against permanent historical `recommended_dedup_keys` in
    `web/public/data/daily_skills.json` and filter by `lookback_days` & `min_duration_sec`.
 3. Stage 1 (Gemini Screening): Score candidates against `scripts/profile.yaml` (0~100).
@@ -82,6 +85,14 @@ MIXIN_KEY_ENC_TAB: tuple[int, ...] = (
 WBI_FILTER_RE = re.compile(r"[!'()*]")
 BILIBILI_RISK_CODES = {-352, -412, -401, -403, -799}
 
+YOUTUBE_DATA_API_BASE = "https://www.googleapis.com/youtube/v3"
+YOUTUBE_API_VIDEOS_BATCH_SIZE = 50
+ISO8601_DURATION_RE = re.compile(
+    r"^P(?:(?P<days>\d+)D)?(?:T(?:(?P<hours>\d+)H)?(?:(?P<minutes>\d+)M)?(?:(?P<seconds>\d+)S)?)?$",
+    re.IGNORECASE,
+)
+API_KEY_PARAM_RE = re.compile(r"([?&]key=)[^&\s'\"\\]+", re.IGNORECASE)
+
 YT_VIDEO_ID_RE = re.compile(
     r"(?:v=|youtu\.be/|youtube\.com/(?:embed|shorts|live)/)([0-9A-Za-z_-]{11})"
 )
@@ -139,6 +150,46 @@ def clean_text(raw: str, max_len: int = 2000) -> str:
     if len(collapsed) > max_len:
         return collapsed[:max_len].rstrip() + "..."
     return collapsed
+
+
+def clean_multiline_text(raw: str, max_len: int = 3000) -> str:
+    """Clean description text while preserving line breaks (useful for YouTube chapter timestamps)."""
+    if not raw:
+        return ""
+    unescaped = html.unescape(raw)
+    no_tags = HTML_TAG_RE.sub(" ", unescaped)
+    cleaned_lines: list[str] = []
+    prev_blank = False
+    for line in no_tags.splitlines():
+        normalized = re.sub(r"[ \t\r\f\v]+", " ", line).strip()
+        if not normalized:
+            if cleaned_lines and not prev_blank:
+                cleaned_lines.append("")
+                prev_blank = True
+            continue
+        cleaned_lines.append(normalized)
+        prev_blank = False
+    result = "\n".join(cleaned_lines).strip()
+    if len(result) > max_len:
+        return result[:max_len].rstrip() + "..."
+    return result
+
+
+def _redact_secret(text: str, secret: str | None = None) -> str:
+    """Strip API keys from error messages or URLs before logging/storing warnings."""
+    redacted = API_KEY_PARAM_RE.sub(r"\1***", text)
+    if secret:
+        redacted = redacted.replace(secret, "***")
+    return redacted
+
+
+def _parse_optional_non_negative_int(raw: Any) -> int | None:
+    if isinstance(raw, bool) or raw is None:
+        return None
+    if isinstance(raw, int):
+        return raw if raw >= 0 else None
+    text = str(raw).strip()
+    return int(text) if text.isdigit() else None
 
 
 def strip_json_fence(raw_text: str) -> str:
@@ -217,6 +268,41 @@ def parse_duration_str(raw: str | int | None) -> int | None:
     if len(nums) == 3:
         return nums[0] * 3600 + nums[1] * 60 + nums[2]
     return None
+
+
+def parse_iso8601_duration(raw: str | None) -> int | None:
+    """Parse YouTube Data API v3 ISO-8601 duration (e.g. PT1H12M30S, PT14M5S, PT45S, PT0S) into seconds."""
+    if raw is None or not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    if not text:
+        return None
+    match = ISO8601_DURATION_RE.fullmatch(text)
+    if not match:
+        return None
+    days_s, hours_s, minutes_s, seconds_s = (
+        match.group("days"),
+        match.group("hours"),
+        match.group("minutes"),
+        match.group("seconds"),
+    )
+    if days_s is None and hours_s is None and minutes_s is None and seconds_s is None:
+        return None
+    days = int(days_s) if days_s is not None else 0
+    hours = int(hours_s) if hours_s is not None else 0
+    minutes = int(minutes_s) if minutes_s is not None else 0
+    seconds = int(seconds_s) if seconds_s is not None else 0
+    return days * 86400 + hours * 3600 + minutes * 60 + seconds
+
+
+def youtube_channel_id_to_uploads_playlist_id(channel_id: str) -> str:
+    """Convert a YouTube channel ID (UC...) into its canonical uploads playlist ID (UU...)."""
+    cleaned = channel_id.strip()
+    if cleaned.startswith("UC") and len(cleaned) > 2:
+        return "UU" + cleaned[2:]
+    if cleaned.startswith("UU") and len(cleaned) > 2:
+        return cleaned
+    raise ValueError(f"Invalid YouTube channel_id (expected 'UC...' prefix): {channel_id!r}")
 
 
 def normalize_youtube_video_id(raw: str) -> str | None:
@@ -496,7 +582,299 @@ async def fetch_bilibili_video_detail(client: httpx.AsyncClient, bvid: str) -> t
 
 
 # ---------------------------------------------------------------------------
-# YouTube Official RSS Fetcher + Lightweight Duration/Transcript Helpers
+# YouTube Data API v3 Fetcher (Primary when YOUTUBE_API_KEY is set)
+# ---------------------------------------------------------------------------
+
+
+def _extract_google_api_error(resp: httpx.Response, api_key: str) -> str:
+    """Summarize Google API error response without ever leaking the API key."""
+    reason = ""
+    message = ""
+    try:
+        payload = resp.json()
+        err = payload.get("error") if isinstance(payload, dict) else None
+        if isinstance(err, dict):
+            message = str(err.get("message") or "").strip()
+            errors_list = err.get("errors")
+            if isinstance(errors_list, list) and errors_list and isinstance(errors_list[0], dict):
+                reason = str(errors_list[0].get("reason") or "").strip()
+    except Exception:
+        pass
+
+    parts = [f"HTTP {resp.status_code}"]
+    if reason:
+        parts.append(f"({reason})")
+    if message:
+        parts.append(f": {clean_text(message, max_len=200)}")
+    return _redact_secret(" ".join(parts), api_key)
+
+
+async def fetch_youtube_playlist_items_api(
+    client: httpx.AsyncClient,
+    source: VideoSourceConfig,
+    defaults: VideoSourceDefaults,
+    lookback_days: int,
+    today: date,
+    existing_dedup_keys: set[str],
+    api_key: str,
+) -> tuple[list[dict[str, Any]], str | None]:
+    """Fetch recent uploads for one YouTube channel via Data API v3 playlistItems.list."""
+    assert source.channel_id is not None
+    min_duration = source.min_duration_sec if source.min_duration_sec is not None else defaults.min_duration_sec
+    max_items = source.max_items if source.max_items is not None else defaults.max_items_per_source
+    cutoff = today - timedelta(days=lookback_days)
+
+    try:
+        uploads_playlist_id = youtube_channel_id_to_uploads_playlist_id(source.channel_id)
+        resp = await client.get(
+            f"{YOUTUBE_DATA_API_BASE}/playlistItems",
+            params={
+                "part": "snippet,contentDetails",
+                "playlistId": uploads_playlist_id,
+                "maxResults": str(min(50, max(1, max_items))),
+                "key": api_key,
+            },
+            headers={"Accept": "application/json"},
+        )
+        if resp.status_code != 200:
+            err_summary = _extract_google_api_error(resp, api_key)
+            warning = (
+                f"YouTube API 源 [{source.name}] ({source.channel_id}) playlistItems 返回异常 {err_summary}，已跳过"
+            )
+            logger.warning(warning)
+            return [], warning
+
+        payload = resp.json()
+        items = payload.get("items") or []
+        preliminary: list[dict[str, Any]] = []
+
+        for entry in items[:max_items]:
+            if not isinstance(entry, dict):
+                continue
+            snippet = entry.get("snippet") or {}
+            content_details = entry.get("contentDetails") or {}
+            resource_id = snippet.get("resourceId") or {}
+
+            raw_vid = str(content_details.get("videoId") or resource_id.get("videoId") or "").strip()
+            video_id = normalize_youtube_video_id(raw_vid)
+            if not video_id:
+                continue
+
+            title = clean_text(str(snippet.get("title") or ""), max_len=300)
+            if title.lower() in {"private video", "deleted video"}:
+                continue
+            if "#shorts" in title.lower():
+                continue
+
+            published_at = parse_to_iso_date(
+                content_details.get("videoPublishedAt") or snippet.get("publishedAt"),
+                fallback_today=today,
+            )
+            if date.fromisoformat(published_at) < cutoff:
+                continue
+
+            dedup_key = compute_video_dedup_key("youtube", video_id)
+            if dedup_key in existing_dedup_keys:
+                continue
+
+            preliminary.append(
+                {
+                    "video_id": video_id,
+                    "dedup_key": dedup_key,
+                    "creator": source.name,
+                    "channel_id": source.channel_id,
+                    "min_duration": min_duration,
+                    "title": title,
+                    "description": clean_multiline_text(str(snippet.get("description") or ""), max_len=3000),
+                    "published_at": published_at,
+                }
+            )
+
+        return preliminary, None
+    except Exception as exc:
+        safe_err = _redact_secret(str(exc), api_key)
+        warning = f"YouTube API 源 [{source.name}] ({source.channel_id}) 抓取失败并跳过: {safe_err}"
+        logger.warning(warning)
+        return [], warning
+
+
+async def fetch_youtube_videos_details_api(
+    client: httpx.AsyncClient,
+    video_ids: list[str],
+    api_key: str,
+    batch_size: int = YOUTUBE_API_VIDEOS_BATCH_SIZE,
+) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Batch-fetch duration, full description, and statistics via Data API v3 videos.list (<=50 IDs/call)."""
+    unique_ids: list[str] = []
+    seen: set[str] = set()
+    for vid in video_ids:
+        if vid and vid not in seen:
+            seen.add(vid)
+            unique_ids.append(vid)
+
+    if not unique_ids:
+        return {}, []
+
+    effective_batch = max(1, min(YOUTUBE_API_VIDEOS_BATCH_SIZE, batch_size))
+    details_by_id: dict[str, dict[str, Any]] = {}
+    warnings: list[str] = []
+
+    for start in range(0, len(unique_ids), effective_batch):
+        batch = unique_ids[start : start + effective_batch]
+        try:
+            resp = await client.get(
+                f"{YOUTUBE_DATA_API_BASE}/videos",
+                params={
+                    "part": "snippet,contentDetails,statistics",
+                    "id": ",".join(batch),
+                    "key": api_key,
+                },
+                headers={"Accept": "application/json"},
+            )
+            if resp.status_code != 200:
+                err_summary = _extract_google_api_error(resp, api_key)
+                warn = f"YouTube API videos.list 批次({len(batch)} 条)返回异常 {err_summary}，已跳过该批次"
+                logger.warning(warn)
+                warnings.append(warn)
+                continue
+
+            payload = resp.json()
+            for item in payload.get("items") or []:
+                if not isinstance(item, dict):
+                    continue
+                vid = normalize_youtube_video_id(str(item.get("id") or ""))
+                if vid:
+                    details_by_id[vid] = item
+        except Exception as exc:
+            safe_err = _redact_secret(str(exc), api_key)
+            warn = f"YouTube API videos.list 批次({len(batch)} 条)请求失败并跳过: {safe_err}"
+            logger.warning(warn)
+            warnings.append(warn)
+
+    return details_by_id, warnings
+
+
+async def fetch_youtube_channels_via_api(
+    client: httpx.AsyncClient,
+    sources: list[VideoSourceConfig],
+    defaults: VideoSourceDefaults,
+    lookback_days: int,
+    today: date,
+    existing_dedup_keys: set[str],
+    api_key: str,
+) -> tuple[list[RawVideoCandidate], int, int, list[str]]:
+    """Fetch all YouTube channels via Data API v3 (playlistItems + batched videos.list, no HTML scraping)."""
+    cutoff = today - timedelta(days=lookback_days)
+    playlist_tasks = [
+        fetch_youtube_playlist_items_api(
+            client=client,
+            source=src,
+            defaults=defaults,
+            lookback_days=lookback_days,
+            today=today,
+            existing_dedup_keys=existing_dedup_keys,
+            api_key=api_key,
+        )
+        for src in sources
+    ]
+    playlist_results = await asyncio.gather(*playlist_tasks)
+
+    succeeded = 0
+    failed = 0
+    warnings: list[str] = []
+    preliminary_all: list[dict[str, Any]] = []
+    seen_video_ids: set[str] = set()
+    succeeded_source_names: list[str] = []
+
+    for src, (rows, warn) in zip(sources, playlist_results):
+        if warn:
+            failed += 1
+            warnings.append(warn)
+        else:
+            succeeded += 1
+            succeeded_source_names.append(src.name)
+            for row in rows:
+                vid = row["video_id"]
+                if vid not in seen_video_ids:
+                    seen_video_ids.add(vid)
+                    preliminary_all.append(row)
+
+    if not preliminary_all:
+        for name in succeeded_source_names:
+            logger.info("Fetched 0 YouTube candidate(s) from [%s] via Data API v3", name)
+        return [], succeeded, failed, warnings
+
+    details_by_id, detail_warnings = await fetch_youtube_videos_details_api(
+        client=client,
+        video_ids=[item["video_id"] for item in preliminary_all],
+        api_key=api_key,
+    )
+    warnings.extend(detail_warnings)
+
+    candidates: list[RawVideoCandidate] = []
+    counts_by_creator: dict[str, int] = {name: 0 for name in succeeded_source_names}
+
+    for prelim in preliminary_all:
+        video_id = prelim["video_id"]
+        detail = details_by_id.get(video_id)
+        if detail is None:
+            continue
+
+        snippet = detail.get("snippet") or {}
+        content_details = detail.get("contentDetails") or {}
+        statistics = detail.get("statistics") or {}
+
+        title = clean_text(str(snippet.get("title") or prelim["title"]), max_len=300)
+        if not title:
+            continue
+
+        raw_desc = str(snippet.get("description") or prelim["description"] or "")
+        if "#shorts" in title.lower() or "#shorts" in raw_desc.lower():
+            continue
+
+        duration_sec = parse_iso8601_duration(content_details.get("duration"))
+        if duration_sec is not None and duration_sec < prelim["min_duration"]:
+            continue
+
+        published_at = parse_to_iso_date(
+            snippet.get("publishedAt") or prelim["published_at"],
+            fallback_today=today,
+        )
+        if date.fromisoformat(published_at) < cutoff:
+            continue
+
+        description = clean_multiline_text(raw_desc, max_len=3000)
+        views = _parse_optional_non_negative_int(statistics.get("viewCount"))
+        likes = _parse_optional_non_negative_int(statistics.get("likeCount"))
+        dedup_key = prelim["dedup_key"]
+
+        candidates.append(
+            RawVideoCandidate(
+                id=make_skill_item_id(dedup_key),
+                dedup_key=dedup_key,
+                platform="youtube",
+                video_id=video_id,
+                creator=prelim["creator"],
+                title_orig=title,
+                description=description,
+                url=f"https://www.youtube.com/watch?v={video_id}",
+                published_at=published_at,
+                duration_sec=duration_sec,
+                duration_str=format_duration(duration_sec),
+                views=views,
+                likes=likes,
+            )
+        )
+        counts_by_creator[prelim["creator"]] = counts_by_creator.get(prelim["creator"], 0) + 1
+
+    for name in succeeded_source_names:
+        logger.info("Fetched %d YouTube candidate(s) from [%s] via Data API v3", counts_by_creator.get(name, 0), name)
+
+    return candidates, succeeded, failed, warnings
+
+
+# ---------------------------------------------------------------------------
+# YouTube Official RSS Fetcher (Fallback when YOUTUBE_API_KEY is unset)
 # ---------------------------------------------------------------------------
 
 
@@ -697,11 +1075,17 @@ async def fetch_all_video_sources(
     lookback_days: int,
     existing_dedup_keys: set[str],
     today: date | None = None,
+    youtube_api_key: str | None = None,
+    client: httpx.AsyncClient | None = None,
 ) -> tuple[list[RawVideoCandidate], int, int, list[str]]:
     """Fetch all enabled YouTube & Bilibili sources with strict per-source fault isolation."""
     ref_today = today or today_beijing_date()
     timeout = httpx.Timeout(20.0, connect=10.0)
     probe_semaphore = asyncio.Semaphore(3)
+
+    resolved_yt_api_key = (
+        os.getenv("YOUTUBE_API_KEY", "") if youtube_api_key is None else youtube_api_key
+    ).strip()
 
     all_candidates: list[RawVideoCandidate] = []
     warnings: list[str] = []
@@ -711,41 +1095,64 @@ async def fetch_all_video_sources(
     yt_sources = [s for s in sources if s.type == "youtube_channel"]
     bili_sources = [s for s in sources if s.type == "bilibili_up"]
 
-    async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
-        # 1. Fetch YouTube sources concurrently
+    async def _run_with_client(active_client: httpx.AsyncClient) -> None:
+        nonlocal succeeded, failed
+
+        # 1. Fetch YouTube sources (Data API v3 when YOUTUBE_API_KEY is set, else Atom RSS fallback)
         if yt_sources:
-            yt_tasks = [
-                fetch_youtube_channel(
-                    client,
-                    src,
-                    defaults,
-                    lookback_days,
-                    ref_today,
-                    probe_semaphore,
-                    existing_dedup_keys,
+            if resolved_yt_api_key:
+                logger.info(
+                    "YouTube fetch mode: Official YouTube Data API v3 (YOUTUBE_API_KEY configured; skipping watch-page HTML probe)."
                 )
-                for src in yt_sources
-            ]
-            yt_results = await asyncio.gather(*yt_tasks)
-            for rows, warn in yt_results:
-                if warn:
-                    failed += 1
-                    warnings.append(warn)
-                else:
-                    succeeded += 1
-                    all_candidates.extend(rows)
+                yt_rows, yt_ok, yt_fail, yt_warns = await fetch_youtube_channels_via_api(
+                    client=active_client,
+                    sources=yt_sources,
+                    defaults=defaults,
+                    lookback_days=lookback_days,
+                    today=ref_today,
+                    existing_dedup_keys=existing_dedup_keys,
+                    api_key=resolved_yt_api_key,
+                )
+                all_candidates.extend(yt_rows)
+                succeeded += yt_ok
+                failed += yt_fail
+                warnings.extend(yt_warns)
+            else:
+                logger.info(
+                    "YouTube fetch mode: Atom RSS fallback (YOUTUBE_API_KEY not set; tip: configure YOUTUBE_API_KEY in scripts/.env or CI Secrets)."
+                )
+                yt_tasks = [
+                    fetch_youtube_channel(
+                        active_client,
+                        src,
+                        defaults,
+                        lookback_days,
+                        ref_today,
+                        probe_semaphore,
+                        existing_dedup_keys,
+                    )
+                    for src in yt_sources
+                ]
+                yt_results = await asyncio.gather(*yt_tasks)
+                for rows, warn in yt_results:
+                    if warn:
+                        failed += 1
+                        warnings.append(warn)
+                    else:
+                        succeeded += 1
+                        all_candidates.extend(rows)
 
         # 2. Fetch Bilibili sources sequentially with polite spacing & shared WBI keys
         if bili_sources:
             wbi_keys: tuple[str, str] | None = None
             try:
-                wbi_keys = await bootstrap_bilibili_wbi(client)
+                wbi_keys = await bootstrap_bilibili_wbi(active_client)
             except Exception as exc:
                 logger.warning("Initial Bilibili WBI bootstrap failed (%s); each source will retry safely.", exc)
 
             for idx, src in enumerate(bili_sources):
                 rows, warn = await fetch_bilibili_up(
-                    client,
+                    active_client,
                     src,
                     defaults,
                     lookback_days,
@@ -760,6 +1167,12 @@ async def fetch_all_video_sources(
                     all_candidates.extend(rows)
                 if idx + 1 < len(bili_sources):
                     await asyncio.sleep(1.0)
+
+    if client is not None:
+        await _run_with_client(client)
+    else:
+        async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as managed_client:
+            await _run_with_client(managed_client)
 
     return all_candidates, succeeded, failed, warnings
 

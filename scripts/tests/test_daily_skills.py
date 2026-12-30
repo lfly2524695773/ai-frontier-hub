@@ -5,9 +5,11 @@ from __future__ import annotations
 import asyncio
 from datetime import date
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import httpx
 import pytest
+import yaml
 from pydantic import ValidationError
 
 from fetch_daily_skills import (
@@ -16,16 +18,21 @@ from fetch_daily_skills import (
     build_daily_run_log,
     compute_video_dedup_key,
     deduplicate_video_candidates,
+    fetch_all_video_sources,
     fetch_bilibili_up,
+    fetch_youtube_channels_via_api,
+    fetch_youtube_videos_details_api,
     format_duration,
     load_profile,
     load_video_sources,
     make_skill_item_id,
     merge_daily_skills_dataset,
     parse_duration_str,
+    parse_iso8601_duration,
     select_winners,
     sign_wbi_params,
     write_skills_dataset_atomic,
+    youtube_channel_id_to_uploads_playlist_id,
 )
 from skill_models import (
     METADATA_ONLY_FALLBACK_NOTICE,
@@ -37,6 +44,7 @@ from skill_models import (
     UserProfile,
     VideoSourceConfig,
     VideoSourceDefaults,
+    VideoSourcesFile,
 )
 
 
@@ -330,6 +338,361 @@ def test_bilibili_risk_control_isolated_without_raising() -> None:
     assert "-352" in warning
 
 
+def test_parse_iso8601_duration_boundaries() -> None:
+    assert parse_iso8601_duration("PT1H12M30S") == 4350
+    assert parse_iso8601_duration("PT14M5S") == 845
+    assert parse_iso8601_duration("PT45S") == 45
+    assert parse_iso8601_duration("PT0S") == 0
+    assert parse_iso8601_duration("P0D") == 0
+    assert parse_iso8601_duration("PT2H") == 7200
+    assert parse_iso8601_duration("PT15M") == 900
+    assert parse_iso8601_duration("P1DT1H2M3S") == 90123
+    assert parse_iso8601_duration(" pt5m10s ") == 310
+    assert parse_iso8601_duration("") is None
+    assert parse_iso8601_duration(None) is None
+    assert parse_iso8601_duration("P") is None
+    assert parse_iso8601_duration("PT") is None
+    assert parse_iso8601_duration("12:34") is None
+
+
+def test_youtube_channel_id_to_uploads_playlist_id() -> None:
+    assert youtube_channel_id_to_uploads_playlist_id("UCa6D2k5qhpOI9I-WT8fpd6g") == "UUa6D2k5qhpOI9I-WT8fpd6g"
+    assert youtube_channel_id_to_uploads_playlist_id(" UC_x36zCEGilGpB1m-V4gmjg ") == "UU_x36zCEGilGpB1m-V4gmjg"
+    assert youtube_channel_id_to_uploads_playlist_id("UUa6D2k5qhpOI9I-WT8fpd6g") == "UUa6D2k5qhpOI9I-WT8fpd6g"
+
+    with pytest.raises(ValueError):
+        youtube_channel_id_to_uploads_playlist_id("PL1234567890")
+    with pytest.raises(ValueError):
+        youtube_channel_id_to_uploads_playlist_id("UC")
+
+
+def test_youtube_data_api_v3_fetch_duration_filter_dedup_and_stats() -> None:
+    """Mock playlistItems + videos.list to verify UC->UU, dedup, duration/Shorts filtering, and stats."""
+    seen_requests: list[tuple[str, dict[str, list[str]]]] = []
+    videos_requested_ids: list[str] = []
+
+    def mock_handler(request: httpx.Request) -> httpx.Response:
+        parsed = urlparse(str(request.url))
+        qs = parse_qs(parsed.query)
+        seen_requests.append((parsed.path, qs))
+
+        if parsed.path.endswith("/playlistItems"):
+            assert qs["playlistId"] == ["UUa6D2k5qhpOI9I-WT8fpd6g"]
+            assert qs["part"] == ["snippet,contentDetails"]
+            assert qs["key"] == ["example_yt_api_key"]
+            return httpx.Response(
+                200,
+                json={
+                    "items": [
+                        {
+                            "snippet": {
+                                "title": "Production MCP Server Architecture Deep Dive",
+                                "description": "Snippet preview",
+                                "publishedAt": "2026-12-28T10:00:00Z",
+                            },
+                            "contentDetails": {
+                                "videoId": "GoodVid0001",
+                                "videoPublishedAt": "2026-12-28T10:00:00Z",
+                            },
+                        },
+                        {
+                            "snippet": {
+                                "title": "Quick 45s Tip",
+                                "description": "Too short",
+                                "publishedAt": "2026-12-29T10:00:00Z",
+                            },
+                            "contentDetails": {
+                                "videoId": "ShortVid002",
+                                "videoPublishedAt": "2026-12-29T10:00:00Z",
+                            },
+                        },
+                        {
+                            "snippet": {
+                                "title": "Looks Long But Tagged In Desc",
+                                "description": "Preview",
+                                "publishedAt": "2026-12-29T12:00:00Z",
+                            },
+                            "contentDetails": {
+                                "videoId": "HashShrt003",
+                                "videoPublishedAt": "2026-12-29T12:00:00Z",
+                            },
+                        },
+                        {
+                            "snippet": {
+                                "title": "Already Recommended Video",
+                                "description": "Should be deduped before videos.list",
+                                "publishedAt": "2026-12-27T10:00:00Z",
+                            },
+                            "contentDetails": {
+                                "videoId": "Deduped0004",
+                                "videoPublishedAt": "2026-12-27T10:00:00Z",
+                            },
+                        },
+                        {
+                            "snippet": {
+                                "title": "Too Old Video",
+                                "description": "Outside lookback window",
+                                "publishedAt": "2026-08-01T10:00:00Z",
+                            },
+                            "contentDetails": {
+                                "videoId": "TooOldV0005",
+                                "videoPublishedAt": "2026-08-01T10:00:00Z",
+                            },
+                        },
+                        {
+                            "snippet": {
+                                "title": "Upcoming Live #0s",
+                                "description": "PT0S live placeholder",
+                                "publishedAt": "2026-12-30T08:00:00Z",
+                            },
+                            "contentDetails": {
+                                "videoId": "ZeroSec0006",
+                                "videoPublishedAt": "2026-12-30T08:00:00Z",
+                            },
+                        },
+                    ]
+                },
+            )
+
+        if parsed.path.endswith("/videos"):
+            assert qs["part"] == ["snippet,contentDetails,statistics"]
+            ids = qs["id"][0].split(",")
+            videos_requested_ids.extend(ids)
+            return httpx.Response(
+                200,
+                json={
+                    "items": [
+                        {
+                            "id": "GoodVid0001",
+                            "snippet": {
+                                "title": "Production MCP Server Architecture Deep Dive",
+                                "description": "00:00 Intro\n05:30 Tool Schema Design\n12:10 Deployment",
+                                "publishedAt": "2026-12-28T10:00:00Z",
+                            },
+                            "contentDetails": {"duration": "PT14M5S"},
+                            "statistics": {"viewCount": "54321", "likeCount": "2345"},
+                        },
+                        {
+                            "id": "ShortVid002",
+                            "snippet": {
+                                "title": "Quick 45s Tip",
+                                "description": "Short clip",
+                                "publishedAt": "2026-12-29T10:00:00Z",
+                            },
+                            "contentDetails": {"duration": "PT45S"},
+                            "statistics": {"viewCount": "999", "likeCount": "50"},
+                        },
+                        {
+                            "id": "HashShrt003",
+                            "snippet": {
+                                "title": "Looks Long But Tagged In Desc",
+                                "description": "Check this out #Shorts #AI",
+                                "publishedAt": "2026-12-29T12:00:00Z",
+                            },
+                            "contentDetails": {"duration": "PT6M10S"},
+                            "statistics": {"viewCount": "1500", "likeCount": "80"},
+                        },
+                        {
+                            "id": "ZeroSec0006",
+                            "snippet": {
+                                "title": "Upcoming Live #0s",
+                                "description": "Live placeholder",
+                                "publishedAt": "2026-12-30T08:00:00Z",
+                            },
+                            "contentDetails": {"duration": "PT0S"},
+                            "statistics": {"viewCount": "0", "likeCount": "0"},
+                        },
+                    ]
+                },
+            )
+
+        raise AssertionError(f"Unexpected request URL (HTML watch/RSS must not be called in API mode): {request.url}")
+
+    async def _run() -> tuple[list[RawVideoCandidate], int, int, list[str]]:
+        transport = httpx.MockTransport(mock_handler)
+        async with httpx.AsyncClient(transport=transport) as client:
+            src = VideoSourceConfig(
+                name="技术爬爬虾 TechShrimp",
+                type="youtube_channel",
+                channel_id="UCa6D2k5qhpOI9I-WT8fpd6g",
+                min_duration_sec=300,
+            )
+            return await fetch_youtube_channels_via_api(
+                client=client,
+                sources=[src],
+                defaults=VideoSourceDefaults(),
+                lookback_days=60,
+                today=date(2026, 12, 30),
+                existing_dedup_keys={"yt:Deduped0004"},
+                api_key="example_yt_api_key",
+            )
+
+    candidates, succeeded, failed, warnings = asyncio.run(_run())
+    assert succeeded == 1
+    assert failed == 0
+    assert warnings == []
+
+    # Deduped & too-old IDs must be filtered before videos.list
+    assert "Deduped0004" not in videos_requested_ids
+    assert "TooOldV0005" not in videos_requested_ids
+    assert set(videos_requested_ids) == {"GoodVid0001", "ShortVid002", "HashShrt003", "ZeroSec0006"}
+
+    # Only the qualifying long non-Shorts video survives
+    assert len(candidates) == 1
+    cand = candidates[0]
+    assert cand.video_id == "GoodVid0001"
+    assert cand.dedup_key == "yt:GoodVid0001"
+    assert cand.duration_sec == 845
+    assert cand.duration_str == "14:05"
+    assert cand.views == 54321
+    assert cand.likes == 2345
+    assert "05:30 Tool Schema Design" in cand.description
+
+
+def test_youtube_videos_details_api_batches_by_50() -> None:
+    """Verify videos.list splits >50 IDs into batches of at most 50."""
+    batch_sizes: list[int] = []
+
+    def mock_handler(request: httpx.Request) -> httpx.Response:
+        qs = parse_qs(urlparse(str(request.url)).query)
+        ids = qs["id"][0].split(",")
+        batch_sizes.append(len(ids))
+        return httpx.Response(200, json={"items": [{"id": vid} for vid in ids]})
+
+    video_ids = [f"VidBatch{idx:03d}" for idx in range(55)]
+
+    async def _run() -> tuple[dict[str, dict[str, object]], list[str]]:
+        transport = httpx.MockTransport(mock_handler)
+        async with httpx.AsyncClient(transport=transport) as client:
+            return await fetch_youtube_videos_details_api(
+                client=client,
+                video_ids=video_ids,
+                api_key="example_yt_api_key",
+            )
+
+    details, warnings = asyncio.run(_run())
+    assert batch_sizes == [50, 5]
+    assert len(details) == 55
+    assert warnings == []
+
+
+def test_youtube_api_fault_isolation_and_dual_mode_switching() -> None:
+    """Verify single-channel API failure is isolated, API key never leaks, and unset key falls back to RSS."""
+    secret_token = "example_secret_token_xyz"
+
+    def api_handler(request: httpx.Request) -> httpx.Response:
+        parsed = urlparse(str(request.url))
+        qs = parse_qs(parsed.query)
+        if parsed.path.endswith("/playlistItems"):
+            if qs["playlistId"] == ["UUBadChannel000000000001"]:
+                return httpx.Response(
+                    403,
+                    json={"error": {"message": f"Forbidden for key {secret_token}", "errors": [{"reason": "forbidden"}]}},
+                )
+            return httpx.Response(
+                200,
+                json={
+                    "items": [
+                        {
+                            "snippet": {"title": "Healthy Channel Video", "publishedAt": "2026-12-29T00:00:00Z"},
+                            "contentDetails": {"videoId": "HealthyV001", "videoPublishedAt": "2026-12-29T00:00:00Z"},
+                        }
+                    ]
+                },
+            )
+        if parsed.path.endswith("/videos"):
+            return httpx.Response(
+                200,
+                json={
+                    "items": [
+                        {
+                            "id": "HealthyV001",
+                            "snippet": {
+                                "title": "Healthy Channel Video",
+                                "description": "Full walkthrough",
+                                "publishedAt": "2026-12-29T00:00:00Z",
+                            },
+                            "contentDetails": {"duration": "PT10M0S"},
+                            "statistics": {"viewCount": "1000", "likeCount": "100"},
+                        }
+                    ]
+                },
+            )
+        raise AssertionError(f"Unexpected URL in API mode: {request.url}")
+
+    async def _run_api_mode() -> tuple[list[RawVideoCandidate], int, int, list[str]]:
+        transport = httpx.MockTransport(api_handler)
+        async with httpx.AsyncClient(transport=transport) as client:
+            sources = [
+                VideoSourceConfig(name="BrokenChan", type="youtube_channel", channel_id="UCBadChannel000000000001"),
+                VideoSourceConfig(name="GoodChan", type="youtube_channel", channel_id="UCGoodChannl000000000002"),
+            ]
+            return await fetch_all_video_sources(
+                sources=sources,
+                defaults=VideoSourceDefaults(),
+                lookback_days=60,
+                existing_dedup_keys=set(),
+                today=date(2026, 12, 30),
+                youtube_api_key=secret_token,
+                client=client,
+            )
+
+    api_rows, api_ok, api_fail, api_warns = asyncio.run(_run_api_mode())
+    assert api_ok == 1
+    assert api_fail == 1
+    assert len(api_rows) == 1
+    assert api_rows[0].video_id == "HealthyV001"
+    assert len(api_warns) == 1
+    assert secret_token not in api_warns[0]
+
+    # Unset / empty YOUTUBE_API_KEY must fall back to Atom RSS
+    rss_xml = """<?xml version="1.0" encoding="UTF-8"?>
+    <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom">
+      <entry>
+        <yt:videoId>RssFallbk01</yt:videoId>
+        <title>RSS Fallback Video</title>
+        <link rel="alternate" href="https://www.youtube.com/watch?v=RssFallbk01"/>
+        <published>2026-12-29T00:00:00+00:00</published>
+        <summary>Fallback description</summary>
+      </entry>
+    </feed>"""
+    rss_called = False
+
+    def rss_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal rss_called
+        url_str = str(request.url)
+        if "/feeds/videos.xml" in url_str:
+            rss_called = True
+            return httpx.Response(200, text=rss_xml)
+        if "youtube.com/watch" in url_str:
+            return httpx.Response(200, text='"lengthSeconds":"620"')
+        raise AssertionError(f"Unexpected URL in RSS fallback mode: {url_str}")
+
+    async def _run_rss_mode() -> tuple[list[RawVideoCandidate], int, int, list[str]]:
+        transport = httpx.MockTransport(rss_handler)
+        async with httpx.AsyncClient(transport=transport) as client:
+            sources = [
+                VideoSourceConfig(name="RssChan", type="youtube_channel", channel_id="UCRssChannel000000000003"),
+            ]
+            return await fetch_all_video_sources(
+                sources=sources,
+                defaults=VideoSourceDefaults(),
+                lookback_days=60,
+                existing_dedup_keys=set(),
+                today=date(2026, 12, 30),
+                youtube_api_key="",
+                client=client,
+            )
+
+    rss_rows, rss_ok, rss_fail, rss_warns = asyncio.run(_run_rss_mode())
+    assert rss_called is True
+    assert rss_ok == 1
+    assert rss_fail == 0
+    assert rss_warns == []
+    assert [r.video_id for r in rss_rows] == ["RssFallbk01"]
+    assert rss_rows[0].duration_sec == 620
+
+
 def test_real_yaml_configs_load_cleanly() -> None:
     profile = load_profile(DEFAULT_PROFILE_PATH)
     assert profile.min_score == 80
@@ -337,8 +700,18 @@ def test_real_yaml_configs_load_cleanly() -> None:
     assert profile.lookback_days == 60
     assert len(profile.focus_topics) >= 3
 
-    defaults, sources = load_video_sources(DEFAULT_SOURCES_PATH)
+    defaults, enabled_sources = load_video_sources(DEFAULT_SOURCES_PATH)
     assert defaults.min_duration_sec == 300
-    assert len(sources) >= 3
-    assert any(s.type == "youtube_channel" for s in sources)
-    assert any(s.type == "bilibili_up" for s in sources)
+    assert len(enabled_sources) == 4
+    assert all(s.type == "youtube_channel" for s in enabled_sources)
+    enabled_names = {s.name for s in enabled_sources}
+    assert {"IndyDevDan", "Cole Medin", "AI Jason", "技术爬爬虾 TechShrimp"} <= enabled_names
+    shrimp = next(s for s in enabled_sources if s.name == "技术爬爬虾 TechShrimp")
+    assert shrimp.channel_id == "UCa6D2k5qhpOI9I-WT8fpd6g"
+
+    # Bilibili config template remains preserved in video_sources.yaml (disabled)
+    raw_yaml = yaml.safe_load(DEFAULT_SOURCES_PATH.read_text(encoding="utf-8"))
+    full_cfg = VideoSourcesFile.model_validate(raw_yaml)
+    bili_entries = [s for s in full_cfg.sources if s.type == "bilibili_up"]
+    assert len(bili_entries) >= 1
+    assert all(not s.enabled for s in bili_entries)
