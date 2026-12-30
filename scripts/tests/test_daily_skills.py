@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -16,6 +19,7 @@ from fetch_daily_skills import (
     DEFAULT_PROFILE_PATH,
     DEFAULT_SOURCES_PATH,
     build_daily_run_log,
+    build_native_video_input,
     compute_video_dedup_key,
     deduplicate_video_candidates,
     fetch_all_video_sources,
@@ -31,16 +35,21 @@ from fetch_daily_skills import (
     parse_iso8601_duration,
     select_winners,
     sign_wbi_params,
+    synthesize_youtube_skill_with_fallback,
     write_skills_dataset_atomic,
     youtube_channel_id_to_uploads_playlist_id,
 )
 from skill_models import (
+    FALLBACK_REASON_DURATION,
+    FALLBACK_REASON_QUOTA,
+    FALLBACK_REASON_UNAVAILABLE,
     METADATA_ONLY_FALLBACK_NOTICE,
     CandidateScore,
     DailySkillDataset,
     DailySkillItem,
     RawVideoCandidate,
     SkillBreakdown,
+    SkillSynthesisOutput,
     UserProfile,
     VideoSourceConfig,
     VideoSourceDefaults,
@@ -698,6 +707,8 @@ def test_real_yaml_configs_load_cleanly() -> None:
     assert profile.min_score == 80
     assert profile.max_daily_picks == 2
     assert profile.lookback_days == 60
+    assert profile.enable_native_video_understanding is True
+    assert profile.max_native_video_minutes == 90
     assert len(profile.focus_topics) >= 3
 
     defaults, enabled_sources = load_video_sources(DEFAULT_SOURCES_PATH)
@@ -715,3 +726,272 @@ def test_real_yaml_configs_load_cleanly() -> None:
     bili_entries = [s for s in full_cfg.sources if s.type == "bilibili_up"]
     assert len(bili_entries) >= 1
     assert all(not s.enabled for s in bili_entries)
+
+
+# ---------------------------------------------------------------------------
+# Stage 2 Native YouTube Video Understanding & 3-Tier Fallback Tests
+# ---------------------------------------------------------------------------
+
+
+def _sample_synthesis_json(content_basis: str = "gemini_video", basis_notice: str | None = None) -> str:
+    payload = SkillSynthesisOutput(
+        title_zh="基于 Gemini 原生视频理解的 MCP Agent 工程拆解",
+        why_for_you="直接覆盖你正在深挖的 Agent 编排与 MCP Server 工程化实践。",
+        highlights=[
+            "看点一：01:20 工具注册与 Schema 边界设计",
+            "看点二：06:45 多智能体状态同步与容错回退",
+            "看点三：12:10 自动化回归测试与评估闭环",
+        ],
+        tags=["Agent", "MCP", "AI Coding"],
+        content_basis=content_basis,  # type: ignore[arg-type]
+        basis_notice=basis_notice,
+        core_workflow=[
+            "01:20 定义 MCP 工具 Schema 并约束返回体大小",
+            "06:45 实现多阶段回退链路避免单点失败",
+        ],
+        key_takeaways=["控制上下文窗口噪声比堆叠工具数量更关键"],
+        prerequisites=["Python 3.11+", "uv"],
+    )
+    return json.dumps(payload.model_dump(mode="json"), ensure_ascii=False)
+
+
+class _StubInteractionsClient:
+    """Minimal google-genai Client stub recording every interactions.create() call."""
+
+    def __init__(self, responses: list[Any]) -> None:
+        self._responses = list(responses)
+        self.calls: list[dict[str, Any]] = []
+        self.interactions = SimpleNamespace(create=self._create)
+
+    def _create(self, **kwargs: Any) -> Any:
+        self.calls.append(kwargs)
+        if not self._responses:
+            raise AssertionError("Unexpected extra call to interactions.create")
+        outcome = self._responses.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return SimpleNamespace(output_text=outcome)
+
+
+def test_stage2_native_video_input_order_and_structure() -> None:
+    """Verify Priority 1 sends [video(agentic), text] with store=False and locks content_basis='gemini_video'."""
+    cand = _make_candidate("youtube", "NativeVid01", "2026-12-29", duration_sec=1200)
+    score = CandidateScore(candidate_id=cand.id, score=93, matched_goal="Agent 编排", reject_reason="")
+    profile = UserProfile(enable_native_video_understanding=True, max_native_video_minutes=90)
+    stub_client = _StubInteractionsClient([_sample_synthesis_json("gemini_video")])
+
+    transcript_called = False
+
+    def _fail_if_called(_video_id: str) -> str | None:
+        nonlocal transcript_called
+        transcript_called = True
+        return "should not be called"
+
+    item = synthesize_youtube_skill_with_fallback(
+        client=stub_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=_fail_if_called,
+    )
+
+    assert item is not None
+    assert transcript_called is False
+    assert item.breakdown.content_basis == "gemini_video"
+    assert item.breakdown.fallback_reason is None
+    assert item.breakdown.basis_notice is None
+
+    assert len(stub_client.calls) == 1
+    call = stub_client.calls[0]
+    assert call["store"] is False
+    assert call["response_format"]["mime_type"] == "application/json"
+    assert "schema" in call["response_format"]
+
+    input_payload = call["input"]
+    assert isinstance(input_payload, list)
+    assert len(input_payload) == 2
+    assert input_payload[0] == {
+        "type": "video",
+        "uri": cand.url,
+        "processing": "agentic",
+    }
+    assert input_payload[1]["type"] == "text"
+    assert 'content_basis = "gemini_video"' in input_payload[1]["text"]
+
+    # Also validate helper directly
+    built = build_native_video_input(cand.url, "prompt", use_agentic=False)
+    assert built == [{"type": "video", "uri": cand.url}, {"type": "text", "text": "prompt"}]
+
+
+def test_stage2_native_video_400_retries_without_processing_field() -> None:
+    """Verify HTTP 400 with processing='agentic' strips 'processing' and retries once in default mode."""
+    cand = _make_candidate("youtube", "Retry400Vid", "2026-12-29", duration_sec=900)
+    score = CandidateScore(candidate_id=cand.id, score=90, matched_goal="MCP 开发", reject_reason="")
+    profile = UserProfile(enable_native_video_understanding=True, max_native_video_minutes=90)
+
+    stub_client = _StubInteractionsClient(
+        [
+            RuntimeError("400 INVALID_ARGUMENT: Unknown field 'processing'"),
+            _sample_synthesis_json("gemini_video"),
+        ]
+    )
+
+    item = synthesize_youtube_skill_with_fallback(
+        client=stub_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: None,
+    )
+
+    assert item is not None
+    assert item.breakdown.content_basis == "gemini_video"
+    assert item.breakdown.fallback_reason is None
+    assert len(stub_client.calls) == 2
+    assert stub_client.calls[0]["input"][0] == {
+        "type": "video",
+        "uri": cand.url,
+        "processing": "agentic",
+    }
+    assert stub_client.calls[1]["input"][0] == {
+        "type": "video",
+        "uri": cand.url,
+    }
+    assert "processing" not in stub_client.calls[1]["input"][0]
+
+
+def test_stage2_skips_native_video_when_exceeding_max_native_video_minutes() -> None:
+    """Verify videos longer than max_native_video_minutes skip Priority 1 and record duration fallback_reason."""
+    long_cand = _make_candidate("youtube", "LongLive001", "2026-12-29", duration_sec=95 * 60)
+    score = CandidateScore(candidate_id=long_cand.id, score=88, matched_goal="Agent 编排", reject_reason="")
+    profile = UserProfile(enable_native_video_understanding=True, max_native_video_minutes=90)
+
+    stub_client = _StubInteractionsClient([_sample_synthesis_json("transcript")])
+
+    item = synthesize_youtube_skill_with_fallback(
+        client=stub_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=long_cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: "Real transcript content " * 20,
+    )
+
+    assert item is not None
+    assert item.breakdown.content_basis == "transcript"
+    assert item.breakdown.fallback_reason == FALLBACK_REASON_DURATION
+    assert item.breakdown.basis_notice is None
+
+    # Only the text-based Priority 2 call should have been sent (no multimodal video call)
+    assert len(stub_client.calls) == 1
+    assert isinstance(stub_client.calls[0]["input"], str)
+    assert 'content_basis = "transcript"' in stub_client.calls[0]["input"]
+
+
+def test_stage2_native_video_failure_degrades_to_transcript_and_metadata_only() -> None:
+    """Verify Priority 1 failure degrades cleanly to transcript (P2) or metadata_only (P3) with notice."""
+    cand = _make_candidate("youtube", "FallbackV01", "2026-12-29", duration_sec=1000)
+    score = CandidateScore(candidate_id=cand.id, score=86, matched_goal="LLM 评测", reject_reason="")
+    profile = UserProfile(enable_native_video_understanding=True, max_native_video_minutes=90)
+
+    # Case 1: Priority 1 unavailable -> Priority 2 transcript succeeds
+    client_p2 = _StubInteractionsClient(
+        [
+            RuntimeError("503 Video stream temporarily unavailable"),
+            _sample_synthesis_json("transcript"),
+        ]
+    )
+    item_p2 = synthesize_youtube_skill_with_fallback(
+        client=client_p2,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: "Full transcript from captions " * 20,
+    )
+    assert item_p2 is not None
+    assert item_p2.breakdown.content_basis == "transcript"
+    assert item_p2.breakdown.fallback_reason == FALLBACK_REASON_UNAVAILABLE
+    assert item_p2.breakdown.basis_notice is None
+
+    # Case 2: Priority 1 unavailable + Priority 2 no transcript -> Priority 3 metadata_only with anti-hallucination notice
+    client_p3 = _StubInteractionsClient(
+        [
+            TimeoutError("Request timed out while processing YouTube video"),
+            _sample_synthesis_json("gemini_video", basis_notice=None),  # LLM even tries to misreport basis
+        ]
+    )
+    item_p3 = synthesize_youtube_skill_with_fallback(
+        client=client_p3,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: None,
+    )
+    assert item_p3 is not None
+    assert item_p3.breakdown.content_basis == "metadata_only"
+    assert item_p3.breakdown.fallback_reason == FALLBACK_REASON_UNAVAILABLE
+    assert item_p3.breakdown.basis_notice == METADATA_ONLY_FALLBACK_NOTICE
+
+
+def test_stage2_native_video_429_quota_sets_quota_fallback_reason() -> None:
+    """Verify 429 / RESOURCE_EXHAUSTED degrades cleanly and sets fallback_reason containing '额度不足'."""
+    cand = _make_candidate("youtube", "Quota429V01", "2026-12-29", duration_sec=1500)
+    score = CandidateScore(candidate_id=cand.id, score=91, matched_goal="AI Coding 工作流", reject_reason="")
+    profile = UserProfile(enable_native_video_understanding=True, max_native_video_minutes=90)
+
+    stub_client = _StubInteractionsClient(
+        [
+            RuntimeError("429 RESOURCE_EXHAUSTED: YouTube daily 8 hours video quota exceeded"),
+            _sample_synthesis_json("metadata_only", basis_notice=METADATA_ONLY_FALLBACK_NOTICE),
+        ]
+    )
+
+    item = synthesize_youtube_skill_with_fallback(
+        client=stub_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: None,
+    )
+
+    assert item is not None
+    assert item.breakdown.content_basis == "metadata_only"
+    assert item.breakdown.fallback_reason == FALLBACK_REASON_QUOTA
+    assert "额度不足" in (item.breakdown.fallback_reason or "")
+    assert item.breakdown.basis_notice == METADATA_ONLY_FALLBACK_NOTICE
+    assert len(stub_client.calls) == 2
+
+
+def test_stage2_disabled_native_video_leaves_fallback_reason_none() -> None:
+    """Verify disabling native video in profile skips Priority 1 without marking as degraded."""
+    cand = _make_candidate("youtube", "DisabledV01", "2026-12-29", duration_sec=900)
+    score = CandidateScore(candidate_id=cand.id, score=85, matched_goal="RAG 实战", reject_reason="")
+    profile = UserProfile(enable_native_video_understanding=False, max_native_video_minutes=90)
+
+    stub_client = _StubInteractionsClient([_sample_synthesis_json("transcript")])
+    item = synthesize_youtube_skill_with_fallback(
+        client=stub_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: "Transcript content " * 20,
+    )
+
+    assert item is not None
+    assert item.breakdown.content_basis == "transcript"
+    assert item.breakdown.fallback_reason is None
+    assert len(stub_client.calls) == 1
+    assert isinstance(stub_client.calls[0]["input"], str)

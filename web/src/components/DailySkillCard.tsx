@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   Award,
   BookOpenCheck,
   CheckCircle2,
@@ -78,7 +79,11 @@ export function DailySkillCard({
 
   const platformMeta = PLATFORM_META[item.platform];
   const PlatformIcon = platformMeta.icon;
-  const isMetadataOnly = item.breakdown.content_basis === 'metadata_only';
+  const contentBasis = item.breakdown.content_basis;
+  const isGeminiVideo = contentBasis === 'gemini_video';
+  const isMetadataOnly = contentBasis === 'metadata_only';
+  const fallbackReason = item.breakdown.fallback_reason?.trim() || null;
+  const fallbackSourceLabel = isMetadataOnly ? '简介大纲' : '字幕';
   const showOrigTitle =
     item.title_orig.trim().toLowerCase() !== item.title_zh.trim().toLowerCase();
 
@@ -235,6 +240,16 @@ export function DailySkillCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {!expanded && fallbackReason && (
+            <span
+              title={fallbackReason}
+              className="inline-flex items-center gap-1 rounded-md border border-amber-200/90 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300"
+            >
+              <AlertTriangle className="h-3 w-3 shrink-0" />
+              <span>已降级</span>
+            </span>
+          )}
+
           <button
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
@@ -282,7 +297,12 @@ export function DailySkillCard({
               <span>3 分钟实战拆解</span>
             </span>
 
-            {isMetadataOnly ? (
+            {isGeminiVideo ? (
+              <span className="inline-flex items-center gap-1 rounded-md border border-indigo-200/90 bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300">
+                <Sparkles className="h-3 w-3 shrink-0" />
+                <span>Gemini 原生视频理解</span>
+              </span>
+            ) : isMetadataOnly ? (
               <span className="inline-flex items-center gap-1 rounded-md border border-amber-200/90 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
                 <Info className="h-3 w-3 shrink-0" />
                 <span>基于简介大纲整理</span>
@@ -294,6 +314,15 @@ export function DailySkillCard({
               </span>
             )}
           </div>
+
+          {fallbackReason && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-200/80 bg-amber-50/80 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                {fallbackReason}（当前基于{fallbackSourceLabel}整理）
+              </span>
+            </div>
+          )}
 
           {isMetadataOnly && (
             <div className="flex items-start gap-2 rounded-lg border border-amber-200/70 bg-amber-50/60 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/25 dark:bg-amber-950/25 dark:text-amber-200">

@@ -9,10 +9,13 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 SkillPlatform = Literal["youtube", "bilibili"]
 VideoSourceType = Literal["youtube_channel", "bilibili_up"]
-ContentBasis = Literal["transcript", "metadata_only"]
+ContentBasis = Literal["gemini_video", "transcript", "metadata_only"]
 DailyRunStatus = Literal["picked", "no_match", "no_candidates", "fetch_error"]
 
 METADATA_ONLY_FALLBACK_NOTICE = "仅基于标题与简介大纲整理，完整实操细节请查看原视频"
+FALLBACK_REASON_QUOTA = "Gemini 原生视频额度不足，已自动降级"
+FALLBACK_REASON_DURATION = "视频超过原生解析时长上限，已自动降级"
+FALLBACK_REASON_UNAVAILABLE = "Gemini 原生视频解析暂不可用，已自动降级"
 
 
 class UserProfile(BaseModel):
@@ -24,6 +27,8 @@ class UserProfile(BaseModel):
     min_score: int = Field(default=80, ge=0, le=100)
     max_daily_picks: int = Field(default=2, ge=0, le=10)
     lookback_days: int = Field(default=60, ge=1, le=365)
+    enable_native_video_understanding: bool = Field(default=True)
+    max_native_video_minutes: int = Field(default=90, ge=1, le=1440)
 
 
 class VideoSourceDefaults(BaseModel):
@@ -127,12 +132,17 @@ class SkillBreakdown(BaseModel):
 
     content_basis: ContentBasis = Field(
         ...,
-        description="提炼依据：transcript（基于真实字幕）或 metadata_only（仅基于标题与简介/分P大纲）",
+        description="提炼依据：gemini_video（基于 Gemini 原生视频理解）、transcript（基于真实字幕）或 metadata_only（仅基于标题与简介/分P大纲）",
     )
     basis_notice: str | None = Field(
         default=None,
         max_length=200,
         description="当 content_basis 为 metadata_only 时的明确防幻觉提示",
+    )
+    fallback_reason: str | None = Field(
+        default=None,
+        max_length=200,
+        description="当 Gemini 原生视频理解触发降级到字幕或简介大纲时的中文原因说明；未降级时为 None",
     )
     core_workflow: list[str] = Field(
         default_factory=list,
@@ -160,6 +170,12 @@ class SkillBreakdown(BaseModel):
         elif self.basis_notice is not None:
             cleaned = self.basis_notice.strip()
             self.basis_notice = cleaned or None
+
+        if self.content_basis == "gemini_video":
+            self.fallback_reason = None
+        elif self.fallback_reason is not None:
+            cleaned_reason = self.fallback_reason.strip()
+            self.fallback_reason = cleaned_reason or None
         return self
 
 

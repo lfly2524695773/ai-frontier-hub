@@ -32,3 +32,9 @@ max_daily_picks: 2
 
 # 候选视频回溯窗口（仅筛选近 N 天内发布的新视频）
 lookback_days: 60
+
+# 是否启用 Gemini 原生 YouTube URL 视频理解（默认首选，失败时自动降级到字幕或简介大纲）
+enable_native_video_understanding: true
+
+# 原生视频理解单条时长上限（分钟）；超过该时长的超长直播/合集自动跳过原生解析并降级
+max_native_video_minutes: 90

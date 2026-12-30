@@ -73,13 +73,14 @@ export type SkillPlatform = 'youtube' | 'bilibili';
 
 export type PlatformFilter = 'all' | SkillPlatform;
 
-export type ContentBasis = 'transcript' | 'metadata_only';
+export type ContentBasis = 'gemini_video' | 'transcript' | 'metadata_only';
 
 export type DailyRunStatus = 'picked' | 'no_match' | 'no_candidates' | 'fetch_error';
 
 export interface SkillBreakdown {
   content_basis: ContentBasis;
   basis_notice?: string | null;
+  fallback_reason?: string | null;
   core_workflow: string[];
   key_takeaways: string[];
   prerequisites: string[];

@@ -13,8 +13,13 @@ Pipeline overview:
 3. Stage 1 (Gemini Screening): Score candidates against `scripts/profile.yaml` (0~100).
    Enforce strict quality bar (`score >= min_score`) and keep top 0~max_daily_picks.
 4. Stage 2 (A + B Dual-Layer Synthesis): Only for the 0~2 winners:
-   - YouTube: attempt transcript retrieval via `youtube-transcript-api` (with safe fallback).
-   - Bilibili / fallback YouTube: synthesize strictly from title, description & chapters,
+   - YouTube (3-tier priority):
+     1) Gemini native YouTube URL video understanding (`content_basis="gemini_video"`),
+        guarded by `enable_native_video_understanding` and `max_native_video_minutes`,
+        with automatic 400 retry without `processing="agentic"`.
+     2) Fallback to `youtube-transcript-api` (`content_basis="transcript"`).
+     3) Final fallback to title/description/chapters (`content_basis="metadata_only"`).
+   - Bilibili: synthesize strictly from title, description & multi-P chapters,
      enforcing `content_basis="metadata_only"` anti-hallucination guarantees.
 5. Atomically write `web/public/data/daily_skills.json` via `.tmp -> os.replace()`.
 """
@@ -30,6 +35,7 @@ import logging
 import os
 import re
 import time
+from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -43,6 +49,9 @@ from dotenv import load_dotenv
 from google import genai
 
 from skill_models import (
+    FALLBACK_REASON_DURATION,
+    FALLBACK_REASON_QUOTA,
+    FALLBACK_REASON_UNAVAILABLE,
     METADATA_ONLY_FALLBACK_NOTICE,
     CandidateScore,
     ContentBasis,
@@ -125,7 +134,8 @@ STAGE2_SYSTEM_INSTRUCTION = """你是一位资深 AI 工程实战导师，正在
    - highlights：必须恰好 3 条高信息密度核心看点，避免空话套话。
    - tags：2~5 个精准技术标签。
 2. B 区（默认折叠，3 分钟实战拆解）：
-   - 你会收到明确的 content_basis 标记（`transcript` 或 `metadata_only`），必须原样遵守，不得擅自篡改。
+   - 你会收到明确的 content_basis 标记（`gemini_video`、`transcript` 或 `metadata_only`），必须原样遵守，不得擅自篡改。
+   - 当 content_basis 为 `gemini_video` 时：严格基于真实视频内容（语音讲解、屏幕演示画面、关键代码/Prompt/工作流）提炼 core_workflow（核心实操技巧/步骤）、key_takeaways（关键工具/Prompt/架构要点）、prerequisites（前置知识），并可在关键步骤或要点中顺带标注关键时间点（`MM:SS`）。
    - 当 content_basis 为 `transcript` 时：严格基于提供的真实字幕内容提炼 core_workflow（核心实操技巧/步骤）、key_takeaways（关键工具/Prompt/架构要点）、prerequisites（前置知识）。
    - 当 content_basis 为 `metadata_only` 时：**绝对禁止脑补或捏造未在标题、简介、分 P 章节中出现的具体操作步骤、命令、参数或代码细节！**
      - 必须在 basis_notice 中明确写出：“仅基于标题与简介大纲整理，完整实操细节请查看原视频”。
@@ -1250,7 +1260,7 @@ def _call_gemini_structured(
     client: genai.Client,
     model_name: str,
     system_instruction: str,
-    user_prompt: str,
+    user_prompt: str | list[dict[str, Any]],
     schema: dict[str, Any],
     max_retries: int = 2,
 ) -> str:
@@ -1290,6 +1300,170 @@ def _call_gemini_structured(
             raise
     assert last_exc is not None
     raise last_exc
+
+
+def build_native_video_input(
+    video_url: str,
+    user_prompt: str,
+    *,
+    use_agentic: bool = True,
+) -> list[dict[str, Any]]:
+    """Construct Interactions API multimodal input payload with video first and text second."""
+    video_part: dict[str, Any] = {
+        "type": "video",
+        "uri": video_url,
+    }
+    if use_agentic:
+        video_part["processing"] = "agentic"
+    return [
+        video_part,
+        {"type": "text", "text": user_prompt},
+    ]
+
+
+def _is_processing_bad_request_400(exc: Exception) -> bool:
+    """Detect HTTP 400 / parameter-incompatibility errors when passing processing='agentic'."""
+    code = getattr(exc, "code", None)
+    if code is None:
+        code = getattr(exc, "status_code", None)
+    if code == 400:
+        return True
+    upper = str(exc).upper()
+    return any(
+        marker in upper
+        for marker in (
+            "400",
+            "INVALID_ARGUMENT",
+            "INVALID ARGUMENT",
+            "BAD_REQUEST",
+            "BAD REQUEST",
+            "UNKNOWN NAME",
+            "UNRECOGNIZED FIELD",
+        )
+    )
+
+
+def classify_native_video_fallback_reason(exc: Exception) -> str:
+    """Map native video understanding exceptions to user-facing Chinese fallback reasons."""
+    code = getattr(exc, "code", None)
+    if code is None:
+        code = getattr(exc, "status_code", None)
+    msg = str(exc)
+    upper = msg.upper()
+    if (
+        code == 429
+        or "429" in upper
+        or "RESOURCE_EXHAUSTED" in upper
+        or "QUOTA" in upper
+        or "RATE LIMIT" in upper
+        or "RATE_LIMIT" in upper
+        or "TOO MANY REQUESTS" in upper
+        or "8 HOURS" in upper
+        or "DAILY LIMIT" in upper
+        or "额度" in msg
+        or "配额" in msg
+    ):
+        return FALLBACK_REASON_QUOTA
+    return FALLBACK_REASON_UNAVAILABLE
+
+
+def _build_stage2_user_prompt(
+    profile: UserProfile,
+    candidate: RawVideoCandidate,
+    score_info: CandidateScore,
+    actual_basis: ContentBasis,
+    transcript_text: str | None = None,
+) -> str:
+    """Build Stage 2 text instructions for gemini_video, transcript, or metadata_only."""
+    profile_text = _format_profile_for_prompt(profile)
+    prompt_parts = [
+        "=== 个人学习画像 ===",
+        profile_text,
+        "",
+        "=== 胜出视频元数据 ===",
+        f"平台：{candidate.platform}",
+        f"创作者：{candidate.creator}",
+        f"原始标题：{candidate.title_orig}",
+        f"发布日期：{candidate.published_at}",
+        f"时长：{candidate.duration_str}",
+        f"阶段一评分：{score_info.score}/100（命中方向：{score_info.matched_goal}）",
+        f"原视频链接：{candidate.url}",
+        f"视频简介：\n{candidate.description or '(无简介)'}",
+    ]
+    if candidate.chapters:
+        prompt_parts.append("分 P / 章节目录：\n" + "\n".join(f"- {ch}" for ch in candidate.chapters))
+
+    prompt_parts.append("")
+    prompt_parts.append(f'=== 强制提炼依据标记：content_basis = "{actual_basis}" ===')
+    if actual_basis == "gemini_video":
+        prompt_parts.append(
+            "你已直接接收上方附带的完整 YouTube 视频。请结合视频中的真实语音讲解、屏幕演示画面、关键代码/Prompt 与工作流，"
+            "提炼 A 区导览与 B 区 3 分钟实战拆解（core_workflow、key_takeaways、prerequisites），"
+            "并在关键实操步骤或要点中适度标注原视频关键时间点（如 `04:20`）。"
+        )
+    elif actual_basis == "transcript" and transcript_text:
+        prompt_parts.append("以下为视频真实字幕文本，请基于字幕提炼 B 区 3 分钟实战拆解：")
+        prompt_parts.append(transcript_text)
+    else:
+        prompt_parts.append(
+            "注意：本次无视频直连也无字幕，只能严格基于上方标题、简介与分 P 信息整理。"
+            "严禁脑补未提及的具体操作步骤！请在 basis_notice 明确标注："
+            f"“{METADATA_ONLY_FALLBACK_NOTICE}”。"
+        )
+    return "\n".join(prompt_parts)
+
+
+def _assemble_daily_skill_item(
+    candidate: RawVideoCandidate,
+    score_info: CandidateScore,
+    recommended_date: str,
+    synth: SkillSynthesisOutput,
+    actual_basis: ContentBasis,
+    fallback_reason: str | None = None,
+) -> DailySkillItem:
+    """Assemble DailySkillItem with deterministic content_basis, anti-hallucination, and fallback metadata."""
+    enforced_notice: str | None
+    if actual_basis == "metadata_only":
+        enforced_notice = (
+            synth.basis_notice.strip()
+            if synth.basis_notice and synth.basis_notice.strip()
+            else METADATA_ONLY_FALLBACK_NOTICE
+        )
+        if "原视频" not in enforced_notice and "简介" not in enforced_notice:
+            enforced_notice = METADATA_ONLY_FALLBACK_NOTICE
+    else:
+        enforced_notice = None
+
+    enforced_fallback_reason = None if actual_basis == "gemini_video" else (fallback_reason or None)
+
+    breakdown = SkillBreakdown(
+        content_basis=actual_basis,
+        basis_notice=enforced_notice,
+        fallback_reason=enforced_fallback_reason,
+        core_workflow=[s.strip() for s in synth.core_workflow if s.strip()],
+        key_takeaways=[s.strip() for s in synth.key_takeaways if s.strip()],
+        prerequisites=[s.strip() for s in synth.prerequisites if s.strip()],
+    )
+
+    return DailySkillItem(
+        id=candidate.id,
+        dedup_key=candidate.dedup_key,
+        platform=candidate.platform,
+        creator=candidate.creator,
+        title_zh=synth.title_zh.strip(),
+        title_orig=candidate.title_orig,
+        why_for_you=synth.why_for_you.strip(),
+        highlights=[h.strip() for h in synth.highlights],
+        tags=[t.strip() for t in synth.tags if t.strip()][:5],
+        duration_sec=candidate.duration_sec,
+        duration_str=candidate.duration_str,
+        published_at=candidate.published_at,
+        recommended_date=recommended_date,
+        score=score_info.score,
+        matched_goal=score_info.matched_goal.strip(),
+        url=candidate.url,
+        breakdown=breakdown,
+    )
 
 
 def screen_candidates_with_gemini(
@@ -1358,94 +1532,205 @@ def synthesize_skill_with_gemini(
     score_info: CandidateScore,
     recommended_date: str,
     transcript_text: str | None = None,
+    fallback_reason: str | None = None,
 ) -> DailySkillItem | None:
-    """Stage 2: Generate Zone A + Zone B structured JSON with deterministic anti-hallucination enforcement."""
+    """Stage 2 (text-based): Generate Zone A + Zone B from transcript or metadata_only."""
     actual_basis: ContentBasis = "transcript" if transcript_text else "metadata_only"
-    profile_text = _format_profile_for_prompt(profile)
-
-    prompt_parts = [
-        "=== 个人学习画像 ===",
-        profile_text,
-        "",
-        "=== 胜出视频元数据 ===",
-        f"平台：{candidate.platform}",
-        f"创作者：{candidate.creator}",
-        f"原始标题：{candidate.title_orig}",
-        f"发布日期：{candidate.published_at}",
-        f"时长：{candidate.duration_str}",
-        f"阶段一评分：{score_info.score}/100（命中方向：{score_info.matched_goal}）",
-        f"原视频链接：{candidate.url}",
-        f"视频简介：\n{candidate.description or '(无简介)'}",
-    ]
-    if candidate.chapters:
-        prompt_parts.append("分 P / 章节目录：\n" + "\n".join(f"- {ch}" for ch in candidate.chapters))
-
-    prompt_parts.append("")
-    prompt_parts.append(f"=== 强制提炼依据标记：content_basis = \"{actual_basis}\" ===")
-    if actual_basis == "transcript" and transcript_text:
-        prompt_parts.append("以下为视频真实字幕文本，请基于字幕提炼 B 区 3 分钟实战拆解：")
-        prompt_parts.append(transcript_text)
-    else:
-        prompt_parts.append(
-            "注意：本次无字幕，只能严格基于上方标题、简介与分 P 信息整理。"
-            "严禁脑补未提及的具体操作步骤！请在 basis_notice 明确标注："
-            f"“{METADATA_ONLY_FALLBACK_NOTICE}”。"
-        )
-
+    user_prompt = _build_stage2_user_prompt(
+        profile=profile,
+        candidate=candidate,
+        score_info=score_info,
+        actual_basis=actual_basis,
+        transcript_text=transcript_text,
+    )
     schema = SkillSynthesisOutput.model_json_schema()
     try:
         raw_json = _call_gemini_structured(
             client=client,
             model_name=model_name,
             system_instruction=STAGE2_SYSTEM_INSTRUCTION,
-            user_prompt="\n".join(prompt_parts),
+            user_prompt=user_prompt,
             schema=schema,
         )
         synth = SkillSynthesisOutput.model_validate_json(raw_json)
-
-        # Deterministic anti-hallucination guard: never let the LLM misreport content_basis
-        enforced_notice: str | None
-        if actual_basis == "metadata_only":
-            enforced_notice = (
-                synth.basis_notice.strip()
-                if synth.basis_notice and synth.basis_notice.strip()
-                else METADATA_ONLY_FALLBACK_NOTICE
-            )
-            if "原视频" not in enforced_notice and "简介" not in enforced_notice:
-                enforced_notice = METADATA_ONLY_FALLBACK_NOTICE
-        else:
-            enforced_notice = None
-
-        breakdown = SkillBreakdown(
-            content_basis=actual_basis,
-            basis_notice=enforced_notice,
-            core_workflow=[s.strip() for s in synth.core_workflow if s.strip()],
-            key_takeaways=[s.strip() for s in synth.key_takeaways if s.strip()],
-            prerequisites=[s.strip() for s in synth.prerequisites if s.strip()],
-        )
-
-        return DailySkillItem(
-            id=candidate.id,
-            dedup_key=candidate.dedup_key,
-            platform=candidate.platform,
-            creator=candidate.creator,
-            title_zh=synth.title_zh.strip(),
-            title_orig=candidate.title_orig,
-            why_for_you=synth.why_for_you.strip(),
-            highlights=[h.strip() for h in synth.highlights],
-            tags=[t.strip() for t in synth.tags if t.strip()][:5],
-            duration_sec=candidate.duration_sec,
-            duration_str=candidate.duration_str,
-            published_at=candidate.published_at,
+        return _assemble_daily_skill_item(
+            candidate=candidate,
+            score_info=score_info,
             recommended_date=recommended_date,
-            score=score_info.score,
-            matched_goal=score_info.matched_goal.strip(),
-            url=candidate.url,
-            breakdown=breakdown,
+            synth=synth,
+            actual_basis=actual_basis,
+            fallback_reason=fallback_reason,
         )
     except Exception as exc:
         logger.error("Stage 2 Gemini synthesis failed for '%s': %s", candidate.title_orig[:60], exc)
         return None
+
+
+def _synthesize_youtube_native_video(
+    client: genai.Client,
+    model_name: str,
+    profile: UserProfile,
+    candidate: RawVideoCandidate,
+    score_info: CandidateScore,
+    recommended_date: str,
+) -> tuple[DailySkillItem | None, str | None]:
+    """Priority 1 (YouTube): Native Gemini YouTube URL video understanding with 400 agentic retry."""
+    user_prompt = _build_stage2_user_prompt(
+        profile=profile,
+        candidate=candidate,
+        score_info=score_info,
+        actual_basis="gemini_video",
+    )
+    schema = SkillSynthesisOutput.model_json_schema()
+
+    try:
+        raw_json = _call_gemini_structured(
+            client=client,
+            model_name=model_name,
+            system_instruction=STAGE2_SYSTEM_INSTRUCTION,
+            user_prompt=build_native_video_input(candidate.url, user_prompt, use_agentic=True),
+            schema=schema,
+            max_retries=0,
+        )
+        synth = SkillSynthesisOutput.model_validate_json(raw_json)
+        item = _assemble_daily_skill_item(
+            candidate=candidate,
+            score_info=score_info,
+            recommended_date=recommended_date,
+            synth=synth,
+            actual_basis="gemini_video",
+            fallback_reason=None,
+        )
+        return item, None
+    except Exception as first_exc:
+        if _is_processing_bad_request_400(first_exc):
+            logger.warning(
+                "Gemini native video call with processing='agentic' failed with 400 for %s (%s); "
+                "retrying once without 'processing' field.",
+                candidate.video_id,
+                first_exc,
+            )
+            try:
+                raw_json = _call_gemini_structured(
+                    client=client,
+                    model_name=model_name,
+                    system_instruction=STAGE2_SYSTEM_INSTRUCTION,
+                    user_prompt=build_native_video_input(candidate.url, user_prompt, use_agentic=False),
+                    schema=schema,
+                    max_retries=0,
+                )
+                synth = SkillSynthesisOutput.model_validate_json(raw_json)
+                item = _assemble_daily_skill_item(
+                    candidate=candidate,
+                    score_info=score_info,
+                    recommended_date=recommended_date,
+                    synth=synth,
+                    actual_basis="gemini_video",
+                    fallback_reason=None,
+                )
+                return item, None
+            except Exception as retry_exc:
+                reason = classify_native_video_fallback_reason(retry_exc)
+                logger.warning(
+                    "Gemini native video default-mode retry failed for %s (%s); degrading (%s).",
+                    candidate.video_id,
+                    retry_exc,
+                    reason,
+                )
+                return None, reason
+
+        reason = classify_native_video_fallback_reason(first_exc)
+        logger.warning(
+            "Gemini native video understanding failed for %s (%s); degrading (%s).",
+            candidate.video_id,
+            first_exc,
+            reason,
+        )
+        return None, reason
+
+
+def synthesize_youtube_skill_with_fallback(
+    client: genai.Client,
+    model_name: str,
+    profile: UserProfile,
+    candidate: RawVideoCandidate,
+    score_info: CandidateScore,
+    recommended_date: str,
+    transcript_fetcher: Callable[[str], str | None] = fetch_youtube_transcript_text,
+) -> DailySkillItem | None:
+    """Stage 2 (YouTube 3-tier priority): gemini_video -> transcript -> metadata_only."""
+    fallback_reason: str | None = None
+
+    # Priority 1: Gemini native YouTube URL video understanding
+    if not profile.enable_native_video_understanding:
+        logger.info(
+            "  Priority 1 skipped for %s: enable_native_video_understanding=false.",
+            candidate.video_id,
+        )
+    elif (
+        candidate.duration_sec is not None
+        and candidate.duration_sec > profile.max_native_video_minutes * 60
+    ):
+        fallback_reason = FALLBACK_REASON_DURATION
+        logger.warning(
+            "  Priority 1 skipped for %s: duration %ds exceeds max_native_video_minutes=%d (%ds); degrading.",
+            candidate.video_id,
+            candidate.duration_sec,
+            profile.max_native_video_minutes,
+            profile.max_native_video_minutes * 60,
+        )
+    else:
+        logger.info("  Priority 1: Attempting Gemini native YouTube video understanding for %s...", candidate.video_id)
+        item, fallback_reason = _synthesize_youtube_native_video(
+            client=client,
+            model_name=model_name,
+            profile=profile,
+            candidate=candidate,
+            score_info=score_info,
+            recommended_date=recommended_date,
+        )
+        if item is not None:
+            logger.info("  Content basis for %s: gemini_video", candidate.video_id)
+            return item
+
+    # Priority 2: youtube-transcript-api fallback
+    transcript = transcript_fetcher(candidate.video_id)
+    if transcript:
+        logger.info(
+            "  Content basis for %s: transcript (%d chars, fallback_reason=%s)",
+            candidate.video_id,
+            len(transcript),
+            fallback_reason or "-",
+        )
+        item = synthesize_skill_with_gemini(
+            client=client,
+            model_name=model_name,
+            profile=profile,
+            candidate=candidate,
+            score_info=score_info,
+            recommended_date=recommended_date,
+            transcript_text=transcript,
+            fallback_reason=fallback_reason,
+        )
+        if item is not None:
+            return item
+
+    # Priority 3: metadata_only final fallback
+    logger.info(
+        "  Content basis for %s: metadata_only (fallback_reason=%s)",
+        candidate.video_id,
+        fallback_reason or "-",
+    )
+    return synthesize_skill_with_gemini(
+        client=client,
+        model_name=model_name,
+        profile=profile,
+        candidate=candidate,
+        score_info=score_info,
+        recommended_date=recommended_date,
+        transcript_text=None,
+        fallback_reason=fallback_reason,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1691,10 +1976,13 @@ def main(argv: list[str] | None = None) -> int:
     delay_seconds = float(os.getenv("REQUEST_DELAY_SECONDS", "3.0"))
 
     logger.info(
-        "Loaded profile (min_score=%d, max_daily_picks=%d, lookback_days=%d) and %d enabled video source(s).",
+        "Loaded profile (min_score=%d, max_daily_picks=%d, lookback_days=%d, "
+        "enable_native_video_understanding=%s, max_native_video_minutes=%d) and %d enabled video source(s).",
         profile.min_score,
         profile.max_daily_picks,
         profile.lookback_days,
+        profile.enable_native_video_understanding,
+        profile.max_native_video_minutes,
         len(sources),
     )
 
@@ -1797,21 +2085,31 @@ def main(argv: list[str] | None = None) -> int:
             cand.title_orig[:65],
             sc.score,
         )
-        enriched_cand, transcript = asyncio.run(_enrich_winner_context(cand))
-        logger.info(
-            "  Content basis for %s: %s",
-            cand.video_id,
-            f"transcript ({len(transcript)} chars)" if transcript else "metadata_only",
-        )
-        item = synthesize_skill_with_gemini(
-            client=genai_client,
-            model_name=model_name,
-            profile=profile,
-            candidate=enriched_cand,
-            score_info=sc,
-            recommended_date=run_date,
-            transcript_text=transcript,
-        )
+        if cand.platform == "youtube":
+            item = synthesize_youtube_skill_with_fallback(
+                client=genai_client,
+                model_name=model_name,
+                profile=profile,
+                candidate=cand,
+                score_info=sc,
+                recommended_date=run_date,
+            )
+        else:
+            enriched_cand, transcript = asyncio.run(_enrich_winner_context(cand))
+            logger.info(
+                "  Content basis for %s: %s",
+                cand.video_id,
+                f"transcript ({len(transcript)} chars)" if transcript else "metadata_only",
+            )
+            item = synthesize_skill_with_gemini(
+                client=genai_client,
+                model_name=model_name,
+                profile=profile,
+                candidate=enriched_cand,
+                score_info=sc,
+                recommended_date=run_date,
+                transcript_text=transcript,
+            )
         if item is not None:
             picked_items.append(item)
         if idx < len(winners) and delay_seconds > 0:
