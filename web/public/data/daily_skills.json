@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-30T07:57:10Z",
+  "updated_at": "2026-12-30T08:31:03Z",
   "min_score": 80,
   "max_daily_picks": 2,
   "lookback_days": 60,
-  "total_items": 2,
+  "total_items": 4,
   "items": [
     {
       "id": "b951796617cf",
@@ -35,6 +35,7 @@
       "breakdown": {
         "content_basis": "metadata_only",
         "basis_notice": "仅基于标题与简介大纲整理，完整实操细节请查看原视频",
+        "fallback_reason": null,
         "core_workflow": [
           "分析生产环境中 AI Agent 失败的原因与崩溃场景",
           "探讨何时在原型开发后接入持久化编排器（Orchestration）",
@@ -81,6 +82,7 @@
       "breakdown": {
         "content_basis": "metadata_only",
         "basis_notice": "仅基于标题与简介大纲整理，完整实操细节请查看原视频",
+        "fallback_reason": null,
         "core_workflow": [
           "通过 Langfuse 追踪 Agent 的多轮对话轨迹与实际用户行为",
           "使用专用的 Claude Code 技能读取整个会话历史进行多轮体验评估",
@@ -96,26 +98,129 @@
           "了解 Claude Code 或类似 AI Coding 助手及 Skills 机制"
         ]
       }
+    },
+    {
+      "id": "b6a513cc4e18",
+      "dedup_key": "yt:TNUPV_hMCo0",
+      "platform": "youtube",
+      "creator": "Cole Medin",
+      "title_zh": "基于 Claude Code 构建 AI 第二大脑：每周为你节省 25+ 小时的工程化落地方案",
+      "title_orig": "My Claude Code Second Brain Saves Me 25+ Hours a Week (Steal It)",
+      "why_for_you": "该视频深度拆解了基于 Claude Code 构建长程 AI Agent 内存与自动化工作流的完整方案，契合你近期对 Agent 编排架构、AI Coding 高效工作流（Context Engineering / Skills 工程化）及生产级容错设计的重点深挖方向。",
+      "highlights": [
+        "提出基于 4C（Context、Connections、Capabilities、Cadence）的 AI 第二大脑架构，抛弃复杂独立应用，直接以 Claude Code 和 Markdown 知识库为核心。",
+        "详解“LLM Wiki”与核心内存文件（soul.md、user.md、memory.md）的设计规范，通过状态机（Current State + Append-Only Log）大幅提升 Agent 长期记忆与检索的可靠性。",
+        "演示如何结合 Skills（能力）、MCP/自定义 CLI 连接（Connections）以及云端定时任务（Cadence），实现每周五自动运行周报并自主提交至 Git 的全异步闭环。"
+      ],
+      "tags": [
+        "Agent",
+        "Claude Code",
+        "Context Engineering",
+        "Skills",
+        "MCP"
+      ],
+      "duration_sec": 1098,
+      "duration_str": "18:18",
+      "published_at": "2026-12-11",
+      "recommended_date": "2026-12-30",
+      "score": 92,
+      "matched_goal": "AI Coding 高效工作流、Claude Code 与 Context Engineering/Skills 工程化",
+      "url": "https://www.youtube.com/watch?v=TNUPV_hMCo0",
+      "breakdown": {
+        "content_basis": "gemini_video",
+        "basis_notice": null,
+        "fallback_reason": null,
+        "core_workflow": [
+          "1. 初始化基于 Markdown 的 LLM Wiki 知识库：采用分层 Index 索引与实体/概念文件结构，配合 raw 文件夹归档外部文献 (03:04)。",
+          "2. 配置核心长效内存（Core Memory）：利用 soul.md 定义 Agent 行为约束，user.md 记录个人偏好与目标，并通过每日 Log 与 Hook 机制自动归纳维护 memory.md (05:52)。",
+          "3. 设定状态机结构：对知识库中每个实体采用「Current State（当前状态，高频覆写维护）」与「Log（历史追加日志）」分离的模式，提升大模型维护记忆的准确度 (08:39)。",
+          "4. 构建 Capabilities（Skills）与 Connections：通过精简的本地 CLI 工具和安全连接打通 Gmail、日历与任务管理，并以 Markdown 编写可复用的技能工作流 (09:40)。",
+          "5. 落地 Cadence（定时自主节奏）：在 Claude Code 中通过 Plan Mode 与 Opus 5.5 协同编写新的 Skill，并配置云端定时任务（Scheduled Task）在电脑关机时依然能够自主运行工作流并推送至 Git (13:56)。"
+        ],
+        "key_takeaways": [
+          "LLM Wiki 架构：通过顶层 Index 文件按需加载具体 Entity/Concept 文件，相比无脑向量检索更能完美解决长文本上下文和扩展性问题。",
+          "Current State + Log 模式：解决 LLM 长期维护记忆时容易遗忘或产生状态冲突的痛点，确保实时状态绝对可信。",
+          "Claude Code Hook 自动化：在对话结束时自动触发总结脚本并写入每日 Log，为后续周期性复盘提供高质量数据支撑。"
+        ],
+        "prerequisites": [
+          "熟练使用 Claude Code 终端或桌面端应用",
+          "了解基础的 Markdown 语法与 Git 版本控制",
+          "具备编写简单 CLI 工具或连接 API 的 Python / 脚本能力"
+        ]
+      }
+    },
+    {
+      "id": "0f55b8d83c3a",
+      "dedup_key": "yt:I2uKGtp57r8",
+      "platform": "youtube",
+      "creator": "Cole Medin",
+      "title_zh": "Anthropic 如何用 Claude Code 与 AI 软件工厂将核心架构从 Python 迁移到 Rust",
+      "title_orig": "How Anthropic Actually Uses Claude Code on Their Hardest Problems (Copy This)",
+      "why_for_you": "紧扣你当前深挖的 Agent 编排架构与 AI Coding 高效工作流（Claude Code / Context Engineering），拆解 Anthropic 在生产级复杂重构中如何超越单一对话，构建具备“内循环、外循环与记忆循环”的 AI 软件工厂，对落地高可靠工程极具参考价值。",
+      "highlights": [
+        "解析 Anthropic 将 Message API 从 Python 迁移至 Rust 的真实案例，指出仅靠大模型自身测试会导致高达 75% 的生产环境行为不一致。",
+        "详解“生成者-验证者鸿沟”（Generator-Verifier Gap）以及如何通过双版本请求流量“影子化”（Shadowing）收集生产真实反馈。",
+        "拆解三层循环架构：内循环（Agent 自主迭代与测试）、外循环（生产数据反馈与错误分组）及记忆循环（规则与 System Evolution 持续演进）。"
+      ],
+      "tags": [
+        "Claude Code",
+        "Agent",
+        "AI Software Factory",
+        "Context Engineering",
+        "LLM Eval"
+      ],
+      "duration_sec": 926,
+      "duration_str": "15:26",
+      "published_at": "2026-11-30",
+      "recommended_date": "2026-12-30",
+      "score": 92,
+      "matched_goal": "AI Coding 高效工作流、Claude Code 与软件工厂自动化重构工程",
+      "url": "https://www.youtube.com/watch?v=I2uKGtp57r8",
+      "breakdown": {
+        "content_basis": "gemini_video",
+        "basis_notice": null,
+        "fallback_reason": null,
+        "core_workflow": [
+          "双版本流量影子测试（Shadowing）：将生产环境的所有 API 请求同时路由至 Python 与 Rust 版本，仅向用户返回 Python 结果以防故障（04:30）。",
+          "错误聚合与分类：将收集到的成百上千个微小输入/输出不一致匹配项进行分组（Grouping），归纳为核心 Bug，再送入 AI 内循环（07:06）。",
+          "内循环自主重构（Inner Loop）：利用 Claude Code 针对特定 Bug 进行自主规划、编码、运行测试与自我修复（07:43）。",
+          "人工在回路审核（Human on the Loop）：在内循环产出 Pull Request 后、进入外循环前进行人工卡点审核，将关键决策汇总至 Attention Queue（09:12）。",
+          "记忆循环与系统演进（Memory Loop）：对复盘和 Review 评论进行批量沉淀（如更新 CLAUDE.md 规则或沉淀自动化检查），防止同类问题再次发生（10:33）。"
+        ],
+        "key_takeaways": [
+          "验证是新瓶颈（Verification is the new bottleneck）：复杂工程没有现成答案键，必须借助更大范围的 harness 与生产数据来进行有效验证（12:45）。",
+          "摆脱单次对话桎梏（Move towards outer loops）：不要深陷单个 Coding Agent 的微操对话，而应建立高层级 Orchestrator 驱动的软件工厂（14:15）。",
+          "AI 层持续进化：将调试过程中的痛苦教训转化为自动化检查、Skills 或 Rules，使工厂本身随项目共同进化（11:00）。"
+        ],
+        "prerequisites": [
+          "具备 Claude Code 或主流 AI Coding 助手日常使用经验",
+          "理解 Multi-Agent 编排、闭环验证（Eval）与长程任务状态机的基本概念"
+        ]
+      }
     }
   ],
   "daily_logs": [
     {
       "date": "2026-12-30",
       "status": "picked",
-      "picked_count": 2,
+      "picked_count": 4,
       "picked_ids": [
         "b951796617cf",
-        "d44b9947c04e"
+        "d44b9947c04e",
+        "b6a513cc4e18",
+        "0f55b8d83c3a"
       ],
-      "candidates_fetched": 25,
-      "candidates_screened": 25,
+      "candidates_fetched": 48,
+      "candidates_screened": 48,
       "top_score": 95,
-      "note": "今日精选 2 个高含金量 AI 实战视频（最高分 95）",
+      "note": "今日精选 4 个高含金量 AI 实战视频",
       "source_warnings": []
     }
   ],
   "recommended_dedup_keys": [
+    "yt:I2uKGtp57r8",
     "yt:LUknbl8bMIQ",
+    "yt:TNUPV_hMCo0",
     "yt:doT2Ngir3KA"
   ]
 }

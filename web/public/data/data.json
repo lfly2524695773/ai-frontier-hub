@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T07:56:29Z",
-  "total_count": 115,
+  "updated_at": "2026-12-30T08:18:26Z",
+  "total_count": 121,
   "items": [
     {
       "id": "f8c30dae829d",
@@ -2424,6 +2424,131 @@
         "AI for Science",
         "Biology",
         "Agent"
+      ]
+    },
+    {
+      "id": "26040c66e29c",
+      "title_zh": "为 vLLM 引入 Molmo 3 的图像分割与无文本指向能力",
+      "title_orig": "Adding segmentation and text-free pointing to vLLM for Molmo 3",
+      "url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+      "source": "HuggingFace Blog",
+      "category": "engineering",
+      "published_at": "2026-12-17",
+      "tldr": [
+        "针对多模态大模型在推理框架中缺乏原生精细化视觉输出支持的问题，需要扩展推理后端的功能。",
+        "通过在 vLLM 中深度集成 Molmo 3 模型，实现了对图像分割和无文本指向（text-free pointing）等高级特性的原生支持。",
+        "大幅提升了多模态大模型在复杂视觉任务中的推理表现与工程落地效率，为开发者提供了更强大的端到端部署能力。"
+      ],
+      "why_it_matters": "该进展展示了主流推理框架如何紧跟前沿多模态架构的演进，为高效落地复杂视觉交互任务提供了极具参考价值的工程实现方案。",
+      "tags": [
+        "vLLM",
+        "Molmo 3",
+        "Multimodal",
+        "Inference"
+      ]
+    },
+    {
+      "id": "cf141fdc12f8",
+      "title_zh": "Anthropic 携手 Arm 共同推进 Model Hardware Standard",
+      "title_orig": "Advancing the Model Hardware Standard with Arm",
+      "url": "https://www.anthropic.com/news/model-hardware-standard-arm",
+      "source": "Anthropic News",
+      "category": "release",
+      "published_at": "2026-12-16",
+      "tldr": [
+        "旨在解决当前 AI Agents 难以高效且标准化地操作各类物理硬件的问题。",
+        "联合 Arm 与 HHMI Janelia 共同扩展 Model Hardware Standard，规范物理设备控制接口。",
+        "显著拓展 AI Agents 在真实物理设备和硬件交互场景中的落地应用能力。"
+      ],
+      "why_it_matters": "该合作打通了 AI Agent 与物理硬件的标准链路，对于推动边缘 AI 与具身智能的工程落地具有重要参考价值。",
+      "tags": [
+        "AI Agent",
+        "Model Hardware Standard",
+        "Arm",
+        "Hardware"
+      ]
+    },
+    {
+      "id": "4cebee8e00bf",
+      "title_zh": "Google DeepMind 发布 Gemini Titanium，以尖端 AI 技术赋能前沿网络防御",
+      "title_orig": "Advancing frontier cyber defense with Gemini Titanium",
+      "url": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+      "source": "Google DeepMind Blog",
+      "category": "release",
+      "published_at": "2026-12-16",
+      "tldr": [
+        "针对日益复杂且规模庞大的全球网络安全威胁，传统防御手段在响应速度和自动化程度上存在明显不足。",
+        "Google DeepMind 推出了专为网络安全打造的 Gemini Titanium 模型，集成深度威胁分析与自动化安全防护架构。",
+        "显著提升了企业和组织应对未知网络攻击的检测率与响应效率，树立了 AI 驱动网络防御的新标杆。"
+      ],
+      "why_it_matters": "标志着大模型在垂直安全领域的深度落地，展示了前沿 AI 如何在关键基础设施防御中发挥决定性作用。",
+      "tags": [
+        "Gemini Titanium",
+        "Cybersecurity",
+        "Google DeepMind",
+        "AI Defense"
+      ]
+    },
+    {
+      "id": "426d0015ac99",
+      "title_zh": "Google DeepMind 发布 Gemini Live 1 与 Gemini Live Duplex 1，推动自然对话前沿",
+      "title_orig": "Pushing the frontier of natural conversations with Gemini Live 1 and Gemini Live Duplex 1",
+      "url": "https://deepmind.google/blog/introducing-gemini-live-duplex-1-and-gemini-live-1/",
+      "source": "Google DeepMind Blog",
+      "category": "release",
+      "published_at": "2026-12-16",
+      "tldr": [
+        "旨在解决大模型在实时语音交互中响应延迟高、对话不自然以及缺乏人类般流畅交互体验的问题。",
+        "采用先进的语音与文本多模态架构协同设计，实现全双工（Duplex）的实时语音交互和低延迟流式响应。",
+        "显著提升了端到端语音交互的自然度与实时响应性能，为打造更具沉浸感的 AI 助手铺平了道路。"
+      ],
+      "why_it_matters": "标志着多模态全双工实时语音交互技术的重大进展，是探索下一代自然人机交互界面的重要工程里程碑。",
+      "tags": [
+        "Gemini Live",
+        "Multimodal",
+        "Duplex",
+        "Conversational AI"
+      ]
+    },
+    {
+      "id": "f32437f6f03e",
+      "title_zh": "Google DeepMind 发布 Lyria 4：推动音乐生成迈向人机协同创作新阶段",
+      "title_orig": "Lyria 4: Evolving music generation into co-production",
+      "url": "https://deepmind.google/blog/lyria-4-evolving-music-generation-into-co-production/",
+      "source": "Google DeepMind Blog",
+      "category": "release",
+      "published_at": "2026-12-15",
+      "tldr": [
+        "传统 AI 音乐生成多依赖一键式输出，难以满足专业音乐人在精细控制和深度定制方面的复杂需求。",
+        "Google DeepMind 推出 Lyria 4，通过全新架构将音乐生成演进为深度人机协同创作模式。",
+        "该模型大幅提升了对音乐风格、编曲结构与音质的精细控制能力，赋能专业音频工程与音乐制作。"
+      ],
+      "why_it_matters": "Lyria 4 标志着生成式 AI 从简单的“文生音乐”向“专业共创”工具的实质性演进，值得音频工程与多模态生成研究者关注。",
+      "tags": [
+        "Lyria 4",
+        "Generative AI",
+        "Music Generation",
+        "Audio Co-production"
+      ]
+    },
+    {
+      "id": "c6f69cb6981c",
+      "title_zh": "Gemini 4 如何赋能科学研究并加速前沿探索",
+      "title_orig": "How Gemini 4 is helping scientists accelerate their research",
+      "url": "https://deepmind.google/blog/how-gemini-4-is-helping-scientists-accelerate-their-research/",
+      "source": "Google DeepMind Blog",
+      "category": "release",
+      "published_at": "2026-12-15",
+      "tldr": [
+        "传统科学研究在面对海量实验数据和复杂的跨学科文献时，分析效率和知识整合能力面临巨大挑战。",
+        "Google DeepMind 推出了新一代 Gemini 4 模型，通过强化的多模态推理与科学数据处理能力赋能科研工作者。",
+        "显著提升了科研人员处理复杂科学数据的速度，有效缩短了科学发现与技术落地的周期。"
+      ],
+      "why_it_matters": "作为前沿大模型在科学计算与真实场景落地的重要风向标，展示了 AI 驱动科学研究（AI4S）的最新实用价值。",
+      "tags": [
+        "Gemini 4",
+        "Multimodal",
+        "AI4S"
       ]
     }
   ]
