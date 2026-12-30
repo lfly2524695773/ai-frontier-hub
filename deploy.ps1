@@ -5,7 +5,7 @@
 .DESCRIPTION
     1. Builds the pure-static Vite bundle locally in web/dist/ (never builds on VPS).
     2. Runs scripts/check_secrets.py --path web/dist to guarantee zero leaked keys in build artifacts.
-    3. Uploads static assets via SCP to the remote static directory without touching Caddy/Nginx/firewall configs.
+    3. Packages static assets into a single .tar.gz archive locally, uploads via SCP, and extracts on remote while cleaning stale assets/ without touching Caddy/Nginx/firewall configs.
     4. Protects VPS cron-generated data/*.json by default unless -IncludeData is explicitly passed.
     5. Optionally updates /usr/local/bin/sync-ai-feed.sh (converting to LF + secret scan) when -UpdateSyncScript is passed.
 
@@ -91,7 +91,12 @@ if (-not $Target -or -not $RemotePath) {
     exit 0
 }
 
-Write-Host "==> [3/3] Deploying static files to ${Target}:${RemotePath} via SCP..." -ForegroundColor Cyan
+$CleanRemotePath = $RemotePath.Trim().TrimEnd("/")
+if ([string]::IsNullOrWhiteSpace($CleanRemotePath) -or $CleanRemotePath -eq "/" -or $CleanRemotePath -match "[\r\n]") {
+    throw "Unsafe or invalid -RemotePath: '$RemotePath' (must be non-empty, single-line, and not '/')."
+}
+
+Write-Host "==> [3/3] Packaging and deploying static bundle to ${Target}:${CleanRemotePath}..." -ForegroundColor Cyan
 $ScpBaseArgs = @("-P", "$Port")
 $SshBaseArgs = @("-p", "$Port")
 if ($SshKey) {
@@ -99,21 +104,50 @@ if ($SshKey) {
     $SshBaseArgs += @("-i", $SshKey)
 }
 
-$ScpDirArgs = $ScpBaseArgs + @("-r")
-
-if ($IncludeData) {
-    Write-Host "    Mode: Full upload (including data/data.json and data/daily_skills.json)" -ForegroundColor Yellow
-    $ItemsToUpload = Get-ChildItem -Path $DistDir -Force | ForEach-Object { $_.FullName }
-    & scp @ScpDirArgs @ItemsToUpload "${Target}:${RemotePath}/"
-}
-else {
-    Write-Host "    Mode: Safe UI upload (preserving remote cron data/*.json)" -ForegroundColor Green
-    $ItemsToUpload = Get-ChildItem -Path $DistDir -Force | Where-Object { $_.Name -ne "data" } | ForEach-Object { $_.FullName }
-    & scp @ScpDirArgs @ItemsToUpload "${Target}:${RemotePath}/"
+if (-not (Get-Command "tar.exe" -ErrorAction SilentlyContinue)) {
+    throw "Required Windows tool 'tar.exe' not found in PATH."
 }
 
-if ($LASTEXITCODE -ne 0) {
-    throw "SCP upload failed with exit code $LASTEXITCODE."
+$DeployGuid = [Guid]::NewGuid().ToString("N")
+$TarFileName = "ai-frontier-deploy-${DeployGuid}.tar.gz"
+$TempTarPath = Join-Path ([System.IO.Path]::GetTempPath()) $TarFileName
+$RemoteTempTar = "/tmp/${TarFileName}"
+
+try {
+    if ($IncludeData) {
+        Write-Host "    Mode: Full archive (including data/data.json and data/daily_skills.json)" -ForegroundColor Yellow
+        & tar.exe -czf $TempTarPath -C $DistDir .
+    }
+    else {
+        Write-Host "    Mode: Safe UI archive (excluding data/ to preserve remote cron data/*.json)" -ForegroundColor Green
+        & tar.exe -czf $TempTarPath --exclude=data -C $DistDir .
+    }
+
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $TempTarPath)) {
+        throw "Failed to create deployment archive with tar.exe (exit code $LASTEXITCODE)."
+    }
+
+    $ArchiveSizeKb = [Math]::Round((Get-Item $TempTarPath).Length / 1KB, 1)
+    Write-Host "    Uploading single archive (${ArchiveSizeKb} KB) via SCP..." -ForegroundColor Gray
+    & scp @ScpBaseArgs $TempTarPath "${Target}:${RemoteTempTar}"
+    if ($LASTEXITCODE -ne 0) {
+        throw "SCP archive upload failed with exit code $LASTEXITCODE."
+    }
+
+    Write-Host "    Extracting archive on remote and cleaning stale assets/..." -ForegroundColor Gray
+    # Single-line POSIX sh command using only single quotes so Windows PowerShell 5.1 does not strip double quotes
+    $EscapedRemotePath = $CleanRemotePath.Replace("'", "'\''")
+    $RemoteCmd = "set -eu; trap 'rm -f $RemoteTempTar' EXIT; test -n '$EscapedRemotePath' && test '$EscapedRemotePath' != '/'; mkdir -p '$EscapedRemotePath'; tar -tzf $RemoteTempTar >/dev/null; rm -rf '$EscapedRemotePath/assets'; tar --no-same-owner -xzf $RemoteTempTar -C '$EscapedRemotePath'"
+
+    & ssh @SshBaseArgs $Target $RemoteCmd
+    if ($LASTEXITCODE -ne 0) {
+        throw "Remote extraction failed with exit code $LASTEXITCODE."
+    }
+}
+finally {
+    if (Test-Path $TempTarPath) {
+        Remove-Item -Path $TempTarPath -Force -ErrorAction SilentlyContinue
+    }
 }
 
 if ($UpdateSyncScript) {
