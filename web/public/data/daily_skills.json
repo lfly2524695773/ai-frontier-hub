@@ -1,28 +1,121 @@
 {
-  "updated_at": "2026-12-30T07:17:32Z",
+  "updated_at": "2026-12-30T07:57:10Z",
   "min_score": 80,
   "max_daily_picks": 2,
   "lookback_days": 60,
-  "total_items": 0,
-  "items": [],
+  "total_items": 2,
+  "items": [
+    {
+      "id": "b951796617cf",
+      "dedup_key": "yt:doT2Ngir3KA",
+      "platform": "youtube",
+      "creator": "Cole Medin",
+      "title_zh": "为什么 AI Agents 在生产环境中频频崩溃：Durable Execution 与生产级容错架构解析",
+      "title_orig": "Why AI Agents Break in Production (And How to Make Them Unbreakable)",
+      "why_for_you": "深度契合你当前对 Agent 编排架构、长程任务状态机以及生产级容错设计的研究方向，剖析如何通过确定性编排与 Evals 机制解决 Agent 的生产环境崩溃问题。",
+      "highlights": [
+        "深入探讨 Agent 内存与编排机制的区别，解决 Multi-Agent 架构下的子智能体上下文丢失与 Token 成本失控问题。",
+        "剖析为什么 Evals 本质上就是 Agent 的单元测试，以及如何基于端到端真实结果对智能体进行长期效果追踪与评分。",
+        "结合 Inngest 创始人视角，解析在何时需要引入持久化执行（Durable Execution）以及非确定性 Agent 的可靠性检查清单。"
+      ],
+      "tags": [
+        "Agent",
+        "Multi-Agent",
+        "Eval",
+        "Reliability",
+        "Orchestration"
+      ],
+      "duration_sec": 2513,
+      "duration_str": "41:53",
+      "published_at": "2026-12-15",
+      "recommended_date": "2026-12-30",
+      "score": 95,
+      "matched_goal": "LLM 评测（Eval）、可观测性、防幻觉约束与生产级容错设计",
+      "url": "https://www.youtube.com/watch?v=doT2Ngir3KA",
+      "breakdown": {
+        "content_basis": "metadata_only",
+        "basis_notice": "仅基于标题与简介大纲整理，完整实操细节请查看原视频",
+        "core_workflow": [
+          "分析生产环境中 AI Agent 失败的原因与崩溃场景",
+          "探讨何时在原型开发后接入持久化编排器（Orchestration）",
+          "评估 Agent 内存管理与子智能体（Subagents）上下文丢失的应对方案",
+          "建立针对非确定性 Agent 的 Evals 测试与可靠性检查清单"
+        ],
+        "key_takeaways": [
+          "Evals 本质上就是 Agent 的单元测试",
+          "通过持久化执行（Durable Execution）机制保证长程任务与真实世界事件等待的可靠性",
+          "建立基于实际业务结果（如 PR 是否合并、工单是否解决）的长期评估机制"
+        ],
+        "prerequisites": [
+          "Python 或 TypeScript 开发经验",
+          "对 LLM Agent 基本工作流与 Tool Use 有一定认知"
+        ]
+      }
+    },
+    {
+      "id": "d44b9947c04e",
+      "dedup_key": "yt:LUknbl8bMIQ",
+      "platform": "youtube",
+      "creator": "Cole Medin",
+      "title_zh": "超越单轮 Eval：评估真实用户 Agent Experience 的生产级方法",
+      "title_orig": "THIS Is What Separates Great AI Agents From Bad Ones (Agent Experience)",
+      "why_for_you": "针对你目前深挖的 LLM 评测（Eval）、可观测性与长程 Agent 状态机方向，本视频直击单轮评测满分但用户体验崩溃的生产痛点，演示了如何通过会话级评估（Agent Experience）与 Claude Code 技能排查多轮交互故障。",
+      "highlights": [
+        "剖析为什么传统单轮 Eval 无法反映真实客户体验，导致高分 Agent 依然频频翻车",
+        "介绍将完整会话交由 Claude Code 技能进行自动化分析与故障挖掘的工程方案",
+        "探讨大规模生产环境下（如日均数万次会话）如何按用户意图分组并归因修复 Bug"
+      ],
+      "tags": [
+        "Agent",
+        "Claude Code",
+        "LLM Eval",
+        "可观测性"
+      ],
+      "duration_sec": 1304,
+      "duration_str": "21:44",
+      "published_at": "2026-12-21",
+      "recommended_date": "2026-12-30",
+      "score": 92,
+      "matched_goal": "LLM 评测（Eval）、可观测性、防幻觉约束与生产级容错设计",
+      "url": "https://www.youtube.com/watch?v=LUknbl8bMIQ",
+      "breakdown": {
+        "content_basis": "metadata_only",
+        "basis_notice": "仅基于标题与简介大纲整理，完整实操细节请查看原视频",
+        "core_workflow": [
+          "通过 Langfuse 追踪 Agent 的多轮对话轨迹与实际用户行为",
+          "使用专用的 Claude Code 技能读取整个会话历史进行多轮体验评估",
+          "批量运行十个会话的评估脚本并深入 Trace 环节定位缺陷",
+          "根据会话意图对海量生产数据进行分组统计并复盘修复方案"
+        ],
+        "key_takeaways": [
+          "单轮对话评测高分不等于好体验，必须引入会话级（Agent Experience）全流程评估",
+          "开源 Claude Code 技能库提供开箱即用的会话分析方案（coleam00/skills/agent-experience）"
+        ],
+        "prerequisites": [
+          "具备 Langfuse 等 LLM 可观测性工具的使用经验",
+          "了解 Claude Code 或类似 AI Coding 助手及 Skills 机制"
+        ]
+      }
+    }
+  ],
   "daily_logs": [
     {
       "date": "2026-12-30",
-      "status": "fetch_error",
-      "picked_count": 0,
-      "picked_ids": [],
-      "candidates_fetched": 0,
-      "candidates_screened": 0,
-      "top_score": null,
-      "note": "今日所有视频源抓取受限或暂时不可达，已跳过等待下次更新",
-      "source_warnings": [
-        "YouTube 源 [IndyDevDan] (UC_x36zCEGilGpB1m-V4gmjg) 抓取失败并跳过: Server error '503 Service Unavailable' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UC_x36zCEGilGpB1m-V4gmjg'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
-        "YouTube 源 [Cole Medin] (UCMwVTLZIRRUyyVrkjDpn4pA) 抓取失败并跳过: Server error '503 Service Unavailable' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UCMwVTLZIRRUyyVrkjDpn4pA'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
-        "YouTube 源 [AI Jason] (UCrXSVX9a1mj8l0CMLwKgMVw) 抓取失败并跳过: Server error '503 Service Unavailable' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UCrXSVX9a1mj8l0CMLwKgMVw'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
-        "YouTube 源 [技术爬爬虾 TechShrimp] (UCa6D2k5qhpOI9I-WT8fpd6g) 抓取失败并跳过: Server error '503 Service Unavailable' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UCa6D2k5qhpOI9I-WT8fpd6g'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
-        "B 站源 [跟李沐学AI] (UID:1567748478) 触发风控 code=-352 (风控校验失败)，已安全跳过"
-      ]
+      "status": "picked",
+      "picked_count": 2,
+      "picked_ids": [
+        "b951796617cf",
+        "d44b9947c04e"
+      ],
+      "candidates_fetched": 25,
+      "candidates_screened": 25,
+      "top_score": 95,
+      "note": "今日精选 2 个高含金量 AI 实战视频（最高分 95）",
+      "source_warnings": []
     }
   ],
-  "recommended_dedup_keys": []
+  "recommended_dedup_keys": [
+    "yt:LUknbl8bMIQ",
+    "yt:doT2Ngir3KA"
+  ]
 }

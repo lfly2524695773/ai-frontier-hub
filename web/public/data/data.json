@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T07:17:28Z",
-  "total_count": 100,
+  "updated_at": "2026-12-30T07:56:29Z",
+  "total_count": 115,
   "items": [
     {
       "id": "f8c30dae829d",
@@ -319,6 +319,134 @@
       ]
     },
     {
+      "id": "16ebc031c331",
+      "title_zh": "民主化大模型安全训练：面向语言模型的联邦推理护栏框架",
+      "title_orig": "Democratizing AI Safety Training: A Framework for Federated Inference Guardrail Deployed on Language Models",
+      "url": "https://arxiv.org/abs/2612.47121v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "针对分布式大模型推理中因隐私和数据共享限制导致中心化安全训练数据不可及、专用护栏模型体积过大的痛点。",
+        "提出了联邦推理护栏（FIG）框架，允许各部署实例贡献推理时的激活统计数据，在单轮内以闭式解构建共享安全护栏，无需共享提示词或进行迭代优化。",
+        "实验表明FIG在多项安全任务上达到中心化训练探测器的性能，AUPRC提升达2.6倍，延迟比专用护栏低40倍以上，并能以单轮训练实现接近差分隐私训练（DP-SGD）的效果。"
+      ],
+      "why_it_matters": "该研究为分布式LLM场景下的安全护栏训练提供了一种兼顾数据隐私、极低通信开销与超低延迟的创新联邦解决方案，对大模型工程落地具极高的参考价值。",
+      "tags": [
+        "LLM",
+        "Safety",
+        "Federated Learning",
+        "Inference"
+      ]
+    },
+    {
+      "id": "0f4a297e53e2",
+      "title_zh": "精确 Conditional Flow Matching 中的干预措施与组合生成机制",
+      "title_orig": "Which Interventions Leave the Training Set? Guidance and Composition in Exact Conditional Flow Matching",
+      "url": "https://arxiv.org/abs/2612.47173v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "针对有限训练集下 Conditional Flow Matching 的确定性流会直接记忆并返回训练样本的问题，研究哪些干预修改能让生成终点移出训练集。",
+        "分析了标签噪声、Classifier-Free Guidance 和组合生成等修改对向量场的影响，发现常系数下至少需要三个字段且包含减法才能真正离开训练集。",
+        "揭示了不同条件组合下的样本混合规律与阈值条件，并通过低维实验表明标准速度网络在复现理论阈值上仍面临挑战。"
+      ],
+      "why_it_matters": "该研究深入剖析了生成模型中 Guidance 与组合采样机制改变流场分布的数学本质，对理解和改进扩散及流匹配模型的泛化与组合生成能力具有重要理论参考价值。",
+      "tags": [
+        "Conditional Flow Matching",
+        "Classifier-Free Guidance",
+        "Generative Models",
+        "Flow Matching"
+      ]
+    },
+    {
+      "id": "0da1d8c1e7bf",
+      "title_zh": "Toner：利用输入几何特性改进 Muon 与 AdamW 优化器",
+      "title_orig": "Toner: Improving Muon and AdamW with Input Geometry",
+      "url": "https://arxiv.org/abs/2612.47176v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "Transformer 层输入通常具有高度各向异性的几何特性，而传统的 Muon 和 AdamW 优化器在预训练时并未显式考虑这一特性。",
+        "提出 Toner 轻量级预处理规则，利用输入二阶矩在变换坐标系中构建更新，并解耦内外因子的指数以实现更强的内侧预处理。",
+        "在多项预训练实验中，MuonT 和 AdamT 在大批量训练下显著提升了收敛效率，1.2B 模型最高可节省 22.5% 的训练 Token 消耗。"
+      ],
+      "why_it_matters": "通过在优化器中显式建模 Transformer 层的输入几何各向异性，该研究为大模型预训练的样本效率提升提供了计算开销极小且效果显著的实用方案。",
+      "tags": [
+        "Transformer",
+        "Optimizer",
+        "Muon",
+        "AdamW",
+        "Pretraining"
+      ]
+    },
+    {
+      "id": "fcdc815847c9",
+      "title_zh": "ForenEvolve：基于假设驱动的程序演化框架，实现高效 AI 生成图像检测",
+      "title_orig": "ForenEvolve: Hypothesis-Driven Program Evolution for AI-Generated Image Detection",
+      "url": "https://huggingface.co/papers/2612.47029",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "AI 生成图像检测面临取证线索提取、图像处理鲁棒性及预训练特征自适应等相互耦合的选择难题，传统方法难以通过自动化反馈有效兼顾。",
+        "提出 ForenEvolve 智能体框架用于检测程序的假设驱动演化，其搜索空间涵盖冻结特征、训练图像变换及低秩骨干网自适应等三个嵌套层级。",
+        "在 12 个公开基准测试中创下 94.34% 的平均平衡准确率，相较最强已发布检测器提升 9.12 个百分点，且展现出极强的跨分布泛化能力。"
+      ],
+      "why_it_matters": "该研究展示了如何利用大语言模型智能体结合假设-验证的科学方法自动化搜索最优检测程序，为 AI 生成内容检测与计算机视觉工程提供了全新范式。",
+      "tags": [
+        "AI-Generated Image Detection",
+        "Agentic Framework",
+        "Program Evolution",
+        "Computer Vision"
+      ]
+    },
+    {
+      "id": "fcc213adebef",
+      "title_zh": "从代码世界模型中自动发现高效物理公式",
+      "title_orig": "Discovering Efficient Formulas from Code World Models",
+      "url": "https://huggingface.co/papers/2612.47064",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "前沿编码 Agent 构建的 3D 世界和物理模拟程序常依赖粗粒度数值循环，导致计算成本高昂且伴随视觉离散化缺陷。",
+        "提出一种自主神经符号 Agent，通过挖掘开源世界模型、无量纲坐标约简验证、符号回归与区间算术极点认证来合成闭式分析规律。",
+        "在数千个单文件 HTML 仓库和物理核上评估显示，发现的公式将算术成本降低了一个数量级以上，同时在多数任务上超越了原有限步循环的连续精度。"
+      ],
+      "why_it_matters": "该研究通过神经符号方法自动将复杂物理模拟代码转化为高效的闭式公式，为实时图形学与高性能编码 Agent 提供了兼顾运行效率与渲染精度的关键架构参考。",
+      "tags": [
+        "Agent",
+        "World Models",
+        "Symbolic Regression",
+        "Physics Simulation"
+      ]
+    },
+    {
+      "id": "f704f799740e",
+      "title_zh": "LossSlice：Shared-KV Transformers 中解耦上下文访问与 Token 更新的高效训练方法",
+      "title_orig": "LossSlice: Decoupling Context Access from Token Updates in Shared-KV Transformers",
+      "url": "https://huggingface.co/papers/2612.46746",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "在多轮 Agent 训练中，绝大部分位置不贡献损失但预测却依赖完整上下文，导致传统全量更新计算开销巨大。",
+        "提出 LossSlice 方法，在 Shared-KV Transformer 架构中追踪监督位置的依赖关系，令上层仅通过共享 KV 读取上下文并仅更新监督位置的参数。",
+        "在 Gemma-4-E4B 和 DeepSeek-V4.1-Flash 上实现高达 1.47 倍至 1.54 倍的微调与 GRPO 策略更新加速，且完全保留参数梯度。"
+      ],
+      "why_it_matters": "该研究通过在 Shared-KV 架构中解耦上下文访问与 Token 更新，大幅降低了多轮 Agent 训练和长文本微调的计算开销，为大模型的高效训练与架构演进提供了极具工程价值的方案。",
+      "tags": [
+        "Transformer",
+        "Shared-KV",
+        "Agent Training",
+        "GRPO",
+        "Efficiency"
+      ]
+    },
+    {
       "id": "e322e50cc3a1",
       "title_zh": "基于自适应 LLM 级联的自主性与学习权衡系统",
       "title_orig": "Trading Off Autonomy and Learning with Adaptive LLM Cascades",
@@ -361,6 +489,27 @@
       ]
     },
     {
+      "id": "c3d39e52e77c",
+      "title_zh": "PixelWorld：基于像素编程的物理一致性视频生成框架",
+      "title_orig": "PixelWorld: Physically Consistent Video Generation with Pixel Programming",
+      "url": "https://huggingface.co/papers/2612.47147",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "现有视频生成模型虽然视觉效果逼真，但普遍难以保证物理规律的一致性，且混合方案存在3D建模失真和运动被扩散过程篡改的问题。",
+        "提出PixelWorld无训练框架，通过让LLM直接编写并执行Python代码来计算场景动力学并输出原生RGB帧，无需外部物理引擎、3D渲染器或扩散模型。",
+        "在9个基准测试中全面超越主流扩散和混合基线，证明了像素编程作为物理世界建模新范式的巨大潜力与工程优势。"
+      ],
+      "why_it_matters": "该工作开辟了不依赖扩散模型和3D渲染器、完全由LLM代码直接驱动像素生成的全新物理建模范式，对AI视频生成与具身智能模拟具有重要参考价值。",
+      "tags": [
+        "PixelWorld",
+        "Video Generation",
+        "LLM",
+        "Physical Simulation"
+      ]
+    },
+    {
       "id": "c0c4a73e9075",
       "title_zh": "RoPE-Filter：基于旋转位置编码频段特征的长文本数据选择方法",
       "title_orig": "RoPE-Filter: Identifying Long-Range Dependencies for Long-Context Data Selection",
@@ -379,6 +528,50 @@
         "Long-Context",
         "Data Selection",
         "LLM"
+      ]
+    },
+    {
+      "id": "b0bd5535e60c",
+      "title_zh": "MemGist：面向大语言模型的自主混合内存架构",
+      "title_orig": "MemGist: Towards Autonomous Hybrid Memory for Large Language Models",
+      "url": "https://huggingface.co/papers/2612.45943",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "现有大语言模型在长期交互和长周期 Agent 任务中，面临原生内存架构因潜空间压缩导致的信息丢失以及管理策略缺乏自适应性的问题。",
+        "提出 MemGist 原生内存架构，结合混合内存表示与自主内存管理，利用专用内存 tokens 同时实现紧凑工作表示与原文检索索引。",
+        "在处理 128K 长度上下文历史时，相比完整 KV Cache 基线实现了 3.66 倍的解码加速，并在多个基准测试中展现出卓越的上下文召回与长文本处理性能。"
+      ],
+      "why_it_matters": "该研究通过端到端训练与强化学习优化，有效平衡了长文本处理中的内存效率与信息保真度，为 LLM 的长期交互和自主 Agent 内存机制提供了可落地的高性能工程方案。",
+      "tags": [
+        "LLM",
+        "Memory Architecture",
+        "KV Cache",
+        "Agent",
+        "Reinforcement Learning"
+      ]
+    },
+    {
+      "id": "b092b05d316c",
+      "title_zh": "Robota-PD：基于特权蒸馏压缩 Robot-use Agents 的推理并加速训练",
+      "title_orig": "Robota-PD: Compressing Reasoning and Accelerating Training in Robot-Use Agents via Privileged Distillation",
+      "url": "https://huggingface.co/papers/2612.46308",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "机器人控制循环中的视觉语言模型（VLM）通常面临长思维链导致每一步耗时较长、以及强化学习（RL）训练成本昂贵的核心问题。",
+        "提出 Robota-PD 特权蒸馏方法，让教师模型通过奖励和优势函数引导学生模型，并衍生出压缩推理的 Robota-PD-Fast 与构建高效感知的 Robota-PD-Lite。",
+        "实验表明，该方法在大幅减少思考 Token 的同时显著提升了成功率，并以数倍之差的高效 GPU 耗时达到甚至超越现有 RL 训练方案的性能。"
+      ],
+      "why_it_matters": "该研究为大模型在具身智能控制循环中的推理压缩与高效强化学习训练提供了一种工程落地性极强的新范式，显著降低了多模态机器人智能体的训练和推理成本。",
+      "tags": [
+        "Agent",
+        "VLM",
+        "Reinforcement Learning",
+        "Robotics",
+        "Distillation"
       ]
     },
     {
@@ -635,6 +828,27 @@
       ]
     },
     {
+      "id": "09969416169d",
+      "title_zh": "PwP：利用纯透视视图自适应实现无全景图的 360 度相机控制视频生成",
+      "title_orig": "PwP: Panoramas without Panoramas: Camera-Controlled 360^circ Video from Any View via Perspective-Only Adaptation",
+      "url": "https://huggingface.co/papers/2612.46997",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "tldr": [
+        "现有扩散模型在特定领域（如自动驾驶场景）生成 360 度全景视频时，面临全景数据稀缺且难以适配的挑战。",
+        "提出 PwP 两阶段框架，第一阶段从通用全景视频中学习全景先验，第二阶段仅利用目标领域的透视多视点视频进行自适应调整。",
+        "实验表明该方法在目标及通用领域评估中均达到 SOTA 水平，成功实现了仅靠透视视频将全景生成能力迁移至自动驾驶等特定领域。"
+      ],
+      "why_it_matters": "该研究突破了全景视频生成对稀缺全景训练数据的强依赖，提供了一种仅凭常见多视点透视视频即可完成特定领域全景扩散模型适配的高效路径。",
+      "tags": [
+        "Diffusion Models",
+        "Video Generation",
+        "Panorama",
+        "Multi-View"
+      ]
+    },
+    {
       "id": "626a9cf1fa76",
       "title_zh": "Gemini 引入专用的密码分析安全防护机制",
       "title_orig": "Dedicated cryptanalysis safeguards for Gemini",
@@ -653,6 +867,48 @@
         "Safety",
         "Security",
         "DeepMind"
+      ]
+    },
+    {
+      "id": "612e1183f054",
+      "title_zh": "当 AI Agent 可以直接重写模型权重：免梯度模型优化的最新进展",
+      "title_orig": "When Agents Can Rewrite Model Weights",
+      "url": "https://huggingface.co/papers/2612.44245",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-27",
+      "tldr": [
+        "探索了大语言模型 Agent 在无梯度情况下直接修改模型权重以提升性能的可行性与边界。",
+        "发现 Agent 在控制回复格式、修复训练故障以及重构架构上表现成功，而直接优化推理能力仍较困难。",
+        "最新模型展现出强大的权重级修复与调控能力，为数据工程和算法设计之外提供了第三种 steers 训练的新范式。"
+      ],
+      "why_it_matters": "它展示了 AI Agent 从单纯文本生成向直接修改神经网络底层权重演进的可能性，为未来自动化模型调优和架构维护开辟了新方向。",
+      "tags": [
+        "LLM Agent",
+        "Model Weights",
+        "No-Gradient Optimization",
+        "Architecture Repair"
+      ]
+    },
+    {
+      "id": "45e22f98dbfe",
+      "title_zh": "SWE-Xplorer: 基于迭代树搜索的高效 Coding Agent 扩展方法",
+      "title_orig": "SWE-Xplorer: Scaling Coding Agents through Iterative Tree Search",
+      "url": "https://huggingface.co/papers/2612.44936",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-27",
+      "tldr": [
+        "现有大模型 Coding Agent 在增加测试时计算量时，常面临搜索分支效率低下、修复效果未能显著提升的瓶颈。",
+        "提出 SWE-Xplorer 树搜索框架，通过重复迭代探索替代路径、融合相同代码状态信息，并利用路径评分与最终锦标赛机制筛选最优补丁。",
+        "在 SWE-bench Verified 上，该方法随着迭代增加准确率从 54.6% 提升至 61.4%，同时相比前代框架大幅降低了 API 成本与运行时间。"
+      ],
+      "why_it_matters": "该研究展示了如何通过高效的树搜索策略实现 Coding Agent 在测试时的规模化扩展，在降低成本的同时显著提升代码修复准确率，对 AI 软件工程落地具有重要参考价值。",
+      "tags": [
+        "Coding Agent",
+        "Tree Search",
+        "SWE-bench",
+        "LLM"
       ]
     },
     {
@@ -694,6 +950,27 @@
         "Crawler",
         "TypeScript",
         "Infrastructure"
+      ]
+    },
+    {
+      "id": "d2f43010c889",
+      "title_zh": "人本强化学习：构建可解释、符合直觉且对齐的 AI 决策智能体",
+      "title_orig": "Human-Centered Reinforcement Learning",
+      "url": "https://huggingface.co/papers/2612.43363",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-26",
+      "tldr": [
+        "传统强化学习智能体在医疗、教育等高风险领域部署时，常面临违反人类直觉、黑箱不可解释以及奖励函数错配等核心痛点。",
+        "提出人本强化学习方法，通过设计首个通过导航图灵测试的智能体、开发新型多智能体可解释性算法以及引入全新的决策对齐框架来解决上述挑战。",
+        "实验结果表明该方法能有效提升智能体行为的类人直觉、决策透明度及对复杂模糊人类偏好的对齐能力，具有重要应用价值。"
+      ],
+      "why_it_matters": "该研究系统性地攻克了强化学习在可解释性、直觉协作与价值对齐方面的关键瓶颈，为高风险领域安全部署 AI 智能体提供了重要的理论指导与范式参考。",
+      "tags": [
+        "Reinforcement Learning",
+        "AI Alignment",
+        "Interpretability",
+        "Multi-Agent"
       ]
     },
     {
@@ -2106,6 +2383,47 @@
         "MoE",
         "Model Augmentation",
         "Engineering"
+      ]
+    },
+    {
+      "id": "995fb32450b5",
+      "title_zh": "映射 AI 评测生态系统：专家经验、权限控制与开源生态",
+      "title_orig": "Mapping the AI Evaluation Ecosystem: Expertise, Access and Openness",
+      "url": "https://huggingface.co/blog/mapping-evaluation-ecosystem",
+      "source": "HuggingFace Blog",
+      "category": "engineering",
+      "published_at": "2026-12-17",
+      "tldr": [
+        "直面当前大模型评估领域中标准不一、信任度与透明度不足的生态痛点。",
+        "系统性地梳理与映射 AI 评测生态中的专家网络、访问权限机制与开源开放程度。",
+        "为 AI 工程与研究社区建立更可靠、可复现的模型评估体系提供重要参考框架。"
+      ],
+      "why_it_matters": "通过剖析 AI 评测生态的现状与痛点，帮助工程师和研究者建立科学的模型评估观与选型标准。",
+      "tags": [
+        "AI Evaluation",
+        "Open Source",
+        "LLM"
+      ]
+    },
+    {
+      "id": "699859a80f98",
+      "title_zh": "Anthropic 发布 Claude Conjectures 科学猜想目录并提供一亿美元资助",
+      "title_orig": "Introducing Claude Conjectures",
+      "url": "https://www.anthropic.com/conjectures",
+      "source": "Anthropic News",
+      "category": "release",
+      "published_at": "2026-12-17",
+      "tldr": [
+        "传统科学研究中从海量公开数据里人工挖掘高价值规律的效率低下，亟需借助 AI 自动化提炼有价值的科学假设。",
+        "利用 Claude 深度检索并分析海量公开生物学数据，在数万个候选发现中筛选并开源最具有前景的科学猜想目录。",
+        "设立高达 1 亿美元的专项研究资助，赋能全球科学家深入开展实验验证，加速 AI 驱动的生物学前沿发现。"
+      ],
+      "why_it_matters": "标志着大模型从通用对话助手向主动科学发现（AI for Science）引擎演进的重要实践，打通了从 AI 自动化猜想到实验资助落地的闭环。",
+      "tags": [
+        "Claude",
+        "AI for Science",
+        "Biology",
+        "Agent"
       ]
     }
   ]
