@@ -12,6 +12,7 @@ import {
   Terminal,
   User,
   X,
+  Zap,
 } from 'lucide-react';
 import type { SearchMode, ThemeMode } from '../types';
 
@@ -28,6 +29,7 @@ interface NavbarProps {
 
 const NAV_ITEMS = [
   { to: '/', label: '前沿动态', icon: Radar, end: true },
+  { to: '/skills', label: '每日实战', icon: Zap, end: false },
   { to: '/notes', label: '学习笔记', icon: BookOpen, end: false },
   { to: '/projects', label: '项目作品', icon: Layers, end: false },
   { to: '/cheatsheet', label: '速查表', icon: Terminal, end: false },

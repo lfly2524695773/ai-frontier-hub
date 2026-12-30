@@ -68,3 +68,62 @@ export interface CheatsheetSection {
   content: string;
   codeBlockCount: number;
 }
+
+export type SkillPlatform = 'youtube' | 'bilibili';
+
+export type PlatformFilter = 'all' | SkillPlatform;
+
+export type ContentBasis = 'transcript' | 'metadata_only';
+
+export type DailyRunStatus = 'picked' | 'no_match' | 'no_candidates' | 'fetch_error';
+
+export interface SkillBreakdown {
+  content_basis: ContentBasis;
+  basis_notice?: string | null;
+  core_workflow: string[];
+  key_takeaways: string[];
+  prerequisites: string[];
+}
+
+export interface DailySkillItem {
+  id: string;
+  dedup_key: string;
+  platform: SkillPlatform;
+  creator: string;
+  title_zh: string;
+  title_orig: string;
+  why_for_you: string;
+  highlights: string[];
+  tags: string[];
+  duration_sec?: number | null;
+  duration_str: string;
+  published_at: string;
+  recommended_date: string;
+  score: number;
+  matched_goal?: string;
+  url: string;
+  breakdown: SkillBreakdown;
+}
+
+export interface DailyRunLog {
+  date: string;
+  status: DailyRunStatus;
+  picked_count: number;
+  picked_ids: string[];
+  candidates_fetched: number;
+  candidates_screened: number;
+  top_score?: number | null;
+  note: string;
+  source_warnings: string[];
+}
+
+export interface DailySkillDataset {
+  updated_at: string;
+  min_score: number;
+  max_daily_picks: number;
+  lookback_days: number;
+  total_items: number;
+  items: DailySkillItem[];
+  daily_logs: DailyRunLog[];
+  recommended_dedup_keys: string[];
+}

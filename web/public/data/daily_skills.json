@@ -1,0 +1,10 @@
+{
+  "updated_at": "2026-12-30T00:00:00Z",
+  "min_score": 80,
+  "max_daily_picks": 2,
+  "lookback_days": 60,
+  "total_items": 0,
+  "items": [],
+  "daily_logs": [],
+  "recommended_dedup_keys": []
+}

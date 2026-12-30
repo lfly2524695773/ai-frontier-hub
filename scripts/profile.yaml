@@ -1,0 +1,34 @@
+# 个人 AI 实战学习画像（由 Gemini 阶段一粗筛与阶段二定制推荐理由时读取）
+# 可随时按需手动修改，改完后下次运行 fetch_daily_skills.py 即生效。
+
+# 当前已熟练掌握的日常技术栈（帮助模型跳过基础教程，聚焦进阶实战）
+current_stack:
+  - "Python (uv / Pydantic v2 / httpx / pytest / FastAPI)"
+  - "TypeScript / React / Vite / Tailwind CSS"
+  - "Gemini API (google-genai) / LLM 结构化输出与提示词工程"
+  - "GitHub Actions CI/CD、Linux VPS 静态站运维与自动化脚本"
+
+# 近期想重点深挖的实战方向（高权重加分项）
+focus_topics:
+  - "Agent 编排架构（Multi-Agent、Tool Use、记忆机制、长程任务与状态机）"
+  - "AI Coding 高效工作流（Claude Code / Cursor / Antigravity、Context Engineering、Rules/Skills 工程化）"
+  - "MCP（Model Context Protocol）Server 开发与工具链生态落地"
+  - "LLM 评测（Eval）、可观测性、防幻觉约束与生产级容错设计"
+  - "本地 RAG、Hybrid Search、代码库检索与知识管理自动化工作流"
+
+# 已掌握或明确屏蔽的主题（命中则大幅降分甚至直接过滤）
+mastered_or_ignore:
+  - "零基础入门教程（Python/Git 基础语法、ChatGPT 注册与基础对话 101）"
+  - "标题党/震惊体/AI 焦虑贩卖/纯情绪输出视频"
+  - "纯 AI 新闻速报、发布会复读或无实操代码的泛泛概念科普"
+  - "纯套壳工具开箱广告、无代码玩具级演示或付费课程引流"
+  - "AI 绘画/视频剪辑/自媒体起号变现类非工程向内容"
+
+# 宁缺毋滥推荐及格线（0~100 分，低于该分数的视频全部放弃，当天可推 0 条）
+min_score: 80
+
+# 每日最多推荐视频数量（建议保持 1~2 条，严控信息过载）
+max_daily_picks: 2
+
+# 候选视频回溯窗口（仅筛选近 N 天内发布的新视频）
+lookback_days: 60

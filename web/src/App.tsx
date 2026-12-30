@@ -3,6 +3,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { AboutPage } from './pages/AboutPage';
 import { CheatsheetPage } from './pages/CheatsheetPage';
+import { DailySkillPage } from './pages/DailySkillPage';
 import { FeedPage } from './pages/FeedPage';
 import { NotesPage } from './pages/NotesPage';
 import { ProjectsPage } from './pages/ProjectsPage';
@@ -80,6 +81,7 @@ export function App() {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
           <Routes>
             <Route path="/" element={<FeedPage {...searchProps} />} />
+            <Route path="/skills" element={<DailySkillPage {...searchProps} />} />
             <Route path="/notes" element={<NotesPage {...searchProps} />} />
             <Route path="/notes/:slug" element={<NotesPage {...searchProps} />} />
             <Route path="/projects" element={<ProjectsPage {...searchProps} />} />

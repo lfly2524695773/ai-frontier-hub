@@ -6,13 +6,17 @@
     1. Builds the pure-static Vite bundle locally in web/dist/ (never builds on VPS).
     2. Runs scripts/check_secrets.py --path web/dist to guarantee zero leaked keys in build artifacts.
     3. Uploads static assets via SCP to the remote static directory without touching Caddy/Nginx/firewall configs.
-    4. Protects VPS cron-generated data/data.json by default unless -IncludeData is explicitly passed.
+    4. Protects VPS cron-generated data/*.json by default unless -IncludeData is explicitly passed.
+    5. Optionally updates /usr/local/bin/sync-ai-feed.sh (converting to LF + secret scan) when -UpdateSyncScript is passed.
 
 .EXAMPLE
     .\deploy.ps1 -Target "user@your-vps-host" -RemotePath "/var/www/ai-frontier-hub"
 
 .EXAMPLE
     .\deploy.ps1 -Target "user@your-vps-host" -RemotePath "/var/www/ai-frontier-hub" -IncludeData
+
+.EXAMPLE
+    .\deploy.ps1 -UpdateSyncScript
 #>
 
 [CmdletBinding()]
@@ -22,7 +26,8 @@ param(
     [int]$Port = 22,
     [string]$SshKey = "",
     [switch]$IncludeData,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$UpdateSyncScript
 )
 
 Set-StrictMode -Version Latest
@@ -32,6 +37,8 @@ $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $WebDir = Join-Path $RepoRoot "web"
 $DistDir = Join-Path $WebDir "dist"
 $SecretScanner = Join-Path $RepoRoot "scripts\check_secrets.py"
+$LocalSyncScript = Join-Path $RepoRoot "scripts\vps_sync_data.sh"
+$RemoteSyncScriptPath = "/usr/local/bin/sync-ai-feed.sh"
 $LocalDeployEnv = Join-Path $RepoRoot ".env.deploy"
 
 # Optional: load local gitignored .env.deploy defaults if CLI params are omitted
@@ -79,29 +86,73 @@ if (-not $Target -or -not $RemotePath) {
     Write-Host "Build and security scan succeeded, but -Target / -RemotePath were not provided." -ForegroundColor Yellow
     Write-Host "Pass parameters directly or create a local gitignored .env.deploy file:" -ForegroundColor Yellow
     Write-Host '  .\deploy.ps1 -Target "user@your-vps-host" -RemotePath "/var/www/ai-frontier-hub"' -ForegroundColor Gray
-    Write-Host '  (Add -IncludeData on initial deployment to upload initial data/data.json)' -ForegroundColor Gray
+    Write-Host '  (Add -IncludeData on initial deployment to upload initial data/*.json)' -ForegroundColor Gray
+    Write-Host '  (Add -UpdateSyncScript to also update /usr/local/bin/sync-ai-feed.sh on VPS)' -ForegroundColor Gray
     exit 0
 }
 
 Write-Host "==> [3/3] Deploying static files to ${Target}:${RemotePath} via SCP..." -ForegroundColor Cyan
-$ScpArgs = @("-P", "$Port", "-r")
+$ScpBaseArgs = @("-P", "$Port")
+$SshBaseArgs = @("-p", "$Port")
 if ($SshKey) {
-    $ScpArgs += @("-i", $SshKey)
+    $ScpBaseArgs += @("-i", $SshKey)
+    $SshBaseArgs += @("-i", $SshKey)
 }
 
+$ScpDirArgs = $ScpBaseArgs + @("-r")
+
 if ($IncludeData) {
-    Write-Host "    Mode: Full upload (including data/data.json)" -ForegroundColor Yellow
+    Write-Host "    Mode: Full upload (including data/data.json and data/daily_skills.json)" -ForegroundColor Yellow
     $ItemsToUpload = Get-ChildItem -Path $DistDir -Force | ForEach-Object { $_.FullName }
-    & scp @ScpArgs @ItemsToUpload "${Target}:${RemotePath}/"
+    & scp @ScpDirArgs @ItemsToUpload "${Target}:${RemotePath}/"
 }
 else {
-    Write-Host "    Mode: Safe UI upload (preserving remote cron data/data.json)" -ForegroundColor Green
+    Write-Host "    Mode: Safe UI upload (preserving remote cron data/*.json)" -ForegroundColor Green
     $ItemsToUpload = Get-ChildItem -Path $DistDir -Force | Where-Object { $_.Name -ne "data" } | ForEach-Object { $_.FullName }
-    & scp @ScpArgs @ItemsToUpload "${Target}:${RemotePath}/"
+    & scp @ScpDirArgs @ItemsToUpload "${Target}:${RemotePath}/"
 }
 
 if ($LASTEXITCODE -ne 0) {
     throw "SCP upload failed with exit code $LASTEXITCODE."
+}
+
+if ($UpdateSyncScript) {
+    Write-Host "==> [Optional] Updating remote VPS sync script (${RemoteSyncScriptPath})..." -ForegroundColor Cyan
+    if (-not (Test-Path $LocalSyncScript)) {
+        throw "Sync script not found: $LocalSyncScript"
+    }
+
+    # Normalize to LF line endings in a temp file and pass through the Hard Security Gate
+    $RawContent = [System.IO.File]::ReadAllText($LocalSyncScript)
+    $LfContent = $RawContent.Replace("`r`n", "`n").Replace("`r", "`n")
+    $TempLfPath = Join-Path ([System.IO.Path]::GetTempPath()) ("sync-ai-feed-" + [Guid]::NewGuid().ToString("N") + ".sh")
+
+    try {
+        $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+        [System.IO.File]::WriteAllText($TempLfPath, $LfContent, $Utf8NoBom)
+
+        python $SecretScanner --path $TempLfPath
+        if ($LASTEXITCODE -ne 0) {
+            throw "Security Gate BLOCKED sync script upload! Secret detected in scripts/vps_sync_data.sh."
+        }
+
+        & scp @ScpBaseArgs $TempLfPath "${Target}:${RemoteSyncScriptPath}"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to upload sync script to ${Target}:${RemoteSyncScriptPath} (exit code $LASTEXITCODE)."
+        }
+
+        & ssh @SshBaseArgs $Target "chmod +x ${RemoteSyncScriptPath}"
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to chmod +x ${RemoteSyncScriptPath} via SSH (exit code $LASTEXITCODE)."
+        }
+
+        Write-Host "    Updated and marked executable: ${RemoteSyncScriptPath} (LF normalized)" -ForegroundColor Green
+    }
+    finally {
+        if (Test-Path $TempLfPath) {
+            Remove-Item -Path $TempLfPath -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 Write-Host "==> Deployment completed cleanly." -ForegroundColor Green

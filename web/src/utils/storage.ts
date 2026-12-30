@@ -4,6 +4,8 @@ const KEYS = {
   READ_IDS: 'ai_hub_read_ids',
   BASKET_IDS: 'ai_hub_basket_ids',
   HIDE_READ: 'ai_hub_hide_read',
+  LEARNED_SKILL_IDS: 'ai_hub_learned_skill_ids',
+  HIDE_LEARNED_SKILLS: 'ai_hub_hide_learned_skills',
   THEME: 'ai_hub_theme',
   SEARCH_HIGHLIGHT: 'ai_hub_search_highlight',
   SEARCH_MODE: 'ai_hub_search_mode',
@@ -135,6 +137,30 @@ export function loadSearchCaseSensitive(): boolean {
 export function saveSearchCaseSensitive(caseSensitive: boolean): void {
   try {
     localStorage.setItem(KEYS.SEARCH_CASE_SENSITIVE, caseSensitive ? 'true' : 'false');
+  } catch {
+    // Ignore
+  }
+}
+
+export function loadLearnedSkillIds(): Set<string> {
+  return new Set(readStringArray(KEYS.LEARNED_SKILL_IDS));
+}
+
+export function saveLearnedSkillIds(ids: Set<string>): void {
+  writeJson(KEYS.LEARNED_SKILL_IDS, Array.from(ids));
+}
+
+export function loadHideLearnedSkills(): boolean {
+  try {
+    return localStorage.getItem(KEYS.HIDE_LEARNED_SKILLS) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveHideLearnedSkills(hideLearned: boolean): void {
+  try {
+    localStorage.setItem(KEYS.HIDE_LEARNED_SKILLS, hideLearned ? 'true' : 'false');
   } catch {
     // Ignore
   }

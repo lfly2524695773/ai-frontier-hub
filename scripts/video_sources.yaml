@@ -1,0 +1,58 @@
+# 高质量 AI 实战创作者白名单（支持 YouTube 官方 RSS 与 B 站 UP 主投稿）
+#
+# 如何新增或替换创作者：
+# 1. YouTube 频道（type: youtube_channel）：
+#    - 填写 channel_id（以 "UC" 开头的 24 位字符串）。
+#    - 获取方式：打开频道主页 -> 右键查看网页源代码搜索 "channelId" 或 "externalId"，
+#      或访问任意频道页点“分享频道 -> 复制频道 ID”。
+#    - 抓取地址会自动拼接为：https://www.youtube.com/feeds/videos.xml?channel_id=<channel_id>
+#
+# 2. B 站 UP 主（type: bilibili_up）：
+#    - 填写 uid（纯数字，即 UP 主个人空间 URL https://space.bilibili.com/<uid> 中的数字）。
+#    - 注意：GitHub Actions 机房 IP 访问 B 站接口偶发触发 -352/-412 风控；
+#      流水线已做单源容错隔离，触发风控时仅记录 warning 并跳过，不影响 YouTube 抓取。
+
+defaults:
+  # 全局最小时长过滤（秒），默认 300 秒（5 分钟），过滤 Shorts 和碎片化短视频
+  min_duration_sec: 300
+  # 每个来源单次最多拉取的最新视频条数
+  max_items_per_source: 15
+
+sources:
+  # --- YouTube 硬核 AI Engineering / Agent / AI Coding 创作者 ---
+  - name: "IndyDevDan"
+    type: "youtube_channel"
+    channel_id: "UC_x36zCEGilGpB1m-V4gmjg"
+    min_duration_sec: 300
+    enabled: true
+    note: "硬核 Agentic Engineering、Claude Code、MCP 与多智能体编程实战"
+
+  - name: "Cole Medin"
+    type: "youtube_channel"
+    channel_id: "UCMwVTLZIRRUyyVrkjDpn4pA"
+    min_duration_sec: 300
+    enabled: true
+    note: "AI Agents、MCP Server、RAG 与生产级 AI Coding 工作流"
+
+  - name: "AI Jason"
+    type: "youtube_channel"
+    channel_id: "UCrXSVX9a1mj8l0CMLwKgMVw"
+    min_duration_sec: 300
+    enabled: true
+    note: "AI Agent 编排架构、工具调用与自动化实战案例"
+
+  - name: "技术爬爬虾 TechShrimp"
+    type: "youtube_channel"
+    channel_id: "UCa6D2k5qhpOI9I-WT8fpd6g"
+    min_duration_sec: 300
+    enabled: true
+    note: "AI 工具链、MCP、开源项目部署与高效开发工作流实战"
+
+  # --- B 站硬核 AI / 开发实战 UP 主 ---
+
+  - name: "跟李沐学AI"
+    type: "bilibili_up"
+    uid: "1567748478"
+    min_duration_sec: 300
+    enabled: true
+    note: "大模型与深度学习核心论文及工程原理硬核精读"

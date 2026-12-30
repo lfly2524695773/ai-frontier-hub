@@ -16,7 +16,7 @@ concurrency:
 jobs:
   fetch-and-build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -41,19 +41,30 @@ jobs:
           UV_NO_DEV: "1"
         run: uv run fetch_and_build.py
 
-      - name: Security scan on web/public/data/data.json
-        run: python3 scripts/check_secrets.py --path web/public/data/data.json
+      - name: Fetch daily AI skills and build daily_skills.json
+        working-directory: scripts
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          UV_NO_DEV: "1"
+        run: uv run fetch_daily_skills.py
 
-      - name: Commit and push updated data.json
+      - name: Security scan on generated JSON datasets
         run: |
-          if [ -z "$(git status --porcelain -- web/public/data/data.json)" ]; then
-            echo "No changes detected in web/public/data/data.json; skipping commit."
+          python3 scripts/check_secrets.py --path web/public/data/data.json
+          python3 scripts/check_secrets.py --path web/public/data/daily_skills.json
+
+      - name: Commit and push updated JSON datasets
+        run: |
+          if [ -z "$(git status --porcelain -- web/public/data/data.json web/public/data/daily_skills.json)" ]; then
+            echo "No changes detected in data.json or daily_skills.json; skipping commit."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add web/public/data/data.json
-          git commit -m "chore(data): daily AI frontier digest update [skip ci]"
+          git add web/public/data/data.json web/public/data/daily_skills.json
+          git commit -m "chore(data): daily AI frontier & skill digest update [skip ci]"
           git push origin HEAD
