@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  Award,
   CalendarDays,
   Clock,
   EyeOff,
@@ -22,6 +23,7 @@ import type {
   DailySkillItem,
   PlatformFilter,
   SearchSettingsProps,
+  SkillSortMode,
 } from '../types';
 import { compileSearch, evaluateFieldsSearch, type SectionSearchPlan } from '../utils/searchMatcher';
 import {
@@ -99,6 +101,7 @@ export function DailySkillPage({
 
   const [query, setQuery] = useState('');
   const [platform, setPlatform] = useState<PlatformFilter>('all');
+  const [sortMode, setSortMode] = useState<SkillSortMode>('latest');
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [activeCreator, setActiveCreator] = useState<string | null>(null);
   const [learnedIds, setLearnedIds] = useState<Set<string>>(() => loadLearnedSkillIds());
@@ -285,6 +288,25 @@ export function DailySkillPage({
       .filter((group) => group.entries.length > 0 || !isFiltered);
   }, [dailyLogs, visibleEntries, isFiltered]);
 
+  const scoreSortedEntries = useMemo<EvaluatedSkillEntry[]>(() => {
+    return [...visibleEntries].sort((a, b) => {
+      if (b.item.score !== a.item.score) return b.item.score - a.item.score;
+      const recDateDiff = compareStringDesc(
+        a.item.recommended_date,
+        b.item.recommended_date,
+      );
+      if (recDateDiff !== 0) return recDateDiff;
+      const addedDiff = compareTimestampDesc(a.item.added_at, b.item.added_at);
+      if (addedDiff !== 0) return addedDiff;
+      const pubDiff = compareStringDesc(a.item.published_at, b.item.published_at);
+      if (pubDiff !== 0) return pubDiff;
+      return compareStringDesc(a.item.id, b.item.id);
+    });
+  }, [visibleEntries]);
+
+  const hasResults =
+    sortMode === 'score' ? scoreSortedEntries.length > 0 : dayGroups.length > 0;
+
   const handleToggleLearned = (id: string) => {
     setLearnedIds((prev) => {
       const next = new Set(prev);
@@ -430,8 +452,43 @@ export function DailySkillPage({
             )}
           </div>
 
-          {/* Right Controls: Hide Learned */}
-          <div className="flex items-center gap-2">
+          {/* Right Controls: Sort Mode Toggle & Hide Learned */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-950"
+              role="group"
+              aria-label="排序方式"
+            >
+              <button
+                type="button"
+                onClick={() => setSortMode('latest')}
+                aria-pressed={sortMode === 'latest'}
+                className={[
+                  'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+                  sortMode === 'latest'
+                    ? 'bg-zinc-900 text-white shadow-2xs dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
+                ].join(' ')}
+              >
+                <Clock className="h-3 w-3" />
+                <span>按最新</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortMode('score')}
+                aria-pressed={sortMode === 'score'}
+                className={[
+                  'inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
+                  sortMode === 'score'
+                    ? 'bg-zinc-900 text-white shadow-2xs dark:bg-zinc-100 dark:text-zinc-950'
+                    : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
+                ].join(' ')}
+              >
+                <Award className="h-3 w-3" />
+                <span>按得分</span>
+              </button>
+            </div>
+
             <button
               type="button"
               onClick={() => setHideLearned((prev) => !prev)}
@@ -492,7 +549,7 @@ export function DailySkillPage({
       )}
 
       {/* Empty State */}
-      {!loading && !error && dayGroups.length === 0 && (
+      {!loading && !error && !hasResults && (
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-zinc-300 bg-white/60 p-10 text-center dark:border-zinc-700 dark:bg-zinc-900/30">
           <Inbox className="h-8 w-8 text-zinc-400" />
           <div className="space-y-1">
@@ -522,8 +579,30 @@ export function DailySkillPage({
         </div>
       )}
 
+      {/* Flat Score-Sorted List */}
+      {!loading && !error && sortMode === 'score' && scoreSortedEntries.length > 0 && (
+        <div className="space-y-3.5">
+          {scoreSortedEntries.map(({ item, plan, matchCount, hasBreakdownMatch }) => (
+            <DailySkillCard
+              key={item.id}
+              item={item}
+              isLearned={learnedIds.has(item.id)}
+              activeTag={activeTag}
+              activeCreator={activeCreator}
+              searchPlan={plan}
+              highlightEnabled={highlightEnabled}
+              matchCount={matchCount}
+              hasBreakdownMatch={hasBreakdownMatch}
+              onToggleLearned={handleToggleLearned}
+              onSelectTag={handleSelectTag}
+              onSelectCreator={handleSelectCreator}
+            />
+          ))}
+        </div>
+      )}
+
       {/* Date-Grouped Timeline */}
-      {!loading && !error && dayGroups.length > 0 && (
+      {!loading && !error && sortMode === 'latest' && dayGroups.length > 0 && (
         <div className="space-y-6">
           {dayGroups.map((group) => (
             <section key={group.date} className="space-y-3">

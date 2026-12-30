@@ -74,6 +74,8 @@ export type SkillPlatform = 'youtube' | 'bilibili';
 
 export type PlatformFilter = 'all' | SkillPlatform;
 
+export type SkillSortMode = 'latest' | 'score';
+
 export type ContentBasis = 'gemini_video' | 'transcript' | 'metadata_only';
 
 export type DailyRunStatus = 'picked' | 'no_match' | 'no_candidates' | 'fetch_error';
