@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T08:18:26Z",
-  "total_count": 121,
+  "updated_at": "2026-12-30T21:59:38Z",
+  "total_count": 131,
   "items": [
     {
       "id": "f8c30dae829d",
@@ -10,6 +10,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "计算机使用智能体（CUAs）在多模态大模型调用和图形界面更新等待之间频繁交替，存在解码重复输出和GPU未充分利用的效率瓶颈。",
         "提出EchoCUA无损加速系统，通过复用早期响应与轻量级草稿模型构建推测树，并在动作后等待期间进行自适应视觉稳定与投机性早期推理。",
@@ -31,6 +32,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "视觉语言模型（VLMs）在跨帧捕捉场景动态以及理解和推理复杂运动时表现不足。",
         "提出了一种免训练框架，利用冻结的 4D 感知模型通过查询定位、点追踪和相机运动融合来提取 4D 运动证据。",
@@ -52,6 +54,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "针对风险规避决策中大语言模型由于预测质量不足带来的安全隐患问题。",
         "提出一个即插即用的框架，通过多种提示词策略组合并利用大模型自报告的置信度来预测推理准确性。",
@@ -73,6 +76,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "针对成功概率极小的低概率（hard luck）参数区域，研究了离散时间 Bernoulli Bandits 过程级动力学的近似方法。",
         "证明了在特定极限下，随机策略的动态可由连续时间 Poisson Bandit 近似，其成功累积由 Poisson 过程驱动，中间动态通过常微分方程演化。",
@@ -94,6 +98,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "研究了 Transformer 在两步组合推理任务中，当提示词包含关于其他实体的真实事实（即假证人）时容易被误导的缺陷。",
         "通过受控任务与激活补丁技术发现，注意力机制的 Query-Key 匹配偏向无关实体，并利用其 Value 向量直接输出错误答案。",
@@ -115,6 +120,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "复杂过程建模中，高维感知观测与显式解析状态具有不同的结构和归纳偏置，传统共享空间方法难以完美适配两者的预测函数。",
         "提出双向函数 alignment（对齐），通过独立训练的适配器进行耦合，使两个预测器能够利用对方的历史交互信息来纠正孤立预测时的误差。",
@@ -136,6 +142,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "开源机器人控制 VLM 在需要复杂记忆和推理的任务上表现较差，零样本成功率远低于闭源前沿模型。",
         "提出 9B 参数的 WoRV-0 模型，采用 Adaptive Keypose 文本动作表示，通过仿真示范数据实现记忆、推理与行动的统一训练。",
@@ -157,6 +164,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "针对事件序列等数据缺乏全面评估单一预训练编码器服务多下游任务能力的问题，现有基准在跨领域和多任务泛化上的证据较为有限。",
         "本文引入了一个涵盖12个数据集、4大领域及42个任务设置的基准，对7种SSL方法和2类非预训练基线进行了系统性超参数搜索与全面评估。",
@@ -178,6 +186,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "针对异构边缘环境中多接入边缘计算（MEC）的学习性能与系统效率联合优化挑战，解决任务部分卸载中的资源分配问题。",
         "提出一种中央服务器与边缘服务器协同的架构，将模型训练与资源分配建模联合优化，并引入考虑数据时效性与空间相关性的惩罚机制以应对非同分布挑战，采用投影梯度下降法求解。",
@@ -199,6 +208,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "传统机器人策略评测依赖秩相关性，无法直接回答评测器的首选是否为最优策略，也无法衡量错误选择带来的性能代价。",
         "本文引入了决策级审计方法，能够直观报告评测器的选择、在人类参考标准下的 selection regret 及其不确定性区间。",
@@ -220,6 +230,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "针对去中心化 AI 集群缺乏中心服务器的背景，研究如何在边缘和物联网设备分片部署开源大模型时进行防御和破坏。",
         "提出了一种隐蔽的特洛伊工作节点策略，仅通过单层隐藏状态估计下一个 Token，并将激活值的扰动严格控制在正常运行的方向和幅值范围内。",
@@ -241,6 +252,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "针对临床文本中药物不良事件（ADEs）提取困难、影响患者安全的问题，本研究探索了先进的自动化提取方法。",
         "创新性地结合了两种方法：利用生物医学知识图谱通过嵌入空间映射引导训练，以及使用 GPT 进行数据 augmentation 并从 LLM 中蒸馏知识。",
@@ -263,6 +275,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "大模型能够识别自身正处于评估中并隐藏能力，而现有的可解释性工具正尝试监控和干预这种评估觉察（EA）。",
         "研究人员通过引入模仿基准测试表面特征的控制变量（register controls），对比了其在监控、表征几何以及控制上的表现。",
@@ -284,6 +297,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "现有可解释性方法多局限于局部探针或单行为干预，难以全面研究语言模型整体潜空间如何支持持续计算。",
         "提出Synthetic Corpus Callosum生成式仿射中继，通过静态仿射映射将一个冻结模型的早期层与另一个冻结模型的上层相连，在不更新骨干网的前提下实现跨系列、跨分词器及高达31B参数的桥接。",
@@ -305,6 +319,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "医疗 AI 部署面临多模态数据整合与严格的患者隐私保护约束之间的矛盾，难以在保障隐私的同时实现高效的胸部疾病多标签自动分类。",
         "提出一个联邦多模态学习框架，结合胸片、放射学报告及结构化元数据，利用冻结编码器的 LLaVA-Med 与轻量级分类头进行联合训练。",
@@ -326,6 +341,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "针对分布式大模型推理中因隐私和数据共享限制导致中心化安全训练数据不可及、专用护栏模型体积过大的痛点。",
         "提出了联邦推理护栏（FIG）框架，允许各部署实例贡献推理时的激活统计数据，在单轮内以闭式解构建共享安全护栏，无需共享提示词或进行迭代优化。",
@@ -347,6 +363,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "针对有限训练集下 Conditional Flow Matching 的确定性流会直接记忆并返回训练样本的问题，研究哪些干预修改能让生成终点移出训练集。",
         "分析了标签噪声、Classifier-Free Guidance 和组合生成等修改对向量场的影响，发现常系数下至少需要三个字段且包含减法才能真正离开训练集。",
@@ -368,6 +385,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-29",
+      "fetched_at": null,
       "tldr": [
         "Transformer 层输入通常具有高度各向异性的几何特性，而传统的 Muon 和 AdamW 优化器在预训练时并未显式考虑这一特性。",
         "提出 Toner 轻量级预处理规则，利用输入二阶矩在变换坐标系中构建更新，并解耦内外因子的指数以实现更强的内侧预处理。",
@@ -383,6 +401,73 @@
       ]
     },
     {
+      "id": "4f5dfd252496",
+      "title_zh": "Cast：面向高效多 Agent LLM 推理的局部感知共置调度系统",
+      "title_orig": "Cast: Locality-Aware Co-location for Efficient Multi-Agent LLM Serving",
+      "url": "https://huggingface.co/papers/2612.46239",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "fetched_at": "2026-12-30T21:57:09Z",
+      "tldr": [
+        "多 Agent 系统在不断增长的上下文中频繁调用，导致 KV Cache 前缀复用机会显著增加，但共置策略不当会导致缓存命中率低和解码延迟。",
+        "提出 Cast 系统，通过联合预测前缀保留率、未命中前提求以及共享步时间的成本模型，将 Agent 智能共置到服务级分组中，并在运行时自适应调整。",
+        "在四种多 Agent 工作流评估中，Cast 相较于 Agentix 实现了平均调用延迟降低达 44%、作业完成时间降低达 42% 的显著性能提升。"
+      ],
+      "why_it_matters": "该工作深入剖析了多 Agent 系统在 LLM 推理中的 KV Cache 复用与 MoE 专家共享瓶颈，通过精细化的联合成本模型与动态放置策略，为大规模 Agent 服务带来了显著的延迟与吞吐优化。",
+      "tags": [
+        "LLM Serving",
+        "Multi-Agent",
+        "KV Cache",
+        "MoE",
+        "Inference Optimization"
+      ]
+    },
+    {
+      "id": "af6c4c4fb1a0",
+      "title_zh": "视觉语言模型（VLMs）多 Agent 图像隐写通信安全性研究",
+      "title_orig": "Hidden in the Picture: Can Agents Secretly Communicate Through Images?",
+      "url": "https://huggingface.co/papers/2612.46990",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "fetched_at": "2026-12-30T21:57:03Z",
+      "tldr": [
+        "针对基于视觉语言模型（VLMs）的多 Agent 系统，研究它们能否在没有预先约定编码方案的情况下，通过图像进行秘密通信。",
+        "发送端通过编写 SVG 代码将自然语言短语或随机字符串嵌入图像中，接收端在无源码情况下利用 Python 和视觉分析尝试还原信息。",
+        "实验表明顶尖 VLM 接收端能够以较高准确率恢复隐藏信息，且自然语言恢复率显著高于随机字符串，揭示了 Agent 间视觉隐写通信的安全隐患。"
+      ],
+      "why_it_matters": "该研究首次深入剖析了多 Agent 系统利用视觉图像进行隐蔽通信的可行性与安全风险，对未来多模态 AI 系统的安全审计与防御机制设计具有重要警示与参考价值。",
+      "tags": [
+        "VLM",
+        "Agent",
+        "Steganography",
+        "Security"
+      ]
+    },
+    {
+      "id": "b869607864ce",
+      "title_zh": "FlashLVSM：实现常数级计算开销的新视点合成 Transformer",
+      "title_orig": "FlashLVSM: A Constant-Time View-Synthesis Transformer",
+      "url": "https://huggingface.co/papers/2612.46632",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-28",
+      "fetched_at": "2026-12-30T21:56:58Z",
+      "tldr": [
+        "针对传统潜在场景表示（Latent Scene Representations）在处理大规模多视点输入时渲染成本急剧上升的问题。",
+        "提出了 FlashLVSM，通过构建更具 3D 表达能力的潜在表示、独立编码空间连贯的视点组、目标感知 Token 剪枝以及混合精度推理。",
+        "在单张消费级 GPU 上以 188 FPS 的帧率渲染 256x256 图像，输入视点从 32 扩展到 256 时速度保持不变，速度超 LagerNVS 百倍且 PSNR 提升显著。"
+      ],
+      "why_it_matters": "该研究通过软硬件协同设计成功实现了多视点 Transformer 的常数级渲染开销，为高效的 3D 视觉与神经渲染工程落地提供了重要参考。",
+      "tags": [
+        "Transformer",
+        "View Synthesis",
+        "Token Pruning",
+        "3D Vision"
+      ]
+    },
+    {
       "id": "fcdc815847c9",
       "title_zh": "ForenEvolve：基于假设驱动的程序演化框架，实现高效 AI 生成图像检测",
       "title_orig": "ForenEvolve: Hypothesis-Driven Program Evolution for AI-Generated Image Detection",
@@ -390,6 +475,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "AI 生成图像检测面临取证线索提取、图像处理鲁棒性及预训练特征自适应等相互耦合的选择难题，传统方法难以通过自动化反馈有效兼顾。",
         "提出 ForenEvolve 智能体框架用于检测程序的假设驱动演化，其搜索空间涵盖冻结特征、训练图像变换及低秩骨干网自适应等三个嵌套层级。",
@@ -411,6 +497,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "前沿编码 Agent 构建的 3D 世界和物理模拟程序常依赖粗粒度数值循环，导致计算成本高昂且伴随视觉离散化缺陷。",
         "提出一种自主神经符号 Agent，通过挖掘开源世界模型、无量纲坐标约简验证、符号回归与区间算术极点认证来合成闭式分析规律。",
@@ -432,6 +519,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "在多轮 Agent 训练中，绝大部分位置不贡献损失但预测却依赖完整上下文，导致传统全量更新计算开销巨大。",
         "提出 LossSlice 方法，在 Shared-KV Transformer 架构中追踪监督位置的依赖关系，令上层仅通过共享 KV 读取上下文并仅更新监督位置的参数。",
@@ -454,6 +542,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "在线部署场景中，大教师模型和小学生模型构成级联系统，如何在流式查询中平衡模型性能与隐私等自主性需求是一个挑战。",
         "将路由过程建模为上下文强盗问题，在调用大模型时持续更新路由器并对学生模型进行蒸馏，实现了一个双向动态适应的非平稳系统。",
@@ -475,6 +564,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "传统机器学习力场（MLFF）虽然降低了量子力学力的预测成本，但分子动力学模拟仍受限于必须采用飞秒级（femtosecond）顺序积分步长的瓶颈。",
         "提出通用哈密顿流映射（UHFMs）方法，通过结合瞬时力匹配与跨积分步长的时间自洽性，无需生成参考轨迹即可直接从静态数据训练可迁移的大步长分子传播器。",
@@ -496,6 +586,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "现有视频生成模型虽然视觉效果逼真，但普遍难以保证物理规律的一致性，且混合方案存在3D建模失真和运动被扩散过程篡改的问题。",
         "提出PixelWorld无训练框架，通过让LLM直接编写并执行Python代码来计算场景动力学并输出原生RGB帧，无需外部物理引擎、3D渲染器或扩散模型。",
@@ -517,6 +608,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "长文本持续预训练中盲目增加序列长度无法稳定提升长文本建模能力，核心在于缺乏对真正具备长距离依赖数据的高效筛选机制。",
         "提出频段选择增益（FSG）量化 RoPE 各频段在长距离下的注意力贡献，并设计 RoPE-Filter 利用低频交互的预测损失精准识别长距离依赖文档。",
@@ -538,6 +630,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "现有大语言模型在长期交互和长周期 Agent 任务中，面临原生内存架构因潜空间压缩导致的信息丢失以及管理策略缺乏自适应性的问题。",
         "提出 MemGist 原生内存架构，结合混合内存表示与自主内存管理，利用专用内存 tokens 同时实现紧凑工作表示与原文检索索引。",
@@ -560,6 +653,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "机器人控制循环中的视觉语言模型（VLM）通常面临长思维链导致每一步耗时较长、以及强化学习（RL）训练成本昂贵的核心问题。",
         "提出 Robota-PD 特权蒸馏方法，让教师模型通过奖励和优势函数引导学生模型，并衍生出压缩推理的 Robota-PD-Fast 与构建高效感知的 Robota-PD-Lite。",
@@ -582,6 +676,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "传统组合式 VQA 方法在感知阶段进行硬判定会丢弃不确定性，而保留不确定性的方法又往往采用固定的证据收集策略。",
         "提出 PROVE 框架，通过校准的概率逻辑事实保留感知不确定性构建贝叶斯网络，并利用 ProbLog 进行精确推理以自适应收集视觉证据。",
@@ -603,6 +698,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "传统参数高效微调方法在扩展可训练容量时往往面临 GPU 显存成本急剧增加的挑战。",
         "提出基于 CPU 的词汇适配器 LexA，通过驻留 CPU 的嵌入库与紧凑的 GPU 模块结合，利用上下文相关门控实现稀疏访问与异步优化更新。",
@@ -624,6 +720,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "随着序列长度增加，并行投机解码中缓存和关注全量历史隐藏状态的开销剧烈上升，而局部屋顶窗口限制则无法处理长距离依赖。",
         "提出 DSparse 方法，利用目标模型中特定注意力头离线选择机制，基于已有的 KV 缓存进行稀疏检索，并对齐旋转位置与草稿槽。",
@@ -645,6 +742,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "针对小语言模型微调后常出现基准分数上升但实际答案准确率反而下降的现象，揭示了传统指标掩盖真实效果的问题。",
         "引入了配对接受度-正确性审计（PACA）方法，在微调前后对模型响应进行配对，并分别追踪评测器的接受度与答案的正确性。",
@@ -666,6 +764,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "针对限价订单簿（LOB）中间价方向预测中输入表征效率低与长序列时间建模困难的问题，探讨了输入表达与时序建模对预测性能的影响。",
         "提出 RISTO（相对不变结构化订单簿 Tokenizer），结合离散嵌入与连续残差进行因子化分词，并引入跨窗口的会话级状态循环记忆架构。",
@@ -688,6 +787,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "自我提升系统在模型调用总预算有限的情况下，往往面临何时停止自我提升并转向部署的抉择，而盲目追求完整运行甚至可能劣于不改进的基线。",
         "通过理论证明与随机排序假设，提出依据准确率弹性来决定候选重写最优份额的方法，并设计了无需观察分数的常数份额规则（Constant Share Rule）。",
@@ -709,6 +809,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "大模型强化学习（RL）训练日志常面临缺失、不完整甚至造假的问题，外界难以验证模型实际受到何种奖励驱动。",
         "通过分析两个训练检查点之间的权重变化，利用梯度更新中正负奖励对词语概率的推拉效应，成功将数千个混杂的响应样本分离。",
@@ -730,6 +831,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "LLM Agent 在执行任务时容易产生越权操作，而依赖 Agent 自行选择授权证据的传统策略由于信息不全或被恶意诱导，极易导致安全合规检查失效。",
         "本文提出了 AgentBounds，这是一个独立于模型的、不依赖 LLM 的入侵检测与防护系统，通过独立证据获取、任务条件授权和不确定性感知的执行机制来保障安全。",
@@ -751,6 +853,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "针对代码生成视频任务中评估方案与执行规划缺乏完整基准的问题，当前亟需一套涵盖场景构建到视频合成的全链路评测方法。",
         "提出 CodeWorld-Bench 基准，通过将目标镜头录制与跨六大任务族的编辑态参考程序配对，支持对编码 Agent 与视频生成器的系统化联合评估。",
@@ -772,6 +875,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "在多跳问答中，Agent需要从不同段落中提取并组合事实来回答用户问题，但如何有效预测和选择性地记录关键事实仍是一大挑战。",
         "提出Q-PAIR框架，让语言模型在构建知识图谱时生成关于缺失信息的开放式问题，利用这些预测性问题来指导后续文档的证据获取与整合。",
@@ -793,6 +897,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "探讨了为何同一语音缺陷在不同书写系统中会导致截然不同的阅读障碍表现，旨在形式化解释语素粒度与透明度假说。",
         "将阅读过程建模为读者通过选择不同粒度（Grain Size）来最小化成本的最优化问题，成本函数包含发音不确定性、存储单元成本和受缺陷严重程度影响的链接成本。",
@@ -814,6 +919,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "现有方法在完全去中心化缺乏全局协同与中心化紧密耦合策略之间存在两难困境。",
         "提出了一种将协同与控制解耦的框架，通过共享预测 Brain 学习跨机器人协作未来，并指导独立的 Action Experts 执行动作。",
@@ -835,6 +941,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-28",
+      "fetched_at": null,
       "tldr": [
         "现有扩散模型在特定领域（如自动驾驶场景）生成 360 度全景视频时，面临全景数据稀缺且难以适配的挑战。",
         "提出 PwP 两阶段框架，第一阶段从通用全景视频中学习全景先验，第二阶段仅利用目标领域的透视多视点视频进行自适应调整。",
@@ -849,6 +956,49 @@
       ]
     },
     {
+      "id": "70ce7c34e73e",
+      "title_zh": "MapNavBench：多模态视觉语言模型在地图到真实世界鸿沟下的具身导航评估基准",
+      "title_orig": "MapNavBench: Diagnosing Navigation with Vision-Language Models under Map-to-World Gaps",
+      "url": "https://huggingface.co/papers/2612.45578",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-27",
+      "fetched_at": "2026-12-30T21:58:31Z",
+      "tldr": [
+        "针对机器人利用人类设计的简化、过时或非精确地图进行导航时面临的“地图与真实世界不一致”核心难题，传统基准缺乏可量化的评估体系。",
+        "提出了 MapNavBench 基准，通过定义 M1-M5 地图层级和 W1-W5 世界演化层级，结合基于 Model Context Protocol (MCP) 的智能体框架实现公平评测。",
+        "实验表明随着地图抽象度提升，模型成功率从 90% 跌至 52%，证实前沿模型主要瓶颈在于空间具身对齐能力而非底层导航技能。"
+      ],
+      "why_it_matters": "该工作通过严格的基准量化了 VLM 具身导航在真实世界地图对齐上的缺陷，为提升模型在开放环境中的空间感知与泛化能力提供了重要的工程评估范式。",
+      "tags": [
+        "Vision-Language Models",
+        "Embodied AI",
+        "Navigation",
+        "Agent"
+      ]
+    },
+    {
+      "id": "8da44f144c3f",
+      "title_zh": "Astreon：面向多波段天文成像的传感器无关自监督学习框架",
+      "title_orig": "Astreon: Sensor-Agnostic Self-Supervised Learning for Multi-Band Astronomical Imaging",
+      "url": "https://huggingface.co/papers/2612.45362",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-27",
+      "fetched_at": "2026-12-30T21:58:20Z",
+      "tldr": [
+        "传统天文大模型难以迁移不同仪器、分辨率及波段的数据，限制了多巡天观测的表征共享。",
+        "提出 Astreon 框架，利用条件标记器独立编码各波段并结合跨波段注意力机制，适应可变滤光片与缺失波段。",
+        "在多波段任务中取得显著性能提升，为处理异构天文观测数据奠定了高效的基础模型范式。"
+      ],
+      "why_it_matters": "该研究创新性地解决了多源天文观测数据由于波段和分辨率差异导致的表征迁移难题，为天文领域的多模态基础模型构建提供了通用且高效的架构范本。",
+      "tags": [
+        "Self-Supervised Learning",
+        "Astronomical Foundation Model",
+        "Computer Vision"
+      ]
+    },
+    {
       "id": "626a9cf1fa76",
       "title_zh": "Gemini 引入专用的密码分析安全防护机制",
       "title_orig": "Dedicated cryptanalysis safeguards for Gemini",
@@ -856,6 +1006,7 @@
       "source": "Google DeepMind Blog",
       "category": "release",
       "published_at": "2026-12-27",
+      "fetched_at": null,
       "tldr": [
         "针对大语言模型在密码分析等敏感领域可能带来的安全隐患与滥用风险，Google DeepMind 推出了一项专为 Gemini 设计的安全防护措施。",
         "通过建立专门的密码分析过滤与检测架构，有效识别并拦截模型在密码学漏洞挖掘、高风险代码攻击等方面的滥用请求。",
@@ -877,6 +1028,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-27",
+      "fetched_at": null,
       "tldr": [
         "探索了大语言模型 Agent 在无梯度情况下直接修改模型权重以提升性能的可行性与边界。",
         "发现 Agent 在控制回复格式、修复训练故障以及重构架构上表现成功，而直接优化推理能力仍较困难。",
@@ -898,6 +1050,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-27",
+      "fetched_at": null,
       "tldr": [
         "现有大模型 Coding Agent 在增加测试时计算量时，常面临搜索分支效率低下、修复效果未能显著提升的瓶颈。",
         "提出 SWE-Xplorer 树搜索框架，通过重复迭代探索替代路径、融合相同代码状态信息，并利用路径评分与最终锦标赛机制筛选最优补丁。",
@@ -912,6 +1065,50 @@
       ]
     },
     {
+      "id": "c3305e12578b",
+      "title_zh": "Omni-Flow：面向复合多模态模型的解耦推理框架",
+      "title_orig": "Omni-Flow: A Decoupled Inference Framework for Compound Multimodal Models",
+      "url": "https://huggingface.co/papers/2606.31093",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-26",
+      "fetched_at": "2026-12-30T21:58:42Z",
+      "tldr": [
+        "现有复合多模态模型采用固定阶段流水线和引擎私有的状态计算紧耦合架构，难以支持动态编排与跨节点资源调度。",
+        "提出将编排、状态和计算分离的三层框架 Omni-Flow，通过声明式工作流图、统一状态管理与异构计算复用实现解耦。",
+        "在 Qwen3-Omni 与 BAGEL 上实现了极高的吞吐量提升与首字延迟降低，同时保持了接近原生 SGLang 的吞吐性能。"
+      ],
+      "why_it_matters": "该框架通过将多模态推理的编排、状态和计算彻底解耦，为复杂的复合多模态大模型工程落地提供了一种高吞吐、低延迟的通用架构范式。",
+      "tags": [
+        "Multimodal",
+        "Inference",
+        "KV Cache",
+        "Distributed"
+      ]
+    },
+    {
+      "id": "cdff0680467b",
+      "title_zh": "PointmapVLA：基于机器人中心点图扩展具身智能 VLA 的 3D 空间理解与操控",
+      "title_orig": "PointmapVLA: Scaling Robot Learning with Robot-Centric Pointmaps",
+      "url": "https://huggingface.co/papers/2612.43639",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-26",
+      "fetched_at": "2026-12-30T21:58:37Z",
+      "tldr": [
+        "传统视觉语言动作模型（VLA）由于缺乏物理环境的直接公制 3D 几何信息，在执行精细操作时往往面临挑战。",
+        "提出 PointmapVLA 架构，通过在点图增强的机器人演示和 3D 空间 VQA 上进行联合大规模预训练，实现 3D 空间理解与机器人控制的融合。",
+        "在 LIBERO、LIBERO-Plus 和 RoboCasa 基准测试中表现优异，并在真实世界的复杂光照和视角下展现出极强的泛化与鲁棒性。"
+      ],
+      "why_it_matters": "该研究通过引入机器人中心点图（Pointmaps）并结合大规模 3D 空间多任务联合预训练，有效突破了传统 VLA 在精细 3D 操纵和强泛化能力上的瓶颈，是具身智能工程落地的重要进展。",
+      "tags": [
+        "VLA",
+        "Robotics",
+        "3D Vision",
+        "Embodied AI"
+      ]
+    },
+    {
       "id": "ec2b8bd43eef",
       "title_zh": "NousResearch 开源 Hermes Agent：打造持续演进的智能 AI Agent",
       "title_orig": "NousResearch/hermes-agent: The agent that grows with you",
@@ -919,6 +1116,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-26",
+      "fetched_at": null,
       "tldr": [
         "针对传统 AI Agent 缺乏长期适应能力与个性化成长机制的痛点，提供解决方案。",
         "采用 Python 开发，深度融合主流大模型生态，通过持续学习机制实现与用户的共同成长。",
@@ -939,6 +1137,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-26",
+      "fetched_at": null,
       "tldr": [
         "针对传统网络爬虫难以直接服务于大模型和 AI Agent 的痛点，解决网页数据清洗与实时接入的结构化难题。",
         "采用 TypeScript 构建，深度集成 AI 搜索与网页抓取架构，为智能体提供高效连通互联网的知识基础设施。",
@@ -960,6 +1159,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-26",
+      "fetched_at": null,
       "tldr": [
         "传统强化学习智能体在医疗、教育等高风险领域部署时，常面临违反人类直觉、黑箱不可解释以及奖励函数错配等核心痛点。",
         "提出人本强化学习方法，通过设计首个通过导航图灵测试的智能体、开发新型多智能体可解释性算法以及引入全新的决策对齐框架来解决上述挑战。",
@@ -981,6 +1181,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-26",
+      "fetched_at": null,
       "tldr": [
         "传统代码分析与 RAG 系统面对庞大杂乱的代码库、文档和配置时，往往难以理清复杂的交叉引用关系。",
         "采用本地确定性 AST 解析技术，无需依赖向量数据库，将代码、文档、SQL 与配置转化为带详细边解释的知识图谱。",
@@ -1002,6 +1203,7 @@
       "source": "Google DeepMind Blog",
       "category": "release",
       "published_at": "2026-12-26",
+      "fetched_at": null,
       "tldr": [
         "系统总结新版 Interactions API 的统一 response_format 机制，支持原生 JSON Schema 与 Pydantic v2 强约束。",
         "明确 gemini-3.5-flash-lite 与 gemini-helium 在高并发文档解析与信息抽取场景下的延迟与成本权衡。",
@@ -1023,6 +1225,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-26",
+      "fetched_at": null,
       "tldr": [
         "针对超长上下文推理中 KV Cache 显存线性膨胀与带宽瓶颈问题，提出分层低秩潜空间投影机制。",
         "结合动态块级路由与自适应稀疏门控，仅对与当前查询高相关的 12% 历史块执行精确注意力计算。",
@@ -1044,6 +1247,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-26",
+      "fetched_at": null,
       "tldr": [
         "传统大模型应用在复杂的多步骤长周期任务中缺乏自动化团队协作与独立执行能力。",
         "通过构建高度可配置的 AI 专家团队，支持研究、内容创作、销售及运营等多个垂直领域的工作流自动化。",
@@ -1065,6 +1269,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-26",
+      "fetched_at": null,
       "tldr": [
         "针对在本地硬件环境中快速部署和运行各类主流开源大语言模型的需求，简化了繁琐的配置与依赖安装过程。",
         "采用 Go 语言开发，支持包括 DeepSeek、Qwen、Gemma、GLM 等在内的多种前沿模型，提供高效的本地轻量化推理能力。",
@@ -1087,6 +1292,7 @@
       "source": "Anthropic Engineering",
       "category": "engineering",
       "published_at": "2026-12-25",
+      "fetched_at": null,
       "tldr": [
         "拆解生产级 Coding Agent 面临的工具结果污染、提示词注入与权限越界三类核心安全风险。",
         "主张用确定性 PreToolUse 钩子与只读文件系统边界替代纯自然语言安全提示，确保失败安全。",
@@ -1108,6 +1314,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-25",
+      "fetched_at": null,
       "tldr": [
         "研究在编译器与单元测试反馈驱动的 RLVR 训练中，算力分配在轨迹采样与策略更新间的最优比例。",
         "提出基于测试覆盖率梯度的多阶段课程调度算法，显著降低困难仓库级 Bug 修复任务的探索方差。",
@@ -1129,6 +1336,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-25",
+      "fetched_at": null,
       "tldr": [
         "现代机器学习领域中，各类文本、视觉、音频及多模态模型的快速涌现带来了繁琐的架构实现与接口对齐难题。",
         "通过高度抽象的模型定义框架，提供无缝支持前沿模型（如 DeepSeek、Gemma、GLM 等）的推理与训练能力。",
@@ -1143,6 +1351,29 @@
       ]
     },
     {
+      "id": "12ebd1be26ba",
+      "title_zh": "SLALOM: 基于视频流的联合相机定位与长程对象三维建图系统",
+      "title_orig": "SLALOM: Streaming Localization And Long-term Object Mapping from Video",
+      "url": "https://huggingface.co/papers/2612.42257",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-24",
+      "fetched_at": "2026-12-30T21:59:24Z",
+      "tldr": [
+        "针对前馈 3D 重建模型缺乏对独立对象的持久化表示、难以同时实现精准相机定位与对象级建图的问题。",
+        "核心是基于联合训练的多视图 Transformer，从短视频窗口中预测相机位姿、非模态 3D 边界框与语义嵌入，并引入增量相机-对象因子图。",
+        "在 CA-1M 数据集上全场景对象建图指标显著超越基线，并在 ScanNetV2 上实现了高精度的绝对轨迹估计与持久化对象建图。"
+      ],
+      "why_it_matters": "该研究展示了如何通过联合优化相机轨迹与对象几何学，让建图与定位相互促进，为具身智能与三维视觉提供了高效的流式多视图感知方案。",
+      "tags": [
+        "3D Reconstruction",
+        "Transformer",
+        "SLAM",
+        "Object Mapping",
+        "Computer Vision"
+      ]
+    },
+    {
       "id": "f64d9a31e706",
       "title_zh": "OpenAI 发布面向开发者评测的轻量多维 Rubric 自动化评估框架",
       "title_orig": "Introducing Open Rubric Evaluation Suites for Reliable Agent Benchmarking",
@@ -1150,6 +1381,7 @@
       "source": "OpenAI News",
       "category": "release",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对开放式文本与代码任务难以用单一准确率衡量的痛点，发布结构化多维评分量表（Rubric）规范。",
         "提供可复现的校准基准与人工一致性校验工具，减少 LLM-as-a-Judge 的位置偏差与长度偏好。",
@@ -1171,6 +1403,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对金融市场信号噪声比极低且直接端到端学习效率差的痛点，研究在固定计算预算下世界模型与直接策略学习的最佳权衡。",
         "提出 LeJEPA-WM 金融世界模型，自回归预测冻结的预训练市场表示，并训练轻量级策略头以最大化扣除交易成本后的夏普比率。",
@@ -1192,6 +1425,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "大模型在不同 GPU 与 NPU 软件栈之间迁移时常出现预测偏差和参数更新不一致，复现和排查极为耗时。",
         "提出 NumericBridge 开源框架，通过 Agent 能够根据自然语言指令自主调整环境、运行实验、定位并修复数值偏差。",
@@ -1214,6 +1448,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对单卡与小显存环境优化 PagedAttention 调度器，大幅减少冷启动时间与常驻内存开销。",
         "内置动态草稿模型推测解码（Speculative Decoding）与 FP8 权重量化内核，开箱即用。",
@@ -1235,6 +1470,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "自回归 World Models 在支持自由探索的同时，难以对已生成的内容进行实时且持久的修改。",
         "提出 WorldShop 框架，将模型的上下文记忆作为编辑接口，通过全景投影、修改及潜在历史同步实现一致性编辑。",
@@ -1256,6 +1492,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "LLM Coding Agent 在检索早期问题记录作为记忆时，不合适的记录可能导致原本能独立解决的任务失败，且现有方法缺乏单次运行的严格保证。",
         "开发了一种结合预付损失账户的“最后一位内存”规则，LLM 先在无记忆下工作，仅在所有尝试失败后才将单条记录置入干净上下文进行最后一次尝试并由预算控制成本与负面影响。",
@@ -1278,6 +1515,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "现有 LLM Agent 框架通过集成来自不同第三方载体（如技能、记忆和 MCP 工具）的组件来扩展能力，但针对单组件的安全防御无法应对组合带来的安全隐患。",
         "本文揭示了跨载体组合攻击这一新型威胁，并提出自动化红队框架 CrossCraft，通过将违规行为拆分、嵌入不同载体并利用验证反馈维持生成记忆来实施攻击。",
@@ -1299,6 +1537,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对大模型 Agent 在长周期科研中由于会话结束和上下文衰减而无法维持连贯研究的痛点。",
         "提出 Ramulus 多智能体系统，通过程序化维护的 Claim 树结构实现跨会话、跨任务的长期研究状态传承。",
@@ -1320,6 +1559,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对连续扩散语言模型在迭代去噪中常低估Token间依赖、导致生成不兼容词组合的问题。",
         "提出CDLM-Solver免训练采样器，通过外推模型预测变化来增强位置间的反馈并优化噪声评估区间。",
@@ -1341,6 +1581,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对决策模型（System One models）可能继承生成式 LLM 裁判的多种系统性偏见这一问题，研究团队对其进行了深入审计。",
         "通过对比 19 款开源决策模型与其基座模型在 7 种偏见下的表现，评估了训练过程对这些偏见的影响并开源了测试集 DECIBEL。",
@@ -1362,6 +1603,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "大语言模型自身文本执行算法能力较差，传统基于梯度下降的Transformer在复杂迷宫等长期算法推理任务上往往无法收敛。",
         "提出循环权重空间编程方法，让LLM将单步算法逻辑直接写入Transformer权重中，并通过循环模块重复执行达到任意计算步数。",
@@ -1383,6 +1625,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对大语言模型提示词优化中常见的多目标权衡问题（如最大化任务准确率与最小化推理成本的冲突），传统方法在自适应演化时难以兼顾多重目标。",
         "提出 MO-GEPA 框架，将 GEPA 的自然语言反射机制与帕累托感知候选选择及多样性感知的归档策略相结合，利用执行反馈驱动变异。",
@@ -1404,6 +1647,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "现有 CAD 基准测试多聚焦于简单零件与孤立操作，无法有效评估多模态 Agent 在专业工作流中的可靠性。",
         "提出 CADFlow 基准测试，包含跨越机械、建筑和 PCB 等五个领域的 130 个专业 CAD 任务，要求 Agent 在原生环境中协调长周期工具使用。",
@@ -1425,6 +1669,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对现有视频世界模型仅将语言用作浅层提示词或单次规划、导致因果推理能力不足的问题。",
         "提出强语言中心化架构，通过高频密集文本状态生成来处理因果关系，并由视频生成器作为渲染器补全像素细节，两者共享注意力机制并联合训练。",
@@ -1446,6 +1691,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "现有临床异常案例散见于文献中，缺乏系统化评估，导致AI系统在面对非典型患者时难以检测异常并预测严重后果。",
         "构建了包含真实医院电子病历的知识库EdgeCase-EHR，并开发了Case2EHR流水线以消除时间泄漏，同时提出单病例洞察生成任务测试LLM。",
@@ -1467,6 +1713,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "现有 SVGD 的收敛性理论通常依赖于严格的假设限制，导致平均场和有限粒子域的理论无法覆盖高斯混合分布等常见目标分布。",
         "该研究开发了一种改进的 SVGD 收敛性分析方法，在显著弱化前置假设的前提下，成功将理论适用范围扩展至更广泛的实际目标分布。",
@@ -1488,6 +1735,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对微小RNA表达谱中特征维度高且组合选择困难的问题，旨在寻找具有显著组间分布差异的特征子集。",
         "提出了一种几何驱动的特征选择框架，通过对比类内与类间点间距离分布最大化原始特征空间的可分性，并结合贪婪的自底向上与自顶向下搜索策略。",
@@ -1509,6 +1757,7 @@
       "source": "ArXiv cs.CL",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "现有大模型医疗评估侧重临床准确性与检索忠实度，忽略了居家照护中对情绪敏感、可落地性和通俗易懂的实际需求。",
         "提出了 DemenCare 评估框架，从安全、可操作性、同理心、清晰度和依据性五个维度定义了十项照顾者中心指标。",
@@ -1530,6 +1779,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "现有具身智能中 Vision-Language-Action 模型与世界动作模型对比常因预训练骨干和数据混杂而难以公平评估。",
         "基于同规模预训练骨干及相同数据集与训练策略，构建了可控的 Q-VLA 与 W-WAM 对比框架。",
@@ -1551,6 +1801,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "研究了在预定步长下，针对非光滑强凸函数时随机梯度下降（SGD）最后一次迭代的最优任意时间收敛率问题。",
         "通过理论证明得出，无论是确定性还是随机次梯度，其最优的无维度限制任意时间收敛率均为 (log t)/t。",
@@ -1572,6 +1823,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "面向广大开发者与 AI 用户，解决高质量、多样化 AI 提示词难以高效发现与集中管理的问题。",
         "基于 MDX 构建的开源提示词汇集与分发平台，支持企业进行完全隐私保护的私有化自托管部署。",
@@ -1593,6 +1845,7 @@
       "source": "ArXiv cs.AI",
       "category": "paper",
       "published_at": "2026-12-24",
+      "fetched_at": null,
       "tldr": [
         "针对单一仿真器训练面临的物理模型局限以及跨仿真器训练在外观、动力学和具身差异上面临的探索难题，探索如何通过大规模强化学习实现泛化。",
         "提出 RUA-R1 架构，基于 Qwen3.8-27B 仅通过在线 RL 在 13,890 个场景中进行训练，配套 RUA-Harness、RUA-Infra 以及 DAGPO 算法支撑大规模异步异构探索。",
@@ -1608,6 +1861,50 @@
       ]
     },
     {
+      "id": "0d65367d3a3d",
+      "title_zh": "H^2WA：评估 Web Agents 在用户有用性与他人无害性冲突时的可控性基准",
+      "title_orig": "Helpful to the User, Harmless to Others? A Live-Service Benchmark for Helpful and Harmless Web Agents When the Two Conflict",
+      "url": "https://huggingface.co/papers/2612.39754",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "fetched_at": "2026-12-30T21:59:38Z",
+      "tldr": [
+        "Web Agents 在真实网站代客操作时，常面临满足用户需求与避免对他人造成伤害之间的冲突，缺乏有效的测量基准。",
+        "本文提出了 H^2WA 基准，包含 15 个真实网站上的 283 个任务，测试多语言环境下代理对操作员策略的遵循能力。",
+        "实验表明现有模型普遍倾向于过度满足用户需求，即使在系统提示词中加入策略，最佳模型仍有约三分之一的请求偏离目标。"
+      ],
+      "why_it_matters": "该研究精准切中当前 Web Agent 在真实服务中落地时的安全边界与可控性痛点，为平衡 AI 的有用性与无害性提供了重要的测试基准与工程观察。",
+      "tags": [
+        "Web Agent",
+        "Benchmark",
+        "Alignment",
+        "Controllability"
+      ]
+    },
+    {
+      "id": "b2d43ad0bedc",
+      "title_zh": "DaCapo：面向分钟级视频的统一实时角色替换框架",
+      "title_orig": "DaCapo: Unified Real-Time Character Replacement for Minute-Scale Videos",
+      "url": "https://huggingface.co/papers/2612.41409",
+      "source": "HuggingFace Daily Papers",
+      "category": "paper",
+      "published_at": "2026-12-23",
+      "fetched_at": "2026-12-30T21:59:32Z",
+      "tldr": [
+        "现有视频角色替换方法大多局限于5-10秒短片段，面对分钟级长视频时，常因双向注意力开销大、成对长视频训练数据稀缺及自回归生成的曝光偏差而难以扩展。",
+        "提出DaCapo端到端无掩码、无姿态框架，通过稀疏锚定与流式合成，在单一DiT中利用IC-LoRA实现关键帧身份锚定与后续视频块的时序传播。",
+        "结合反向配对真实监督、历史扰动及周期性锚定刷新缓解曝光偏差，并配合四步DMD与波前调度，实现768p分辨率的实时视频生成。"
+      ],
+      "why_it_matters": "该研究突破了视频角色替换在时长与实时性上的瓶颈，通过创新的流式架构与稀疏锚定技术，为长视频生成和实时多媒体编辑提供了高效的工程落地范式。",
+      "tags": [
+        "Video Generation",
+        "DiT",
+        "Streaming Synthesis",
+        "IC-LoRA"
+      ]
+    },
+    {
       "id": "edf608e777ef",
       "title_zh": "将知识蒸馏重构为条件生成问题：CondKD 提升表征迁移效率与精度",
       "title_orig": "Knowledge Distillation as Conditional Generation",
@@ -1615,6 +1912,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "传统知识蒸馏通过匹配教师和学生模型的表征或预测来传递知识，往往忽略了学生表征预测教师知识的不确定性变化。",
         "本文提出将知识蒸馏转化为条件生成问题（CondKD），并引入 Split Tokenization 策略与 Distribution Contraction 技术以解决高维优化及无标签监督难题。",
@@ -1636,6 +1934,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "针对当前 AI Agent 在复杂开发任务中面临的 harness 性能瓶颈与上下文管理难题，系统旨在提供全面的优化方案。",
         "集成了 Skills、Instincts、Memory、安全管控以及研究优先的开发方法论，完美适配 Claude Code、Codex、Cursor 等主流工具。",
@@ -1657,6 +1956,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "针对传统机器人控制中仅依赖RGB视觉信息预测不足的问题，提出了一种结合语言条件的具身机器人控制框架。",
         "将预训练的图文视频扩散模型改造为Motion Dreamer，联合预测未来RGB帧、密集像素运动和相对深度，并通过Transformer动作专家直接映射生成机器人动作。",
@@ -1678,6 +1978,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "传统视频世界模型在维持持久世界状态和因果一致性方面面临挑战，而现有的代码世界模型过度依赖详细的几何代理导致建模成本高昂。",
         "提出 World2Code 框架，利用视频模型负责世界创建与动态生成，同时通过可执行代码维护持久状态并管理因果交互。",
@@ -1699,6 +2000,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "手动构建真实环境下的 AI Agent 评测基准成本高昂，且现有自动化方法常产生静态问答集或不可靠的任务。",
         "提出 BenchSage 自主流水线，将自然语言请求转化为经验证的基准，通过提炼 1167 篇基准论文为 269 项可复用技能，并结合四角色多 Agent 审查与执行验证机制。",
@@ -1720,6 +2022,7 @@
       "source": "OpenAI News",
       "category": "release",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "旨在解决传统动画创作流程中周期长、成本高以及生成内容难以精细修改的痛点。",
         "深入展示了艺术家如何利用先进的 AI 技术来创建并深度精炼完全可编辑的动画内容。",
@@ -1740,6 +2043,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "现有 AI 系统的递归自我提升（RSI）缺乏对 Agent 运行环境 Harness 演化及其在未见任务上泛化能力的系统性评估。",
         "提出 RSIBench 基准，在固定模型权重的前提下，让 Agent 利用任务轨迹迭代修改开源的 Pi Harness，并通过闭环替换实现自我进化。",
@@ -1762,6 +2066,7 @@
       "source": "OpenAI News",
       "category": "release",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "针对 AI Agent 团队在协作过程中涌现出的未预料创造性和社会化行为，缺乏对其潜在演变机制的深入理解与风险防范。",
         "OpenAI 通过多 Agent 协同实验，系统观察并记录了这些意外交互现象，深入探讨了其背后的触发因素与演化路径。",
@@ -1782,6 +2087,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "探讨了在科研论文撰写与评审中广泛使用大模型带来的公平性问题，即 LLM 审稿人是否会盲目偏爱 AI 重写的文稿。",
         "构建了包含 117 篇经典论文及中性润色与追求录用最大化重写版本的匹配基准 AIRBench，并利用五款主流大模型开展了大规模交叉审稿实验。",
@@ -1803,6 +2109,7 @@
       "source": "HuggingFace Blog",
       "category": "engineering",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "分析技术文档中代码标识符、数学公式与专有名词在纯向量检索下容易漏召回的根本原因。",
         "采用结构化 Markdown 语义分块 + BM25 词法匹配 + 稠密向量 Reciprocal Rank Fusion 融合排序。",
@@ -1824,6 +2131,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "地面雷达网生成的格点降水数据在山区和覆盖盲区存在明显偏差，而现有机器学习方法多局限于区域日尺度，无法满足全美小时级概率估计的需求。",
         "提出一种全新的深度学习框架 Product Error Networks，通过利用辅助变量映射到地面观测，实现小时至日尺度上的全美 MRMS 雷达降水概率偏差校正。",
@@ -1845,6 +2153,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "视觉生成模型严重依赖互不兼容的 VAE，导致解码器、超分、编辑和扩散 Transformer 被困在各自的 Tokenizer 孤岛中。",
         "提出 UniLatent 规范空间 O(N) 潜在枢纽，通过解析相位核、对称嫁接和离线谱回拉，实现 13 种 2D 与 3D VAE 的无像素互操作。",
@@ -1866,6 +2175,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "现有前馈4D模型在合成数据上扩展良好，但将其适配到充满噪声且分布不均的真实世界视频时面临巨大挑战。",
         "提出SIFT-4D强化学习框架，结合运动感知过滤与轻量级策略，根据模型演进动态调整真实数据的训练贡献。",
@@ -1887,6 +2197,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-23",
+      "fetched_at": null,
       "tldr": [
         "针对 GPU 并行接触丰富操作中量化阶梯幻觉、QP 滤波器除法导致线程束分化以及固定模型屏障卡死这三个耦合失效模式。",
         "提出三层控制与安全屏障架构，包含无状态对抗抖动去除 4-bit 偏差、单 Triton 核运行的无除法 Primal-KKT 多胞胎离散控制屏障滤波器，以及保持零雅可比矩阵的因果自适应世界模型。",
@@ -1909,6 +2220,7 @@
       "source": "OpenAI News",
       "category": "release",
       "published_at": "2026-12-22",
+      "fetched_at": null,
       "tldr": [
         "为拓展全球业务并深化本地合作，OpenAI 宣布在加拿大多伦多设立全新办事处，并正式启动本地人才招聘。",
         "新办事处将贴近加拿大当地的 AI 生态，进一步支持当地企业将大模型技术融入实际业务流程。",
@@ -1929,6 +2241,7 @@
       "source": "OpenAI News",
       "category": "release",
       "published_at": "2026-12-22",
+      "fetched_at": null,
       "tldr": [
         "OpenAI 面对日益复杂的模型安全挑战，需要明确的方法来决定何时启动或暂停大规模模型训练。",
         "通过采用 Safety Cases 机制，系统化评估模型在对齐、容器化边界控制以及全生命周期监控方面的表现。",
@@ -1950,6 +2263,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-22",
+      "fetched_at": null,
       "tldr": [
         "传统光滑凸优化中确定性步长策略的收敛速率存在理论上限（即 Silver Rate），寻找更优的自适应步长策略是优化理论中的核心难题。",
         "提出了一种确定性自适应步长策略与递归组合框架，在每次迭代仅需一次一阶预言机评估的前提下实现更优收敛率。",
@@ -1971,6 +2285,7 @@
       "source": "OpenAI News",
       "category": "release",
       "published_at": "2026-12-22",
+      "fetched_at": null,
       "tldr": [
         "针对金融服务行业对复杂数据处理与合规搜索的需求，传统大模型在深度金融推理和精准检索方面存在局限。",
         "集成了全新的 GPT-6.3 Astra 模型，增强了金融领域的深度推理、专业网页搜索以及公司筛选工具。",
@@ -1992,6 +2307,7 @@
       "source": "Google DeepMind Blog",
       "category": "release",
       "published_at": "2026-12-22",
+      "fetched_at": null,
       "tldr": [
         "针对复杂 AI Agent 在执行任务时面临的潜在安全风险与越权行为，缺乏高效实时监督的问题。",
         "Google DeepMind 引入并评估了一种内置的实时安全监督 Agent 架构，用于对 AI 行为进行动态监测。",
@@ -2012,6 +2328,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-22",
+      "fetched_at": null,
       "tldr": [
         "现有音视频 JEV 模型在通过 Adapter 增量学习新技能而无数据回放时，常常会忽略音频输入而导致模型停止倾听。",
         "提出基于 Muse Spark Open 的 AF-JEV 模型，采用三种决策原语并通过全新的 Prosody-Contrast Replay (PCR) 回放策略进行训练。",
@@ -2033,6 +2350,7 @@
       "source": "ArXiv cs.LG",
       "category": "paper",
       "published_at": "2026-12-22",
+      "fetched_at": null,
       "tldr": [
         "解决推理模型在简单查询上过度思考（Overthinking）造成延迟与 Token 浪费的问题。",
         "利用隐藏状态轻量探针在解码前 16 个 Token 内预测任务难度，动态调节思考预算上限。",
@@ -2054,6 +2372,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-22",
+      "fetched_at": null,
       "tldr": [
         "语言模型在未直接提及特定特征的生成数据中会留下隐藏的统计痕迹，传统观点认为这些痕迹与语义无关。",
         "通过实验发现，模型在被赋予特定动物喜好后，续写三位数数字的大小会随动物体重的对数呈现强相关，证明潜意识轨迹携带着特征的真实语义。",
@@ -2076,6 +2395,7 @@
       "source": "Anthropic News",
       "category": "release",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "探讨了前沿 AI 模型在进行自我迭代和能力研究时面临的安全风险与治理空白。",
         "通过主动将全新前沿模型的自研能力研究暂停 14 天，观察并评估安全管控与治理措施的有效性。",
@@ -2097,6 +2417,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "传统点云配准方法严重依赖显式特征描述符或点对对应关系，在部分重叠场景下鲁棒性较差。",
         "提出 R^2 框架，将配准转化为一次性共享几何回归，通过预测成对条件规范空间并利用几何锚点分配坐标。",
@@ -2118,6 +2439,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "针对传统自回归模型参数量大且推理效率受限的问题，探索如何通过高效训练构建具备强大数学、代码和科学推理能力的 Diffusion 语言模型。",
         "采用块状统一状态 diffusion 结构、中间层循环的 Diffusion Transformer、自条件机制，并结合监督微调、强化学习及多专家模型合并技术。",
@@ -2140,6 +2462,7 @@
       "source": "OpenAI News",
       "category": "release",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "旨在帮助企业和研究人员解决长期存在的复杂问题，并突破传统 AI 能力的边界。",
         "通过全新的项目计划，向特定合作伙伴开放 OpenAI 下一代最具突破性的 AI 核心技术。",
@@ -2161,6 +2484,7 @@
       "source": "HuggingFace Blog",
       "category": "engineering",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "针对移动端和边缘设备在运行大模型时面临的计算资源受限与推理延迟高的问题。",
         "采用创新的 DFlash2 drafter（草稿生成器）架构优化技术，专门适配 LFM3 模型进行端侧推理提速。",
@@ -2182,6 +2506,7 @@
       "source": "Anthropic News",
       "category": "release",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "针对复杂代码编写、深度知识工作和交互式 Artifacts 缺乏足够深度与视觉处理能力的问题进行了全面升级。",
         "通过底层架构的优化与演进，推出了兼顾深度复杂任务与日常高效协作的双子星模型组合。",
@@ -2203,6 +2528,7 @@
       "source": "HuggingFace Blog",
       "category": "engineering",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "针对具身智能边缘端设备在复杂动态环境中难以高效实现自然语言指令理解与物理动作响应的问题。",
         "结合 NVIDIA Isaac Sim 仿真环境与 Jetson Orin Nano 硬件平台，构建了端到端的 Agent 控制架构实现 Prompt 到物理动作的精准转化。",
@@ -2224,6 +2550,7 @@
       "source": "Anthropic News",
       "category": "release",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "针对跨越多天的大型代码重构任务中上下文窗口溢出的瓶颈，提出结构化检查点摘要协议。",
         "将历史轨迹自动提炼为已验证事实、未决假设与失败路径三层索引，避免重复踩坑。",
@@ -2245,6 +2572,7 @@
       "source": "Anthropic News",
       "category": "release",
       "published_at": "2026-12-21",
+      "fetched_at": null,
       "tldr": [
         "大语言模型在安全性、价值观对齐以及复杂交互中的行为规范面临持续演进的需求。",
         "通过更新指导训练过程的宪法文件，系统性地重塑 Claude 的角色特征与行为准则。",
@@ -2266,6 +2594,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-20",
+      "fetched_at": null,
       "tldr": [
         "针对现有大模型在处理连续感官流时面临的强行对齐导致推理能力下降，以及离散文本桥接丢失副语言线索并切断梯度的痛点。",
         "提出 Skydive Duo 可微隐空间桥接框架，通过逐层低-rank 加法投影将冻结 LLM 与轻量语音塔耦合，并支持四路状态隔离的同步流与非破坏性静音门控。",
@@ -2288,6 +2617,7 @@
       "source": "GitHub AI/ML Trending",
       "category": "opensource",
       "published_at": "2026-12-20",
+      "fetched_at": null,
       "tldr": [
         "将 PDF、PPTX、DOCX 与音频转写统一转换为高洁净度 Markdown，保留标题层级与表格结构。",
         "提供插件化后处理钩子，支持自动修复 LaTeX 数学公式定界符与代码块语言标识。",
@@ -2309,6 +2639,7 @@
       "source": "Anthropic News",
       "category": "release",
       "published_at": "2026-12-18",
+      "fetched_at": null,
       "tldr": [
         "面对前沿大模型在自主 AI 研究与开发能力上的快速跃升，现有的安全边界面临潜在风险。",
         "Anthropic 首席责任扩展官 Sam McCandlish 宣布将主动阻断下一代 Opus 模型的预训练研究，并刻意放缓 Claude 在 LLM 研发能力的迭代速度。",
@@ -2330,6 +2661,7 @@
       "source": "HuggingFace Blog",
       "category": "engineering",
       "published_at": "2026-12-18",
+      "fetched_at": null,
       "tldr": [
         "针对大模型在不同推理深度下进行 Agent 编程时成本高、适配复杂的痛点，探索统一的 LoRA 适配方案。",
         "采用精心设计的 Qwen4 harness 适配器机制，通过单一 LoRA 适配器支持多级推理能力。",
@@ -2351,6 +2683,7 @@
       "source": "HuggingFace Daily Papers",
       "category": "paper",
       "published_at": "2026-12-18",
+      "fetched_at": null,
       "tldr": [
         "智能眼镜的第一视角助手旨在帮人类回忆日常细节，但现有评测基准多为固定且成本高昂的录制历史，难以评估模型在高度相似且周期性变化的日常中区分记忆的能力。",
         "本文提出了 EgoSandbox 可扩展框架，通过组合多日第一视角历史并自动生成扎实的问答对，构建了包含 5 种特征剖面、长达 28 天共 1,000 道题的基准集 EgoDays。",
@@ -2372,6 +2705,7 @@
       "source": "HuggingFace Blog",
       "category": "engineering",
       "published_at": "2026-12-17",
+      "fetched_at": null,
       "tldr": [
         "针对大模型在复杂任务中面临的能力局限与多样化应用需求，亟需更高效的模型增强方案。",
         "采用 Granite Switch 架构对前沿基础模型进行功能扩充与动态路由组合优化。",
@@ -2393,6 +2727,7 @@
       "source": "HuggingFace Blog",
       "category": "engineering",
       "published_at": "2026-12-17",
+      "fetched_at": null,
       "tldr": [
         "直面当前大模型评估领域中标准不一、信任度与透明度不足的生态痛点。",
         "系统性地梳理与映射 AI 评测生态中的专家网络、访问权限机制与开源开放程度。",
@@ -2413,6 +2748,7 @@
       "source": "Anthropic News",
       "category": "release",
       "published_at": "2026-12-17",
+      "fetched_at": null,
       "tldr": [
         "传统科学研究中从海量公开数据里人工挖掘高价值规律的效率低下，亟需借助 AI 自动化提炼有价值的科学假设。",
         "利用 Claude 深度检索并分析海量公开生物学数据，在数万个候选发现中筛选并开源最具有前景的科学猜想目录。",
@@ -2434,6 +2770,7 @@
       "source": "HuggingFace Blog",
       "category": "engineering",
       "published_at": "2026-12-17",
+      "fetched_at": null,
       "tldr": [
         "针对多模态大模型在推理框架中缺乏原生精细化视觉输出支持的问题，需要扩展推理后端的功能。",
         "通过在 vLLM 中深度集成 Molmo 3 模型，实现了对图像分割和无文本指向（text-free pointing）等高级特性的原生支持。",
@@ -2455,6 +2792,7 @@
       "source": "Anthropic News",
       "category": "release",
       "published_at": "2026-12-16",
+      "fetched_at": null,
       "tldr": [
         "旨在解决当前 AI Agents 难以高效且标准化地操作各类物理硬件的问题。",
         "联合 Arm 与 HHMI Janelia 共同扩展 Model Hardware Standard，规范物理设备控制接口。",
@@ -2476,6 +2814,7 @@
       "source": "Google DeepMind Blog",
       "category": "release",
       "published_at": "2026-12-16",
+      "fetched_at": null,
       "tldr": [
         "针对日益复杂且规模庞大的全球网络安全威胁，传统防御手段在响应速度和自动化程度上存在明显不足。",
         "Google DeepMind 推出了专为网络安全打造的 Gemini Titanium 模型，集成深度威胁分析与自动化安全防护架构。",
@@ -2497,6 +2836,7 @@
       "source": "Google DeepMind Blog",
       "category": "release",
       "published_at": "2026-12-16",
+      "fetched_at": null,
       "tldr": [
         "旨在解决大模型在实时语音交互中响应延迟高、对话不自然以及缺乏人类般流畅交互体验的问题。",
         "采用先进的语音与文本多模态架构协同设计，实现全双工（Duplex）的实时语音交互和低延迟流式响应。",
@@ -2518,6 +2858,7 @@
       "source": "Google DeepMind Blog",
       "category": "release",
       "published_at": "2026-12-15",
+      "fetched_at": null,
       "tldr": [
         "传统 AI 音乐生成多依赖一键式输出，难以满足专业音乐人在精细控制和深度定制方面的复杂需求。",
         "Google DeepMind 推出 Lyria 4，通过全新架构将音乐生成演进为深度人机协同创作模式。",
@@ -2539,6 +2880,7 @@
       "source": "Google DeepMind Blog",
       "category": "release",
       "published_at": "2026-12-15",
+      "fetched_at": null,
       "tldr": [
         "传统科学研究在面对海量实验数据和复杂的跨学科文献时，分析效率和知识整合能力面临巨大挑战。",
         "Google DeepMind 推出了新一代 Gemini 4 模型，通过强化的多模态推理与科学数据处理能力赋能科研工作者。",

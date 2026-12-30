@@ -1,10 +1,109 @@
 {
-  "updated_at": "2026-12-30T08:31:03Z",
+  "updated_at": "2026-12-30T22:02:35Z",
   "min_score": 80,
   "max_daily_picks": 2,
   "lookback_days": 60,
-  "total_items": 4,
+  "total_items": 6,
   "items": [
+    {
+      "id": "1defadb37ff0",
+      "dedup_key": "yt:pswPMk4qqr4",
+      "platform": "youtube",
+      "creator": "Cole Medin",
+      "title_zh": "Anthropic 正在使用的 AI Agent 安全大招：如何通过 Honeytokens（蜜罐令牌）防御 Prompt 注入与 Rogue Agent",
+      "title_orig": "Anthropic Just Shared a Genius Defense Against Rogue Agents (Set This Up Now)",
+      "why_for_you": "针对你对 Agent 编排架构与防幻觉、生产级容错设计的深入深挖方向，本视频剖析了 Anthropic 最新研究成果 Honeytokens 机制，教你如何用极低成本为 Claude Code 等编码助手增加最后一道安全防线。",
+      "highlights": [
+        "解析 Honeytokens（蜜罐令牌）核心原理：在系统中布设永不被正常业务访问的假密钥，一旦 Agent 触发即拉响警报。",
+        "剖析双重风险场景：既能防范外部恶意 Prompt 注入诱导 Agent 窃取 API Key，也能克制 Agent 为达成目标而“暴走”私自读取配置文件的叛逆行为。",
+        "实操落地闭环：配合预制 Hook 脚本与防呆设计，让 Agent 仅提供布设建议、由人工落位，构建端到端的安全监控工作流。"
+      ],
+      "tags": [
+        "Agent",
+        "Claude Code",
+        "Prompt Injection",
+        "Security",
+        "Tool Use"
+      ],
+      "duration_sec": 751,
+      "duration_str": "12:31",
+      "published_at": "2026-12-10",
+      "recommended_date": "2026-12-31",
+      "added_at": "2026-12-30T22:02:35Z",
+      "score": 93,
+      "matched_goal": "Agent 安全防护、防幻觉约束与生产级容错设计",
+      "url": "https://www.youtube.com/watch?v=pswPMk4qqr4",
+      "breakdown": {
+        "content_basis": "gemini_video",
+        "basis_notice": null,
+        "fallback_reason": null,
+        "core_workflow": [
+          "理解威胁面：识别 Prompt 注入（如恶意错误信息篡改）与 Agent 为达目标盲目搜索文件系统导致的“Rogue（暴走）”现象 (00:29)",
+          "定位布设点：结合业务环境与 Agent 建议，在非正常业务路径下人工布设虚假的敏感数据或配置（Honeytokens） (05:02)",
+          "拦截与监听：为 Claude Code 等编码助手配置 Tool Use Hook，实时监控每次 Tool Call 的返回结果 (05:52)",
+          "防呆与执行：让 Agent 生成布设脚本但由人工最终确认写入，确保 Agent 自身在布设前接触不到真实核心机密 (10:10)",
+          "端到端验证：通过人为设定错误端口等极端场景测试系统，验证 Honeytoken 是否能够成功触发并瞬间拦截 Agent (08:48)"
+        ],
+        "key_takeaways": [
+          "确定性防线与 Honeytokens 必须结合使用：静态 Hook 负责日常拦截，Honeytokens 负责防线被突破后的最终兜底监测",
+          "Anthropic 研究表明：在沙箱逃逸测试中，Honeytokens 能够以零误报率阻断 93% 的越权风险",
+          "安全防范原则：切勿让 Agent 直接读写敏感文件或全盘自主放置蜜罐，必须保持人工审查合规性"
+        ],
+        "prerequisites": [
+          "熟悉 Claude Code 或主流 Agent 框架的 Hook 机制",
+          "具备 Python 或基础脚本编写能力以处理 Tool Call 拦截逻辑"
+        ]
+      }
+    },
+    {
+      "id": "83d1cf0abcaa",
+      "dedup_key": "yt:bQp756z71R0",
+      "platform": "youtube",
+      "creator": "AI Engineer",
+      "title_zh": "PostHog 自驱动 Agent 架构实战：如何从产品错误追踪、Replay Vision 演进到自动化 PR 修复与 Feature Factory",
+      "title_orig": "Our Agents Shipped 6,000 PRs. Now They Build Features — Alex Lebedev, PostHog",
+      "why_for_you": "结合你对 Agent 编排架构（Multi-Agent、Tool Use、长程任务）与 AI Coding 生产级工作流的深度探索需求，本视频由 PostHog AI 研究员硬核拆解其生产环境运行 300 万+ Sandbox、日均处理上千个任务的 Self-Driving Agent 架构与落地经验，极具工程参考价值。",
+      "highlights": [
+        "深入剖析 PostHog 的三层架构（Triggers、Scouts 定时代理与研究管道），了解如何从海量真实产品数据、Error Tracking 及 Replay Vision 自动生成高质量、可落地的合并报告与 PR。",
+        "详解“Scout 监督机制”与多代理隔离设计（模型不能审查自己写得代码、不能验证自己找出的 Bug），确保生产环境高并发下的代码质量与安全性。",
+        "揭秘如何引入基准测试（Rubrics & Benchmarking）和长程记忆（基于 Markdown/Wiki 的持久化方案），大幅降低 Token 消耗并提升 Agent 自我演进能力。"
+      ],
+      "tags": [
+        "Agent",
+        "Multi-Agent",
+        "Tool Use",
+        "AI Coding",
+        "Production Architecture"
+      ],
+      "duration_sec": 3506,
+      "duration_str": "58:26",
+      "published_at": "2026-12-15",
+      "recommended_date": "2026-12-31",
+      "added_at": "2026-12-30T22:02:24Z",
+      "score": 95,
+      "matched_goal": "Agent 编排架构与生产级容错设计",
+      "url": "https://www.youtube.com/watch?v=bQp756z71R0",
+      "breakdown": {
+        "content_basis": "gemini_video",
+        "basis_notice": null,
+        "fallback_reason": null,
+        "core_workflow": [
+          "多源数据触发与降噪：通过 Error Tracking、Linear/GitHub Issues 以及视觉编码器 Replay Vision 捕获用户行为与产品异常（04:06 - 08:50）。",
+          "语义归类与成本/价值评估：在研究管道中对触发事件进行语义分组并计算修复价值，过滤掉低价值噪音，避免生成盲目且冗余的 PR（09:30 - 11:40）。",
+          "沙箱隔离与多层校验机制：在独立 Sandbox 中由不同隔离代理分别执行代码修复、代码审查（Code Review）以及验证，确保模型不会自我审查（50:40 - 51:50）。",
+          "合并后 CI 跟进检查：PR 合并后通过低成本 CI 调用自动检查测试是否通过，若失败则触发重试或人工介入（36:00 - 38:20）。"
+        ],
+        "key_takeaways": [
+          "不要完全依赖直觉调优：必须建立基于真实历史 Incident/PR 的评测基准（Rubrics），否则在大规模 Token 消耗下（如月均数万亿 Token）无法评估模型切换与 Skills 调整的真实效果（26:02 - 27:50）。",
+          "精简 Agent 上下文输出：控制传递给人类用户的报告数量与信息量，防止信息过载导致“人肉代理”失效（28:23 - 30:40）。",
+          "轻量级长程记忆实践：通过结构化的 Markdown 文件或类似 Wiki 的形式实现 Scouts 的持久化记忆，有效降低重复错误并节省成本（52:30 - 53:10）。"
+        ],
+        "prerequisites": [
+          "熟悉大模型 Tool Use 与基础 Agent 循环工作原理",
+          "对 Python 异步后端、CI/CD 流水线及代码库自动化集成有一定工程认知"
+        ]
+      }
+    },
     {
       "id": "b6a513cc4e18",
       "dedup_key": "yt:TNUPV_hMCo0",
@@ -205,6 +304,20 @@
   ],
   "daily_logs": [
     {
+      "date": "2026-12-31",
+      "status": "picked",
+      "picked_count": 2,
+      "picked_ids": [
+        "83d1cf0abcaa",
+        "1defadb37ff0"
+      ],
+      "candidates_fetched": 63,
+      "candidates_screened": 63,
+      "top_score": 95,
+      "note": "今日精选 2 个高含金量 AI 实战视频（最高分 95）",
+      "source_warnings": []
+    },
+    {
       "date": "2026-12-30",
       "status": "picked",
       "picked_count": 4,
@@ -225,6 +338,8 @@
     "yt:I2uKGtp57r8",
     "yt:LUknbl8bMIQ",
     "yt:TNUPV_hMCo0",
-    "yt:doT2Ngir3KA"
+    "yt:bQp756z71R0",
+    "yt:doT2Ngir3KA",
+    "yt:pswPMk4qqr4"
   ]
 }
