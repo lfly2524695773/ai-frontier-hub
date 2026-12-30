@@ -91,6 +91,7 @@ class FeedItem(BaseModel):
     source: str = Field(..., min_length=1)
     category: CategoryType
     published_at: str
+    fetched_at: str | None = None
     tldr: list[str] = Field(..., min_length=1, max_length=5)
     why_it_matters: str = Field(..., min_length=2)
     tags: list[str] = Field(default_factory=list)

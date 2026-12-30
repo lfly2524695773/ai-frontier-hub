@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import io
 import json
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,12 +17,18 @@ from fetch_and_build import (
     deduplicate_candidates,
     make_item_id,
     prune_and_sort_items,
+    refine_candidate_with_gemini,
     write_dataset_atomic,
 )
 from models import FeedDataset, FeedItem, RawCandidate
 
 
-def _make_item(item_id: str, url: str, published_at: str) -> FeedItem:
+def _make_item(
+    item_id: str,
+    url: str,
+    published_at: str,
+    fetched_at: str | None = None,
+) -> FeedItem:
     return FeedItem(
         id=item_id,
         title_zh="测试中文标题",
@@ -30,6 +37,7 @@ def _make_item(item_id: str, url: str, published_at: str) -> FeedItem:
         source="HuggingFace Daily Papers",
         category="paper",
         published_at=published_at,
+        fetched_at=fetched_at,
         tldr=["要点一", "要点二", "要点三"],
         why_it_matters="值得学习的核心原因。",
         tags=["Transformer", "Inference"],
@@ -163,3 +171,123 @@ def test_secret_scanner_handles_cross_drive_or_external_temp_file(tmp_path: Path
     sample.write_text("#!/usr/bin/env bash\necho ok\n", encoding="utf-8")
     findings = check_secrets.scan_path(sample, base_dir=check_secrets.REPO_ROOT)
     assert findings == []
+
+
+def test_feed_item_fetched_at_backward_compat_and_sorting(tmp_path: Path) -> None:
+    # Legacy JSON without fetched_at parses cleanly with fetched_at=None
+    legacy_payload = {
+        "updated_at": "2026-12-26T04:00:00Z",
+        "total_count": 1,
+        "items": [
+            {
+                "id": "legacy000001",
+                "title_zh": "历史动态",
+                "title_orig": "Legacy Item",
+                "url": "https://example.com/legacy-1",
+                "source": "OpenAI News",
+                "category": "release",
+                "published_at": "2026-12-25",
+                "tldr": ["要点一", "要点二", "要点三"],
+                "why_it_matters": "用于测试历史数据向后兼容。",
+                "tags": ["LLM", "Release"],
+            }
+        ],
+    }
+    parsed_legacy = FeedDataset.model_validate_json(json.dumps(legacy_payload))
+    assert parsed_legacy.items[0].fetched_at is None
+
+    today = date(2026, 12, 30)
+    older_pub_newer_fetch = _make_item(
+        "zzzzzz999999",
+        "https://example.com/old-pub",
+        "2026-12-28",
+        fetched_at="2026-12-30T12:00:00Z",
+    )
+    same_day_latest_fetch = _make_item(
+        "aaaaaa111111",
+        "https://example.com/same-latest",
+        "2026-12-29",
+        fetched_at="2026-12-29T10:30:00Z",
+    )
+    same_day_earlier_fetch = _make_item(
+        "mmmmmm222222",
+        "https://example.com/same-earlier",
+        "2026-12-29",
+        fetched_at="2026-12-29T08:00:00Z",
+    )
+    same_day_legacy_high_id = _make_item(
+        "ffffff333333",
+        "https://example.com/same-legacy-high",
+        "2026-12-29",
+        fetched_at=None,
+    )
+    same_day_legacy_low_id = _make_item(
+        "bbbbbb444444",
+        "https://example.com/same-legacy-low",
+        "2026-12-29",
+        fetched_at=None,
+    )
+
+    merged = prune_and_sort_items(
+        existing_items=[
+            same_day_legacy_low_id,
+            older_pub_newer_fetch,
+            same_day_earlier_fetch,
+            same_day_legacy_high_id,
+        ],
+        new_items=[same_day_latest_fetch],
+        retention_days=30,
+        today_utc=today,
+    )
+    expected_ids = [
+        "aaaaaa111111",  # 2026-12-29, 10:30Z
+        "mmmmmm222222",  # 2026-12-29, 08:00Z
+        "ffffff333333",  # 2026-12-29, None, higher id
+        "bbbbbb444444",  # 2026-12-29, None, lower id
+        "zzzzzz999999",  # 2026-12-28
+    ]
+    assert [it.id for it in merged] == expected_ids
+
+    # write_dataset_atomic enforces sort even if given unsorted items
+    unsorted_ds = FeedDataset(
+        updated_at="2026-12-30T12:00:00Z",
+        total_count=len(merged),
+        items=list(reversed(merged)),
+    )
+    out_path = tmp_path / "data.json"
+    write_dataset_atomic(unsorted_ds, out_path)
+    reloaded = FeedDataset.model_validate_json(out_path.read_text(encoding="utf-8"))
+    assert [it.id for it in reloaded.items] == expected_ids
+
+
+def test_refine_candidate_sets_iso_utc_fetched_at() -> None:
+    cand = RawCandidate(
+        id="abcdef123456",
+        dedup_key="https://example.com/new-paper",
+        title_orig="New Agentic Paper",
+        url="https://example.com/new-paper",
+        source="HuggingFace Daily Papers",
+        default_category="paper",
+        published_at="2026-12-30",
+        raw_summary="Summary text.",
+    )
+    stub_response = json.dumps(
+        {
+            "title_zh": "新一代智能体论文速览",
+            "tldr": ["解决核心瓶颈问题", "提出轻量级架构方法", "在主流评测中表现优异"],
+            "why_it_matters": "对工程落地 Agent 具有直接参考价值。",
+            "tags": ["Agent", "LLM"],
+            "category": "paper",
+        },
+        ensure_ascii=False,
+    )
+    stub_client = SimpleNamespace(
+        interactions=SimpleNamespace(
+            create=lambda **_kwargs: SimpleNamespace(output_text=stub_response)
+        )
+    )
+    item = refine_candidate_with_gemini(stub_client, "gemini-3.5-flash-lite", cand)  # type: ignore[arg-type]
+    assert item is not None
+    assert item.fetched_at is not None
+    assert item.fetched_at.endswith("Z")
+    datetime.fromisoformat(item.fetched_at.replace("Z", "+00:00"))

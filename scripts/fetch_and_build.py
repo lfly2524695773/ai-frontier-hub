@@ -416,6 +416,7 @@ def refine_candidate_with_gemini(
                 source=candidate.source,
                 category=digest.category,
                 published_at=candidate.published_at,
+                fetched_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
                 tldr=[point.strip() for point in digest.tldr],
                 why_it_matters=digest.why_it_matters.strip(),
                 tags=[tag.strip() for tag in digest.tags if tag.strip()],
@@ -464,15 +465,23 @@ def prune_and_sort_items(
         seen_keys.add(key)
 
     merged = list(by_id.values())
-    merged.sort(key=lambda it: (it.published_at, it.id), reverse=True)
+    merged.sort(key=lambda it: (it.published_at, it.fetched_at or "", it.id), reverse=True)
     return merged
 
 
 def write_dataset_atomic(dataset: FeedDataset, output_path: Path) -> None:
     """Write data.json.tmp, fsync, re-validate JSON, and atomically rename to data.json."""
+    sorted_items = sorted(
+        dataset.items,
+        key=lambda it: (it.published_at, it.fetched_at or "", it.id),
+        reverse=True,
+    )
+    normalized_dataset = dataset.model_copy(
+        update={"items": sorted_items, "total_count": len(sorted_items)}
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = output_path.with_name(f"{output_path.name}.tmp")
-    serialized = json.dumps(dataset.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
+    serialized = json.dumps(normalized_dataset.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
 
     with tmp_path.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(serialized)
@@ -482,7 +491,7 @@ def write_dataset_atomic(dataset: FeedDataset, output_path: Path) -> None:
     # Verify serialized file parses cleanly back into FeedDataset before atomic swap
     FeedDataset.model_validate_json(tmp_path.read_text(encoding="utf-8"))
     os.replace(tmp_path, output_path)
-    logger.info("Atomically wrote %d item(s) to %s", dataset.total_count, output_path)
+    logger.info("Atomically wrote %d item(s) to %s", normalized_dataset.total_count, output_path)
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:

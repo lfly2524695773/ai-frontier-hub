@@ -229,6 +229,7 @@ class DailySkillItem(BaseModel):
     duration_str: str = Field(..., min_length=1)
     published_at: str
     recommended_date: str
+    added_at: str | None = None
     score: int = Field(..., ge=0, le=100)
     matched_goal: str = Field(default="", max_length=160)
     url: str = Field(..., min_length=8)

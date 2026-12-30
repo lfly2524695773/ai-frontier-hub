@@ -25,6 +25,7 @@ export interface FeedItem {
   source: string;
   category: FeedCategory;
   published_at: string;
+  fetched_at?: string | null;
   tldr: string[];
   why_it_matters: string;
   tags: string[];
@@ -100,6 +101,7 @@ export interface DailySkillItem {
   duration_str: string;
   published_at: string;
   recommended_date: string;
+  added_at?: string | null;
   score: number;
   matched_goal?: string;
   url: string;

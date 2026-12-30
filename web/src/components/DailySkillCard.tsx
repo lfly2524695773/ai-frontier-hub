@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Award,
   BookOpenCheck,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Circle,
   Clock,
+  Copy,
   ExternalLink,
   FileText,
   Info,
@@ -20,6 +22,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import type { DailySkillItem, SkillPlatform } from '../types';
+import { copyToClipboard, formatSkillMarkdown } from '../utils/markdownExporter';
 import type { SectionSearchPlan } from '../utils/searchMatcher';
 import { HighlightText } from './HighlightText';
 
@@ -27,12 +30,14 @@ interface DailySkillCardProps {
   item: DailySkillItem;
   isLearned: boolean;
   activeTag: string | null;
+  activeCreator: string | null;
   searchPlan?: SectionSearchPlan | null;
   highlightEnabled?: boolean;
   matchCount?: number;
   hasBreakdownMatch?: boolean;
   onToggleLearned: (id: string) => void;
   onSelectTag: (tag: string) => void;
+  onSelectCreator: (creator: string) => void;
 }
 
 const PLATFORM_META: Record<
@@ -68,14 +73,44 @@ export function DailySkillCard({
   item,
   isLearned,
   activeTag,
+  activeCreator,
   searchPlan = null,
   highlightEnabled = false,
   matchCount = 0,
   hasBreakdownMatch = false,
   onToggleLearned,
   onSelectTag,
+  onSelectCreator,
 }: DailySkillCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyMd = async () => {
+    const ok = await copyToClipboard(formatSkillMarkdown(item));
+    if (ok) {
+      setCopied(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 1800);
+    }
+  };
+
+  const creatorSelected =
+    activeCreator !== null &&
+    activeCreator.toLowerCase() === item.creator.toLowerCase();
 
   const platformMeta = PLATFORM_META[item.platform];
   const PlatformIcon = platformMeta.icon;
@@ -106,10 +141,29 @@ export function DailySkillCard({
             <HighlightText text={platformMeta.label} plan={searchPlan} enabled={highlightEnabled} />
           </span>
 
-          <span className="inline-flex items-center gap-1 font-medium text-zinc-700 dark:text-zinc-200">
-            <UserRound className="h-3 w-3 text-zinc-400" />
+          <button
+            type="button"
+            onClick={() => onSelectCreator(item.creator)}
+            title={
+              creatorSelected
+                ? '点击取消按该创作者筛选'
+                : `点击筛选创作者「${item.creator}」的全部精选`
+            }
+            aria-pressed={creatorSelected}
+            className={[
+              'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium transition-colors',
+              creatorSelected
+                ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                : 'text-zinc-700 hover:bg-zinc-100 hover:text-indigo-600 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-indigo-400',
+            ].join(' ')}
+          >
+            <UserRound
+              className={
+                creatorSelected ? 'h-3 w-3 text-white/90' : 'h-3 w-3 text-zinc-400'
+              }
+            />
             <HighlightText text={item.creator} plan={searchPlan} enabled={highlightEnabled} />
-          </span>
+          </button>
 
           <span className="text-zinc-300 dark:text-zinc-700">·</span>
 
@@ -249,6 +303,24 @@ export function DailySkillCard({
               <span>已降级</span>
             </span>
           )}
+
+          <button
+            type="button"
+            onClick={handleCopyMd}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            {copied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                <span className="text-emerald-600 dark:text-emerald-400">已复制</span>
+              </>
+            ) : (
+              <>
+                <Copy className="h-3.5 w-3.5" />
+                <span>复制笔记 (MD)</span>
+              </>
+            )}
+          </button>
 
           <button
             type="button"

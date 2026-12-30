@@ -1,4 +1,4 @@
-import type { FeedCategory, FeedItem } from '../types';
+import type { DailySkillItem, FeedCategory, FeedItem } from '../types';
 
 export const CATEGORY_META: Record<
   FeedCategory,
@@ -106,6 +106,77 @@ export function formatDigestMarkdown(items: FeedItem[], dateStr = getTodayDateSt
     body,
     '',
   ].join('\n');
+}
+
+export function formatSkillMarkdown(item: DailySkillItem): string {
+  const platformLabel = item.platform === 'youtube' ? 'YouTube' : 'B 站';
+  const basisLabel =
+    item.breakdown.content_basis === 'gemini_video'
+      ? 'Gemini 原生视频理解'
+      : item.breakdown.content_basis === 'transcript'
+        ? '基于原视频字幕提炼'
+        : '仅基于标题与简介大纲整理';
+  const tagsLine = item.tags.map((tag) => `\`${tag}\``).join(', ');
+  const fallbackReason = item.breakdown.fallback_reason?.trim() || null;
+  const basisNotice =
+    item.breakdown.basis_notice?.trim() ||
+    (item.breakdown.content_basis === 'metadata_only'
+      ? '仅基于标题与简介大纲整理，完整实操细节请查看原视频'
+      : null);
+
+  const lines: string[] = [
+    `## ${item.title_zh}`,
+    `- **原标题**：${item.title_orig}`,
+    `- **原视频链接**：[${item.url}](${item.url})`,
+    `- **创作者**：${item.creator} (${platformLabel})`,
+    `- **时长**：${item.duration_str}`,
+    `- **推荐日期**：${item.recommended_date}`,
+    `- **发布日期**：${item.published_at}`,
+    `- **综合评分**：${item.score} 分${item.matched_goal ? `（命中方向：${item.matched_goal}）` : ''}`,
+    `- **关键词标签**：${tagsLine}`,
+    '',
+    '### 推荐理由',
+    `> ${item.why_for_you}`,
+    '',
+    '### 核心看点',
+    ...item.highlights.map((point, index) => `${index + 1}. ${point}`),
+    '',
+    `### 3 分钟实战拆解（${basisLabel}）`,
+  ];
+
+  if (fallbackReason) {
+    const sourceLabel =
+      item.breakdown.content_basis === 'metadata_only' ? '简介大纲' : '字幕';
+    lines.push(`> **降级说明**：${fallbackReason}（当前基于${sourceLabel}整理）`);
+  }
+  if (basisNotice) {
+    lines.push(`> **提炼说明**：${basisNotice}`);
+  }
+  if (fallbackReason || basisNotice) {
+    lines.push('');
+  }
+
+  lines.push('#### 核心工作流与实操步骤');
+  if (item.breakdown.core_workflow.length > 0) {
+    lines.push(
+      ...item.breakdown.core_workflow.map((step, index) => `${index + 1}. ${step}`),
+    );
+  } else {
+    lines.push('- 原视频简介未展开具体操作步骤，完整实操请查看原视频。');
+  }
+
+  if (item.breakdown.key_takeaways.length > 0) {
+    lines.push('', '#### 关键要点');
+    lines.push(...item.breakdown.key_takeaways.map((point) => `- ${point}`));
+  }
+
+  if (item.breakdown.prerequisites.length > 0) {
+    lines.push('', '#### 前置知识');
+    lines.push(...item.breakdown.prerequisites.map((req) => `- ${req}`));
+  }
+
+  lines.push('', '---');
+  return lines.join('\n');
 }
 
 export function buildSingleFilename(item: FeedItem): string {

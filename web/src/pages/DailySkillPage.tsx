@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Tag,
   Tv,
+  UserRound,
   X,
 } from 'lucide-react';
 import { DailySkillCard } from '../components/DailySkillCard';
@@ -50,6 +51,27 @@ interface DayGroup {
   entries: EvaluatedSkillEntry[];
 }
 
+function compareStringDesc(a?: string | null, b?: string | null): number {
+  const valA = a ?? '';
+  const valB = b ?? '';
+  if (valA === valB) return 0;
+  return valB > valA ? 1 : -1;
+}
+
+function compareTimestampDesc(a?: string | null, b?: string | null): number {
+  const valA = a?.trim() ?? '';
+  const valB = b?.trim() ?? '';
+  if (valA === valB) return 0;
+  if (!valA) return 1;
+  if (!valB) return -1;
+  const timeA = Date.parse(valA);
+  const timeB = Date.parse(valB);
+  if (!Number.isNaN(timeA) && !Number.isNaN(timeB) && timeA !== timeB) {
+    return timeB - timeA;
+  }
+  return valB > valA ? 1 : -1;
+}
+
 function formatUpdatedAt(iso: string): string {
   const dt = new Date(iso);
   if (Number.isNaN(dt.getTime())) return iso;
@@ -78,6 +100,7 @@ export function DailySkillPage({
   const [query, setQuery] = useState('');
   const [platform, setPlatform] = useState<PlatformFilter>('all');
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [activeCreator, setActiveCreator] = useState<string | null>(null);
   const [learnedIds, setLearnedIds] = useState<Set<string>>(() => loadLearnedSkillIds());
   const [hideLearned, setHideLearned] = useState<boolean>(() => loadHideLearnedSkills());
 
@@ -133,9 +156,12 @@ export function DailySkillPage({
       if (activeTag && !item.tags.some((t) => t.toLowerCase() === activeTag.toLowerCase())) {
         return false;
       }
+      if (activeCreator && item.creator.toLowerCase() !== activeCreator.toLowerCase()) {
+        return false;
+      }
       return true;
     });
-  }, [items, hideLearned, learnedIds, activeTag]);
+  }, [items, hideLearned, learnedIds, activeTag, activeCreator]);
 
   const evaluatedBaseItems = useMemo<EvaluatedSkillEntry[]>(() => {
     if (compiled.error) {
@@ -212,7 +238,11 @@ export function DailySkillPage({
   );
 
   const isFiltered =
-    Boolean(query.trim()) || platform !== 'all' || Boolean(activeTag) || hideLearned;
+    Boolean(query.trim()) ||
+    platform !== 'all' ||
+    Boolean(activeTag) ||
+    Boolean(activeCreator) ||
+    hideLearned;
 
   const dayGroups = useMemo<DayGroup[]>(() => {
     const logByDate = new Map<string, DailyRunLog>();
@@ -236,12 +266,22 @@ export function DailySkillPage({
     }
 
     return Array.from(allDates)
-      .sort((a, b) => (a < b ? 1 : -1))
-      .map((dateStr) => ({
-        date: dateStr,
-        log: logByDate.get(dateStr) ?? null,
-        entries: entriesByDate.get(dateStr) ?? [],
-      }))
+      .sort((a, b) => compareStringDesc(a, b))
+      .map((dateStr) => {
+        const entries = [...(entriesByDate.get(dateStr) ?? [])].sort((a, b) => {
+          const addedDiff = compareTimestampDesc(a.item.added_at, b.item.added_at);
+          if (addedDiff !== 0) return addedDiff;
+          if (b.item.score !== a.item.score) return b.item.score - a.item.score;
+          const pubDiff = compareStringDesc(a.item.published_at, b.item.published_at);
+          if (pubDiff !== 0) return pubDiff;
+          return compareStringDesc(a.item.id, b.item.id);
+        });
+        return {
+          date: dateStr,
+          log: logByDate.get(dateStr) ?? null,
+          entries,
+        };
+      })
       .filter((group) => group.entries.length > 0 || !isFiltered);
   }, [dailyLogs, visibleEntries, isFiltered]);
 
@@ -261,10 +301,17 @@ export function DailySkillPage({
     setActiveTag((prev) => (prev === tag ? null : tag));
   };
 
+  const handleSelectCreator = (creator: string) => {
+    setActiveCreator((prev) =>
+      prev && prev.toLowerCase() === creator.toLowerCase() ? null : creator,
+    );
+  };
+
   const handleResetFilters = () => {
     setQuery('');
     setPlatform('all');
     setActiveTag(null);
+    setActiveCreator(null);
     setHideLearned(false);
   };
 
@@ -360,6 +407,21 @@ export function DailySkillPage({
                   type="button"
                   onClick={() => setActiveTag(null)}
                   aria-label="清除标签筛选"
+                  className="ml-0.5 rounded hover:bg-white/20"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            )}
+
+            {activeCreator && (
+              <span className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-medium text-white dark:bg-indigo-500">
+                <UserRound className="h-3 w-3" />
+                <span>创作者: {activeCreator}</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveCreator(null)}
+                  aria-label="清除创作者筛选"
                   className="ml-0.5 rounded hover:bg-white/20"
                 >
                   <X className="h-3 w-3" />
@@ -511,12 +573,14 @@ export function DailySkillPage({
                       item={item}
                       isLearned={learnedIds.has(item.id)}
                       activeTag={activeTag}
+                      activeCreator={activeCreator}
                       searchPlan={plan}
                       highlightEnabled={highlightEnabled}
                       matchCount={matchCount}
                       hasBreakdownMatch={hasBreakdownMatch}
                       onToggleLearned={handleToggleLearned}
                       onSelectTag={handleSelectTag}
+                      onSelectCreator={handleSelectCreator}
                     />
                   ))}
                 </div>

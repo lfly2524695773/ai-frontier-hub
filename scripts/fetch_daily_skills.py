@@ -1420,6 +1420,7 @@ def _assemble_daily_skill_item(
     synth: SkillSynthesisOutput,
     actual_basis: ContentBasis,
     fallback_reason: str | None = None,
+    added_at: str | None = None,
 ) -> DailySkillItem:
     """Assemble DailySkillItem with deterministic content_basis, anti-hallucination, and fallback metadata."""
     enforced_notice: str | None
@@ -1459,6 +1460,7 @@ def _assemble_daily_skill_item(
         duration_str=candidate.duration_str,
         published_at=candidate.published_at,
         recommended_date=recommended_date,
+        added_at=added_at or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         score=score_info.score,
         matched_goal=score_info.matched_goal.strip(),
         url=candidate.url,
@@ -1787,7 +1789,10 @@ def merge_daily_skills_dataset(
             by_dedup_key[item.dedup_key] = item
 
     merged_items = list(by_dedup_key.values())
-    merged_items.sort(key=lambda it: (it.recommended_date, it.score, it.id), reverse=True)
+    merged_items.sort(
+        key=lambda it: (it.recommended_date, it.added_at or "", it.score, it.published_at, it.id),
+        reverse=True,
+    )
 
     # Permanent historical dedup keys (never drop recommended keys)
     dedup_keys = extract_existing_dedup_keys(existing)
@@ -1851,9 +1856,22 @@ def merge_daily_skills_dataset(
 
 def write_skills_dataset_atomic(dataset: DailySkillDataset, output_path: Path) -> None:
     """Write daily_skills.json.tmp, fsync, re-validate, and atomically rename."""
+    sorted_items = sorted(
+        dataset.items,
+        key=lambda it: (it.recommended_date, it.added_at or "", it.score, it.published_at, it.id),
+        reverse=True,
+    )
+    sorted_logs = sorted(dataset.daily_logs, key=lambda lg: lg.date, reverse=True)
+    normalized_dataset = dataset.model_copy(
+        update={
+            "items": sorted_items,
+            "total_items": len(sorted_items),
+            "daily_logs": sorted_logs,
+        }
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = output_path.with_name(f"{output_path.name}.tmp")
-    serialized = json.dumps(dataset.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
+    serialized = json.dumps(normalized_dataset.model_dump(mode="json"), ensure_ascii=False, indent=2) + "\n"
 
     with tmp_path.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(serialized)
@@ -1862,7 +1880,7 @@ def write_skills_dataset_atomic(dataset: DailySkillDataset, output_path: Path) -
 
     DailySkillDataset.model_validate_json(tmp_path.read_text(encoding="utf-8"))
     os.replace(tmp_path, output_path)
-    logger.info("Atomically wrote %d skill item(s) and %d daily log(s) to %s", dataset.total_items, len(dataset.daily_logs), output_path)
+    logger.info("Atomically wrote %d skill item(s) and %d daily log(s) to %s", normalized_dataset.total_items, len(normalized_dataset.daily_logs), output_path)
 
 
 # ---------------------------------------------------------------------------

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -45,6 +45,7 @@ from skill_models import (
     FALLBACK_REASON_UNAVAILABLE,
     METADATA_ONLY_FALLBACK_NOTICE,
     CandidateScore,
+    DailyRunLog,
     DailySkillDataset,
     DailySkillItem,
     RawVideoCandidate,
@@ -93,6 +94,8 @@ def _make_skill_item(
     recommended_date: str,
     score: int = 88,
     content_basis: str = "transcript",
+    published_at: str = "2026-12-20",
+    added_at: str | None = None,
 ) -> DailySkillItem:
     dedup_key = compute_video_dedup_key(platform, video_id)  # type: ignore[arg-type]
     url = (
@@ -112,8 +115,9 @@ def _make_skill_item(
         tags=["Agent", "MCP", "AI Coding"],
         duration_sec=1140,
         duration_str="19:00",
-        published_at="2026-12-20",
+        published_at=published_at,
         recommended_date=recommended_date,
+        added_at=added_at,
         score=score,
         matched_goal="AI Coding 高效工作流",
         url=url,
@@ -713,8 +717,9 @@ def test_real_yaml_configs_load_cleanly() -> None:
 
     defaults, enabled_sources = load_video_sources(DEFAULT_SOURCES_PATH)
     assert defaults.min_duration_sec == 300
-    assert len(enabled_sources) == 4
+    assert len(enabled_sources) >= 4
     assert all(s.type == "youtube_channel" for s in enabled_sources)
+    assert all(s.channel_id and s.channel_id.startswith("UC") for s in enabled_sources)
     enabled_names = {s.name for s in enabled_sources}
     assert {"IndyDevDan", "Cole Medin", "AI Jason", "技术爬爬虾 TechShrimp"} <= enabled_names
     shrimp = next(s for s in enabled_sources if s.name == "技术爬爬虾 TechShrimp")
@@ -993,5 +998,148 @@ def test_stage2_disabled_native_video_leaves_fallback_reason_none() -> None:
     assert item is not None
     assert item.breakdown.content_basis == "transcript"
     assert item.breakdown.fallback_reason is None
+    assert item.added_at is not None
+    assert item.added_at.endswith("Z")
+    datetime.fromisoformat(item.added_at.replace("Z", "+00:00"))
     assert len(stub_client.calls) == 1
     assert isinstance(stub_client.calls[0]["input"], str)
+
+
+def test_daily_skill_added_at_backward_compat_and_sorting(tmp_path: Path) -> None:
+    """Verify legacy JSON without added_at loads cleanly and sorting obeys strict latest-on-top rules."""
+    legacy_item = _make_skill_item(
+        "youtube",
+        "LegacyItm01",
+        recommended_date="2026-12-30",
+        score=95,
+        published_at="2026-12-18",
+        added_at=None,
+    )
+    legacy_dict = legacy_item.model_dump(mode="json")
+    legacy_dict.pop("added_at", None)
+    legacy_dataset_json = json.dumps(
+        {
+            "updated_at": "2026-12-30T08:00:00Z",
+            "min_score": 80,
+            "max_daily_picks": 2,
+            "lookback_days": 60,
+            "total_items": 1,
+            "items": [legacy_dict],
+            "daily_logs": [
+                {
+                    "date": "2026-12-28",
+                    "status": "no_match",
+                    "picked_count": 0,
+                    "picked_ids": [],
+                    "candidates_fetched": 4,
+                    "candidates_screened": 4,
+                    "top_score": 72,
+                    "note": "宁缺毋滥",
+                    "source_warnings": [],
+                }
+            ],
+            "recommended_dedup_keys": ["yt:LegacyItm01"],
+        },
+        ensure_ascii=False,
+    )
+    parsed_legacy = DailySkillDataset.model_validate_json(legacy_dataset_json)
+    assert parsed_legacy.items[0].added_at is None
+
+    # Construct items to verify (recommended_date desc, added_at or "" desc, score desc, published_at desc)
+    item_newest_run = _make_skill_item(
+        "youtube",
+        "NewRunVid01",
+        recommended_date="2026-12-30",
+        score=86,
+        published_at="2026-12-15",
+        added_at="2026-12-30T10:00:00Z",
+    )
+    item_earlier_run_high_score = _make_skill_item(
+        "youtube",
+        "EarlierHi01",
+        recommended_date="2026-12-30",
+        score=94,
+        published_at="2026-12-10",
+        added_at="2026-12-30T09:00:00Z",
+    )
+    item_earlier_run_same_score_newer_pub = _make_skill_item(
+        "youtube",
+        "EarlierNp01",
+        recommended_date="2026-12-30",
+        score=94,
+        published_at="2026-12-22",
+        added_at="2026-12-30T09:00:00Z",
+    )
+    item_earlier_run_low_score = _make_skill_item(
+        "youtube",
+        "EarlierLo01",
+        recommended_date="2026-12-30",
+        score=88,
+        published_at="2026-12-29",
+        added_at="2026-12-30T09:00:00Z",
+    )
+    item_prev_day_late_add = _make_skill_item(
+        "youtube",
+        "PrevDayVi01",
+        recommended_date="2026-12-29",
+        score=99,
+        published_at="2026-12-29",
+        added_at="2026-12-30T11:00:00Z",
+    )
+
+    profile = UserProfile(min_score=80, max_daily_picks=2, lookback_days=60)
+    run_log = build_daily_run_log(
+        run_date="2026-12-30",
+        picked_items=[item_newest_run],
+        candidates_fetched=5,
+        candidates_screened=5,
+        top_score=94,
+        min_score=80,
+        succeeded_sources=4,
+        source_warnings=[],
+    )
+    merged = merge_daily_skills_dataset(
+        existing=parsed_legacy.model_copy(
+            update={
+                "items": [
+                    item_prev_day_late_add,
+                    parsed_legacy.items[0],
+                    item_earlier_run_low_score,
+                    item_earlier_run_high_score,
+                ],
+                "total_items": 4,
+            }
+        ),
+        new_items=[item_earlier_run_same_score_newer_pub, item_newest_run],
+        run_log=run_log,
+        profile=profile,
+        updated_at="2026-12-30T10:05:00Z",
+    )
+
+    expected_order = [
+        "yt:NewRunVid01",  # 2026-12-30, added_at 10:00Z
+        "yt:EarlierNp01",  # 2026-12-30, added_at 09:00Z, score 94, pub 2026-12-22
+        "yt:EarlierHi01",  # 2026-12-30, added_at 09:00Z, score 94, pub 2026-12-10
+        "yt:EarlierLo01",  # 2026-12-30, added_at 09:00Z, score 88
+        "yt:LegacyItm01",  # 2026-12-30, added_at None, score 95
+        "yt:PrevDayVi01",  # 2026-12-29
+    ]
+    assert [it.dedup_key for it in merged.items] == expected_order
+    assert [lg.date for lg in merged.daily_logs] == ["2026-12-30", "2026-12-28"]
+
+    # write_skills_dataset_atomic also guarantees sorted items & daily_logs
+    unsorted_ds = merged.model_copy(
+        update={
+            "items": list(reversed(merged.items)),
+            "daily_logs": [
+                DailyRunLog(date="2026-12-27", status="no_match", picked_count=0),
+                DailyRunLog(date="2026-12-30", status="picked", picked_count=1),
+                DailyRunLog(date="2026-12-29", status="picked", picked_count=1),
+            ],
+        }
+    )
+    out_file = tmp_path / "daily_skills.json"
+    write_skills_dataset_atomic(unsorted_ds, out_file)
+    reloaded = DailySkillDataset.model_validate_json(out_file.read_text(encoding="utf-8"))
+    assert [it.dedup_key for it in reloaded.items] == expected_order
+    assert [lg.date for lg in reloaded.daily_logs] == ["2026-12-30", "2026-12-29", "2026-12-27"]

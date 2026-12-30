@@ -21,6 +21,27 @@ import {
   saveReadIds,
 } from '../utils/storage';
 
+function compareStringDesc(a?: string | null, b?: string | null): number {
+  const valA = a ?? '';
+  const valB = b ?? '';
+  if (valA === valB) return 0;
+  return valB > valA ? 1 : -1;
+}
+
+function compareTimestampDesc(a?: string | null, b?: string | null): number {
+  const valA = a?.trim() ?? '';
+  const valB = b?.trim() ?? '';
+  if (valA === valB) return 0;
+  if (!valA) return 1;
+  if (!valB) return -1;
+  const timeA = Date.parse(valA);
+  const timeB = Date.parse(valB);
+  if (!Number.isNaN(timeA) && !Number.isNaN(timeB) && timeA !== timeB) {
+    return timeB - timeA;
+  }
+  return valB > valA ? 1 : -1;
+}
+
 function diffDaysFromToday(isoDate: string, todayIso: string): number {
   const target = new Date(`${isoDate}T00:00:00Z`).getTime();
   const today = new Date(`${todayIso}T00:00:00Z`).getTime();
@@ -192,8 +213,17 @@ export function FeedPage({
   }, [preSearchItems, category]);
 
   const visibleEntries = useMemo(() => {
-    if (category === 'all') return evaluatedBaseItems;
-    return evaluatedBaseItems.filter(({ item }) => item.category === category);
+    const filtered =
+      category === 'all'
+        ? evaluatedBaseItems
+        : evaluatedBaseItems.filter(({ item }) => item.category === category);
+    return [...filtered].sort((a, b) => {
+      const pubDiff = compareStringDesc(a.item.published_at, b.item.published_at);
+      if (pubDiff !== 0) return pubDiff;
+      const fetchedDiff = compareTimestampDesc(a.item.fetched_at, b.item.fetched_at);
+      if (fetchedDiff !== 0) return fetchedDiff;
+      return compareStringDesc(a.item.id, b.item.id);
+    });
   }, [evaluatedBaseItems, category]);
 
   const totalMatches = useMemo(
