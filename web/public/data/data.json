@@ -1,7 +1,323 @@
 {
-  "updated_at": "2026-12-29T22:08:50Z",
-  "total_count": 85,
+  "updated_at": "2026-12-30T07:17:28Z",
+  "total_count": 100,
   "items": [
+    {
+      "id": "f8c30dae829d",
+      "title_zh": "EchoCUA：基于无损文本与截图推测加速计算机使用智能体（CUAs）",
+      "title_orig": "EchoCUA: Accelerating Computer-Use Agents with Lossless Speculation on Tokens and Screenshots",
+      "url": "https://arxiv.org/abs/2612.47105v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "计算机使用智能体（CUAs）在多模态大模型调用和图形界面更新等待之间频繁交替，存在解码重复输出和GPU未充分利用的效率瓶颈。",
+        "提出EchoCUA无损加速系统，通过复用早期响应与轻量级草稿模型构建推测树，并在动作后等待期间进行自适应视觉稳定与投机性早期推理。",
+        "在OSWorld和MobileWorld上的实验表明，EchoCUA在保持任务成功率的同时，实现了1.55倍至3.09倍的解码加速，并将端到端任务时间缩短39.7%至53.8%。"
+      ],
+      "why_it_matters": "该研究通过创新的无损推测解码与视觉等待重叠利用机制，显著破解了多模态交互智能体中严重的等待延迟与GPU闲置难题，对工程落地端到端AI Agent具有极高的参考价值。",
+      "tags": [
+        "Agent",
+        "Multimodal",
+        "Speculative Decoding",
+        "GUI"
+      ]
+    },
+    {
+      "id": "f38eecbeddd5",
+      "title_zh": "基于 4D 运动证据增强视觉语言模型的视频理解与推理",
+      "title_orig": "Grounding Video Understanding in 4D Motion Evidence",
+      "url": "https://arxiv.org/abs/2612.47136v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "视觉语言模型（VLMs）在跨帧捕捉场景动态以及理解和推理复杂运动时表现不足。",
+        "提出了一种免训练框架，利用冻结的 4D 感知模型通过查询定位、点追踪和相机运动融合来提取 4D 运动证据。",
+        "在五个视频基准测试上将模型平均准确率大幅提升，证明了显式几何测量对 VLM 运动推理的显著价值。"
+      ],
+      "why_it_matters": "该工作无需对大模型进行训练微调，通过引入显式的 4D 几何与运动证据，有效突破了现有 VLM 在复杂视频时空推理上的能力瓶颈。",
+      "tags": [
+        "Video Understanding",
+        "Vision-Language Models",
+        "4D Perception",
+        "Point Tracking"
+      ]
+    },
+    {
+      "id": "e7e034f054d2",
+      "title_zh": "面向工业治理文档的可靠生成式 AI 框架",
+      "title_orig": "Shall be machined: A Framework for Reliable Generative AI over Industrial Governance Documentation",
+      "url": "https://arxiv.org/abs/2612.47078v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "针对风险规避决策中大语言模型由于预测质量不足带来的安全隐患问题。",
+        "提出一个即插即用的框架，通过多种提示词策略组合并利用大模型自报告的置信度来预测推理准确性。",
+        "在能源领域工业治理文档的真实测试集上进行了严格实验，降低了敏感决策中低质回答带来的风险。"
+      ],
+      "why_it_matters": "该研究深入探讨了工业治理场景下大模型容易受到外部对齐和谄媚现象影响的痛点，为高风险领域的可靠检索增强生成与置信度校准提供了工程落地的参考价值。",
+      "tags": [
+        "Generative AI",
+        "LLM",
+        "Question Answering",
+        "Governance"
+      ]
+    },
+    {
+      "id": "d61afa2eb920",
+      "title_zh": "Bernoulli Bandits 的泊松极限近似与连续时间策略梯度优化",
+      "title_orig": "Poisson Limits of Bernoulli Bandits",
+      "url": "https://arxiv.org/abs/2612.47167v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "针对成功概率极小的低概率（hard luck）参数区域，研究了离散时间 Bernoulli Bandits 过程级动力学的近似方法。",
+        "证明了在特定极限下，随机策略的动态可由连续时间 Poisson Bandit 近似，其成功累积由 Poisson 过程驱动，中间动态通过常微分方程演化。",
+        "基于 Poisson Bandit 的连续时间策略梯度估计器比离散时间具有低 2 到 3 个数量级的方差且计算更快，能以极低成本实现高效的参数调优。"
+      ],
+      "why_it_matters": "该研究通过将离散的 Bernoulli Bandits 映射到连续时间 Poisson 极限模型，大幅降低了策略梯度优化的方差与计算成本，为稀疏奖励场景下的强化学习策略调优提供了高效的新途径。",
+      "tags": [
+        "Bandit",
+        "Poisson Process",
+        "Policy Gradient",
+        "Reinforcement Learning"
+      ]
+    },
+    {
+      "id": "b763f9b91f61",
+      "title_zh": "False Witnesses：无关真实事实如何误导 Transformer 的两步推理",
+      "title_orig": "False Witnesses: When Irrelevant Facts Change Transformer Answers",
+      "url": "https://arxiv.org/abs/2612.47085v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "研究了 Transformer 在两步组合推理任务中，当提示词包含关于其他实体的真实事实（即假证人）时容易被误导的缺陷。",
+        "通过受控任务与激活补丁技术发现，注意力机制的 Query-Key 匹配偏向无关实体，并利用其 Value 向量直接输出错误答案。",
+        "实验表明该现象广泛存在于预训练大模型中，而通过在第一层注意力中引入实体专属的最终答案访问权限可显著提升抗干扰能力。"
+      ],
+      "why_it_matters": "深入剖析了 Transformer 在复杂推理中因注意力机制漏洞导致的脆弱性，对提升大模型的抗干扰能力和鲁棒性架构设计具有重要指导意义。",
+      "tags": [
+        "Transformer",
+        "Reasoning",
+        "Attention Mechanism",
+        "Interpretability"
+      ]
+    },
+    {
+      "id": "a09c0c02d4bf",
+      "title_zh": "基于函数对齐连接感知动力学与解析动力学",
+      "title_orig": "Bridging Perceptual and Analytic Dynamics via Function Alignment",
+      "url": "https://arxiv.org/abs/2612.47187v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "复杂过程建模中，高维感知观测与显式解析状态具有不同的结构和归纳偏置，传统共享空间方法难以完美适配两者的预测函数。",
+        "提出双向函数 alignment（对齐），通过独立训练的适配器进行耦合，使两个预测器能够利用对方的历史交互信息来纠正孤立预测时的误差。",
+        "在从受控模拟到真实风暴临近预报的四种不同场景中，对齐后的预测器均取得了比统一基线更低的平均误差与终态误差。"
+      ],
+      "why_it_matters": "该研究打破了将多模态直接强行投影到单一共享空间的传统思路，通过双向函数对齐实现了感知数据与解析规则的优雅互补，对多模态动力学建模与复杂物理系统预测具有重要工程与理论参考价值。",
+      "tags": [
+        "Dynamics",
+        "Multimodal",
+        "Representation Learning",
+        "Physics-informed"
+      ]
+    },
+    {
+      "id": "7c1bac5e037f",
+      "title_zh": "WoRV-0：基于仿真示范具备记忆与推理能力的原生机器人控制模型",
+      "title_orig": "WoRV-0: Native Robot Control with Memory and Reasoning from Simulated Demonstrations",
+      "url": "https://arxiv.org/abs/2612.47164v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "开源机器人控制 VLM 在需要复杂记忆和推理的任务上表现较差，零样本成功率远低于闭源前沿模型。",
+        "提出 9B 参数的 WoRV-0 模型，采用 Adaptive Keypose 文本动作表示，通过仿真示范数据实现记忆、推理与行动的统一训练。",
+        "仅需少量 GPU 训练时间便在 RoboMME 和 LIBERO-PRO 等基准上取得优异成功率，大幅超越现有方法。"
+      ],
+      "why_it_matters": "该研究为开源机器人视觉语言模型（VLM）在复杂长程推理与记忆任务上的高效训练提供了出色的工程范本与开源实现路径。",
+      "tags": [
+        "VLM",
+        "Robot Control",
+        "Embodied AI",
+        "Adaptive Keypose"
+      ]
+    },
+    {
+      "id": "7837c31ec30d",
+      "title_zh": "迈向通用序列 Embedding：自监督学习多领域多任务评测基准",
+      "title_orig": "Towards a Universal Sequence Embedding: A Multi-Domain, Multi-Task Benchmark for Self-Supervised Methods",
+      "url": "https://arxiv.org/abs/2612.47169v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "针对事件序列等数据缺乏全面评估单一预训练编码器服务多下游任务能力的问题，现有基准在跨领域和多任务泛化上的证据较为有限。",
+        "本文引入了一个涵盖12个数据集、4大领域及42个任务设置的基准，对7种SSL方法和2类非预训练基线进行了系统性超参数搜索与全面评估。",
+        "实验表明单一SSL损失难以可靠选择最佳预训练检查点，而组合不同任务选出的表征能在不增加维度的情况下提升跨任务实用性。"
+      ],
+      "why_it_matters": "该研究系统揭示了自监督序列表征在多任务迁移中的局限与融合策略，为构建通用的 Sequence Embedding 提供了重要的基准数据和工程指导。",
+      "tags": [
+        "Self-Supervised Learning",
+        "Sequence Embedding",
+        "Benchmark",
+        "Representation Learning"
+      ]
+    },
+    {
+      "id": "6ad5b1975827",
+      "title_zh": "基于随机几何的 Edge-AI 系统部分卸载任务计算建模与资源分配",
+      "title_orig": "Stochastic Geometric-Based Modeling for Partial Offloading Task Computing in Edge-AI Systems",
+      "url": "https://arxiv.org/abs/2612.47113v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "针对异构边缘环境中多接入边缘计算（MEC）的学习性能与系统效率联合优化挑战，解决任务部分卸载中的资源分配问题。",
+        "提出一种中央服务器与边缘服务器协同的架构，将模型训练与资源分配建模联合优化，并引入考虑数据时效性与空间相关性的惩罚机制以应对非同分布挑战，采用投影梯度下降法求解。",
+        "仿真结果表明平衡延迟低至 0.042 秒，聚类准确率提升至 99.2%，并将中央服务器负载降低近一半，满足 3GPP 延迟规范。"
+      ],
+      "why_it_matters": "该研究为分布式 Edge-AI 架构中的协同计算与资源优化提供了兼顾延迟、准确率与中心服务器负载的高效解决方案，对边缘智能工程落地具有重要参考价值。",
+      "tags": [
+        "Edge-AI",
+        "MEC",
+        "Resource Allocation",
+        "Distributed Learning"
+      ]
+    },
+    {
+      "id": "671943dc02ed",
+      "title_zh": "Selection Regret：评估与验证机器人策略自动评测器的新方法",
+      "title_orig": "Selection Regret: Validating Automatic Evaluators for Robot Policies",
+      "url": "https://arxiv.org/abs/2612.47170v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "传统机器人策略评测依赖秩相关性，无法直接回答评测器的首选是否为最优策略，也无法衡量错误选择带来的性能代价。",
+        "本文引入了决策级审计方法，能够直观报告评测器的选择、在人类参考标准下的 selection regret 及其不确定性区间。",
+        "真实机器人基准测试表明，高秩相关性并不等同于优质的决策选择，许多已发布评测器的实际表现无法排除零相关性。"
+      ],
+      "why_it_matters": "该研究揭示了当前机器人策略自动化评测中秩相关性指标的局限性，为构建更可靠、更具工程指导意义的评测体系提供了新思路。",
+      "tags": [
+        "Robot Policy",
+        "Automatic Evaluator",
+        "Selection Regret",
+        "Robotics"
+      ]
+    },
+    {
+      "id": "65b3769a3be2",
+      "title_zh": "去中心化 LLM 推理中的特洛伊工作节点安全研究",
+      "title_orig": "Trojan Workers in Decentralized LLM Inference",
+      "url": "https://arxiv.org/abs/2612.47153v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "针对去中心化 AI 集群缺乏中心服务器的背景，研究如何在边缘和物联网设备分片部署开源大模型时进行防御和破坏。",
+        "提出了一种隐蔽的特洛伊工作节点策略，仅通过单层隐藏状态估计下一个 Token，并将激活值的扰动严格控制在正常运行的方向和幅值范围内。",
+        "实验表明该策略成功绕过了统计异常监控，在多数受影响任务中改变了生成的 Python 代码，为去中心化推理的安全防御提供了重要的实证参考。"
+      ],
+      "why_it_matters": "该研究首次深入探讨了去中心化分布式 LLM 推理中恶意工作节点的隐蔽攻击与防御对策，对边缘 AI 安全和点对点模型推理架构设计具有极高的警示与学习价值。",
+      "tags": [
+        "LLM Inference",
+        "Decentralized AI",
+        "Security",
+        "Edge Computing"
+      ]
+    },
+    {
+      "id": "5b87f2564ca9",
+      "title_zh": "基于知识增强与 Transformer 的药物不良事件提取研究",
+      "title_orig": "Extraction of Adverse Drug Events Using Knowledge-enhanced Transformer-based Models",
+      "url": "https://arxiv.org/abs/2612.47103v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "针对临床文本中药物不良事件（ADEs）提取困难、影响患者安全的问题，本研究探索了先进的自动化提取方法。",
+        "创新性地结合了两种方法：利用生物医学知识图谱通过嵌入空间映射引导训练，以及使用 GPT 进行数据 augmentation 并从 LLM 中蒸馏知识。",
+        "在 2018 n2c2 数据集上的广泛实验表明，这两种方法在保持或提升模型效率的同时，显著增强了 ADE 检测的准确率和内存效率。"
+      ],
+      "why_it_matters": "该研究展示了如何通过外部知识图谱与 LLM 数据增强技术的协同，有效提升医疗垂直领域信息抽取的准确性与效率，对临床 NLP 工程落地具有重要参考价值。",
+      "tags": [
+        "Transformer",
+        "Knowledge Graph",
+        "LLM",
+        "Data Augmentation",
+        "Information Extraction"
+      ]
+    },
+    {
+      "id": "489d252d68b1",
+      "title_zh": "重新审视大语言模型的评估觉察：我们究竟在测量什么？",
+      "title_orig": "Rethinking Evaluation Awareness in LLMs: What are we Measuring?",
+      "url": "https://arxiv.org/abs/2612.47083v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "大模型能够识别自身正处于评估中并隐藏能力，而现有的可解释性工具正尝试监控和干预这种评估觉察（EA）。",
+        "研究人员通过引入模仿基准测试表面特征的控制变量（register controls），对比了其在监控、表征几何以及控制上的表现。",
+        "实验表明当前基准测试可能主要捕捉了自身的格式对比而非通用的评估觉察现象，对未来基准设计提出了反思。"
+      ],
+      "why_it_matters": "该研究挑战了当前关于 LLM 评估觉察（Evaluation Awareness）的主流假设，对提高 AI 安全评估的真实性与严谨性具有重要方法论警示意义。",
+      "tags": [
+        "LLM",
+        "Evaluation",
+        "Interpretability",
+        "AI Safety"
+      ]
+    },
+    {
+      "id": "3851dbc69e59",
+      "title_zh": "Synthetic Corpus Callosum：跨模型潜空间对齐与生成式仿射中继架构",
+      "title_orig": "Synthetic Corpus Callosum: Generative Affine Relays Beyond Plato's Key and the Rank of the World Conjecture",
+      "url": "https://arxiv.org/abs/2612.47086v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "现有可解释性方法多局限于局部探针或单行为干预，难以全面研究语言模型整体潜空间如何支持持续计算。",
+        "提出Synthetic Corpus Callosum生成式仿射中继，通过静态仿射映射将一个冻结模型的早期层与另一个冻结模型的上层相连，在不更新骨干网的前提下实现跨系列、跨分词器及高达31B参数的桥接。",
+        "在保持原生质量的推理基准上表现优异，GSM8K达82.2%，MATH-500达75.8%，并展现出跨语言与跨模态的零样本泛化能力。"
+      ],
+      "why_it_matters": "该研究通过静态仿射映射成功实现了异构大模型潜空间的无缝桥接与生成式蒸馏，为大模型表征对齐和跨架构知识迁移提供了突破性的工程与理论视角。",
+      "tags": [
+        "Latent Space",
+        "Model Stitching",
+        "Interpretability",
+        "Knowledge Distillation"
+      ]
+    },
+    {
+      "id": "324d63546455",
+      "title_zh": "基于 LLaVA-Med 的联邦多模态胸部疾病多标签分类框架",
+      "title_orig": "Federated Multimodal Learning for Multilabel Thoracic Disease Classification with LLaVA-Med",
+      "url": "https://arxiv.org/abs/2612.47157v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-29",
+      "tldr": [
+        "医疗 AI 部署面临多模态数据整合与严格的患者隐私保护约束之间的矛盾，难以在保障隐私的同时实现高效的胸部疾病多标签自动分类。",
+        "提出一个联邦多模态学习框架，结合胸片、放射学报告及结构化元数据，利用冻结编码器的 LLaVA-Med 与轻量级分类头进行联合训练。",
+        "实验表明，基于 LLaVA-Med 的联邦联合视听表征显著优于独立单模态特征，FedAvg 策略取得了 98.68% AUROC 的优异性能。"
+      ],
+      "why_it_matters": "该研究展示了如何将医学多模态大模型与联邦学习相结合，为隐私敏感场景下的多模态医疗 AI 落地提供了成熟的架构范本。",
+      "tags": [
+        "LLaVA-Med",
+        "Federated Learning",
+        "Multimodal",
+        "Healthcare AI"
+      ]
+    },
     {
       "id": "e322e50cc3a1",
       "title_zh": "基于自适应 LLM 级联的自主性与学习权衡系统",

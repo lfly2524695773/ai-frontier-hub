@@ -1,10 +1,28 @@
 {
-  "updated_at": "2026-12-30T00:00:00Z",
+  "updated_at": "2026-12-30T07:17:32Z",
   "min_score": 80,
   "max_daily_picks": 2,
   "lookback_days": 60,
   "total_items": 0,
   "items": [],
-  "daily_logs": [],
+  "daily_logs": [
+    {
+      "date": "2026-12-30",
+      "status": "fetch_error",
+      "picked_count": 0,
+      "picked_ids": [],
+      "candidates_fetched": 0,
+      "candidates_screened": 0,
+      "top_score": null,
+      "note": "今日所有视频源抓取受限或暂时不可达，已跳过等待下次更新",
+      "source_warnings": [
+        "YouTube 源 [IndyDevDan] (UC_x36zCEGilGpB1m-V4gmjg) 抓取失败并跳过: Server error '503 Service Unavailable' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UC_x36zCEGilGpB1m-V4gmjg'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
+        "YouTube 源 [Cole Medin] (UCMwVTLZIRRUyyVrkjDpn4pA) 抓取失败并跳过: Server error '503 Service Unavailable' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UCMwVTLZIRRUyyVrkjDpn4pA'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
+        "YouTube 源 [AI Jason] (UCrXSVX9a1mj8l0CMLwKgMVw) 抓取失败并跳过: Server error '503 Service Unavailable' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UCrXSVX9a1mj8l0CMLwKgMVw'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
+        "YouTube 源 [技术爬爬虾 TechShrimp] (UCa6D2k5qhpOI9I-WT8fpd6g) 抓取失败并跳过: Server error '503 Service Unavailable' for url 'https://www.youtube.com/feeds/videos.xml?channel_id=UCa6D2k5qhpOI9I-WT8fpd6g'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503",
+        "B 站源 [跟李沐学AI] (UID:1567748478) 触发风控 code=-352 (风控校验失败)，已安全跳过"
+      ]
+    }
+  ],
   "recommended_dedup_keys": []
 }
