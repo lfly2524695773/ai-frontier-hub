@@ -37,9 +37,9 @@ flowchart LR
     end
 
     subgraph CI["GitHub Actions (每日定时 / 手动触发)"]
-        P1["scripts/fetch_and_build.py\n抓取 + 去重 + Gemini 提炼"]
-        P2["scripts/fetch_daily_skills.py\n两阶段漏斗 + 三层视频理解"]
-        SEC["scripts/check_secrets.py\n密钥安全门禁扫描"]
+        P1["scripts/fetch_and_build.py<br/>抓取 + 去重 + Gemini 提炼"]
+        P2["scripts/fetch_daily_skills.py<br/>两阶段漏斗 + 三层视频理解"]
+        SEC["scripts/check_secrets.py<br/>密钥安全门禁扫描"]
         P1 --> SEC
         P2 --> SEC
     end
@@ -50,20 +50,20 @@ flowchart LR
     end
 
     subgraph VPS["VPS 静态托管 (零常驻后端)"]
-        SYNC["scripts/vps_sync_data.sh\ncurl 校验 + mv 原子替换"]
+        SYNC["scripts/vps_sync_data.sh<br/>curl 校验 + mv 原子替换"]
         STATIC["静态站点目录 (Caddy 托管)"]
         SYNC --> STATIC
     end
 
     subgraph Local["本地开发与构建 (Windows)"]
-        BUILD["deploy.ps1\nnpm run build -> 安全扫描 -> tar.gz SCP"]
+        BUILD["deploy.ps1<br/>npm run build → 安全扫描 → tar.gz SCP"]
     end
 
     S1 --> P1
     S2 --> P2
     SEC --> D1 & D2
-    D1 & D2 -->|单向 HTTPS Raw 拉取| SYNC
-    BUILD -->|静态前端资产 (默认保护远端 data/)| STATIC
+    D1 & D2 -->|"单向 HTTPS Raw 拉取"| SYNC
+    BUILD -->|"静态前端资产 (默认保护远端 data/)"| STATIC
 ```
 
 ### 设计原则
