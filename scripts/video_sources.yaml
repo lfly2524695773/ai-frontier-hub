@@ -54,6 +54,48 @@ sources:
     enabled: true
     note: "AI 工具链、MCP、开源项目部署与高效开发工作流实战"
 
+  - name: "AI Engineer"
+    type: "youtube_channel"
+    channel_id: "UCLKPca3kwwd-B59HNr-_lvA"
+    min_duration_sec: 300
+    enabled: true
+    note: "一线大厂工程师关于 Agent、Eval、Context Engineering 的生产级实战演讲"
+
+  - name: "Latent Space"
+    type: "youtube_channel"
+    channel_id: "UCxBcwypKK-W3GHd_RZ9FZrQ"
+    min_duration_sec: 300
+    enabled: true
+    note: "深度 AI 工程、Agent 架构与真实技术权衡访谈"
+
+  - name: "Dave Ebbelaar"
+    type: "youtube_channel"
+    channel_id: "UCn8ujwUInbJkBhffxqAPBVQ"
+    min_duration_sec: 300
+    enabled: true
+    note: "零标题党 Python 生产级 AI Agent、RAG 与工程架构实战"
+
+  - name: "Simon Willison"
+    type: "youtube_channel"
+    channel_id: "UCPzGwk1N5ea7sV3S2c2x1kg"
+    min_duration_sec: 300
+    enabled: true
+    note: "极其务实的 LLM 工具链、CLI 自动化与 RAG 工程实战"
+
+  - name: "bycloud"
+    type: "youtube_channel"
+    channel_id: "UCgfe2ooZD3VJPB6aJAnuQng"
+    min_duration_sec: 300
+    enabled: true
+    note: "高信息密度前沿 AI 研究与开源技术硬核解读"
+
+  - name: "Hung-yi Lee (李宏毅)"
+    type: "youtube_channel"
+    channel_id: "UC2ggjtuuWvxrHHHiaDH1dlQ"
+    min_duration_sec: 300
+    enabled: true
+    note: "中文顶级硬核 LLM、AI Agent 与最新机制原理精讲"
+
   # --- B 站硬核 AI / 开发实战 UP 主（示例模板，当前暂不启用，保留完整代码与配置结构） ---
 
   - name: "跟李沐学AI"
