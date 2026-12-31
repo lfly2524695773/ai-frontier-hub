@@ -16,13 +16,20 @@ import {
   resolveTabId,
 } from './utils/fontScale';
 import {
+  DEFAULT_PAGE_MARGIN,
+  clampPageMargin,
+  resolvePageWidths,
+} from './utils/pageMargin';
+import {
   STORAGE_SYNC_EVENT,
+  loadPageMargin,
   loadSearchCaseSensitive,
   loadSearchHighlight,
   loadSearchMode,
   loadSearchSlashShortcut,
   loadTabFontScales,
   loadTheme,
+  savePageMargin,
   saveSearchCaseSensitive,
   saveSearchHighlight,
   saveSearchMode,
@@ -43,6 +50,7 @@ function AppShell() {
     loadSearchSlashShortcut(),
   );
   const [tabFontScales, setTabFontScales] = useState<TabFontScales>(() => loadTabFontScales());
+  const [pageMargin, setPageMargin] = useState<number>(() => loadPageMargin());
 
   useEffect(() => {
     saveTheme(theme);
@@ -69,6 +77,10 @@ function AppShell() {
   }, [tabFontScales]);
 
   useEffect(() => {
+    savePageMargin(pageMargin);
+  }, [pageMargin]);
+
+  useEffect(() => {
     const handleStorageSync = () => {
       setTheme(loadTheme());
       setSearchHighlight(loadSearchHighlight());
@@ -76,6 +88,7 @@ function AppShell() {
       setSearchCaseSensitive(loadSearchCaseSensitive());
       setSearchSlashShortcut(loadSearchSlashShortcut());
       setTabFontScales(loadTabFontScales());
+      setPageMargin(loadPageMargin());
     };
 
     window.addEventListener(STORAGE_SYNC_EVENT, handleStorageSync);
@@ -121,6 +134,17 @@ function AppShell() {
     setTabFontScales(createDefaultTabFontScales(DEFAULT_TAB_FONT_SCALE));
   };
 
+  const handleChangePageMargin = (nextMargin: number) => {
+    const safeMargin = clampPageMargin(nextMargin);
+    setPageMargin((prev) => (prev === safeMargin ? prev : safeMargin));
+  };
+
+  const handleResetPageMargin = () => {
+    setPageMargin(DEFAULT_PAGE_MARGIN);
+  };
+
+  const pageWidths = resolvePageWidths(pageMargin);
+
   const searchProps: SearchSettingsProps = {
     highlightEnabled: searchHighlight,
     onToggleHighlight: handleToggleSearchHighlight,
@@ -131,8 +155,11 @@ function AppShell() {
     slashShortcutEnabled: searchSlashShortcut,
   };
 
-  const mainFontStyle = {
+  const mainLayoutStyle = {
     '--tab-font-scale': String(activeFontScale / 100),
+    '--page-max-width': `${pageWidths.basePx}px`,
+    '--page-stream-max-width': `${pageWidths.streamPx}px`,
+    '--page-narrow-max-width': `${pageWidths.narrowPx}px`,
   } as CSSProperties;
 
   return (
@@ -154,11 +181,14 @@ function AppShell() {
         onApplyFontScaleToAll={handleApplyFontScaleToAll}
         onResetTabFontScale={handleResetTabFontScale}
         onResetAllFontScales={handleResetAllFontScales}
+        pageMargin={pageMargin}
+        onChangePageMargin={handleChangePageMargin}
+        onResetPageMargin={handleResetPageMargin}
       />
 
       <main
-        className="tab-font-scope mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8"
-        style={mainFontStyle}
+        className="tab-font-scope mx-auto w-full max-w-[var(--page-max-width)] flex-1 px-4 py-6 sm:px-6 sm:py-8"
+        style={mainLayoutStyle}
       >
         <Routes>
           <Route path="/" element={<FeedPage {...searchProps} />} />

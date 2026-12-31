@@ -311,7 +311,7 @@ export function FeedPage({
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 pb-20">
+    <div className="mx-auto max-w-[var(--page-stream-max-width,64rem)] space-y-5 pb-20">
       {/* Compact Header & Live Telemetry Strip */}
       <header className="flex flex-col justify-between gap-3 md:flex-row md:items-end md:gap-4">
         <div className="min-w-0 space-y-1">

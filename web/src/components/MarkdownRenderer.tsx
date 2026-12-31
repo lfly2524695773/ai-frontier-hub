@@ -55,7 +55,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   };
 
   return (
-    <div className="group not-prose my-4 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/90">
+    <div className="group not-prose my-4 max-w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/90">
       <div className="flex items-center justify-between border-b border-zinc-200/80 bg-zinc-100/70 px-3.5 py-1.5 dark:border-zinc-800 dark:bg-zinc-900">
         <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
           {lang}
@@ -78,7 +78,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-3.5 text-[13px] leading-relaxed">{children}</pre>
+      <pre className="max-w-full overflow-x-auto p-3.5 text-[13px] leading-relaxed">{children}</pre>
     </div>
   );
 }
@@ -106,9 +106,9 @@ export function MarkdownRenderer({
   return (
     <div
       className={[
-        'prose prose-sm prose-zinc max-w-none dark:prose-invert',
+        'prose prose-sm prose-zinc min-w-0 max-w-none break-words dark:prose-invert',
         'prose-headings:scroll-mt-20 prose-headings:font-semibold prose-headings:tracking-tight',
-        'prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:underline dark:prose-a:text-indigo-400',
+        'prose-a:break-words prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:underline dark:prose-a:text-indigo-400',
         'prose-code:break-words prose-code:rounded prose-code:bg-zinc-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.86em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-zinc-800/90',
         'prose-blockquote:border-l-indigo-500/70 prose-blockquote:bg-zinc-50 prose-blockquote:py-0.5 prose-blockquote:not-italic dark:prose-blockquote:bg-zinc-900/50',
         className,
@@ -136,7 +136,7 @@ export function MarkdownRenderer({
           },
           table({ children, ...props }) {
             return (
-              <div className="my-4 overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+              <div className="my-4 max-w-full overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
                 <table className="my-0 w-full text-left text-xs" {...props}>
                   {children}
                 </table>

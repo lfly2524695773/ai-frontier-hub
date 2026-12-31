@@ -36,7 +36,7 @@ export function NoteToc({
 
   if (variant === 'inline') {
     return (
-      <div className="mb-5 rounded-xl border border-zinc-200/80 bg-zinc-50/70 xl:hidden dark:border-zinc-800 dark:bg-zinc-950/50">
+      <div className="mb-5 rounded-xl border border-zinc-200/80 bg-zinc-50/70 @[980px]:hidden dark:border-zinc-800 dark:bg-zinc-950/50">
         <button
           type="button"
           aria-expanded={inlineOpen}
@@ -106,7 +106,7 @@ export function NoteToc({
   return (
     <aside
       aria-label={collapsed ? '本篇目录大纲（已收起）' : '本篇目录大纲'}
-      className="relative hidden min-w-0 overflow-hidden xl:sticky xl:top-20 xl:block xl:min-h-[126px] xl:self-start"
+      className="relative hidden min-w-0 overflow-hidden @[980px]:sticky @[980px]:top-20 @[980px]:block @[980px]:min-h-[126px] @[980px]:self-start"
     >
       {/* Collapsed slim sticky expand rail */}
       <button

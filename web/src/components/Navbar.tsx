@@ -14,6 +14,7 @@ import {
   Menu,
   Minus,
   Moon,
+  MoveHorizontal,
   Plus,
   Radar,
   RotateCcw,
@@ -34,6 +35,15 @@ import {
   TAB_ITEMS,
   TAB_LABEL_MAP,
 } from '../utils/fontScale';
+import {
+  DEFAULT_PAGE_MARGIN,
+  MAX_PAGE_MARGIN,
+  MIN_PAGE_MARGIN,
+  ORIGINAL_PAGE_MARGIN,
+  PAGE_MARGIN_STEP,
+  getPageMarginLabel,
+  resolvePageWidths,
+} from '../utils/pageMargin';
 import {
   applyStorageBackup,
   downloadStorageBackup,
@@ -59,6 +69,9 @@ interface NavbarProps {
   onApplyFontScaleToAll: (scale: number) => void;
   onResetTabFontScale: (tabId: TabId) => void;
   onResetAllFontScales: () => void;
+  pageMargin: number;
+  onChangePageMargin: (nextMargin: number) => void;
+  onResetPageMargin: () => void;
 }
 
 const NAV_ITEMS = [
@@ -93,6 +106,9 @@ export function Navbar({
   onApplyFontScaleToAll,
   onResetTabFontScale,
   onResetAllFontScales,
+  pageMargin,
+  onChangePageMargin,
+  onResetPageMargin,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -194,6 +210,9 @@ export function Navbar({
   const customizedCount = TAB_ITEMS.filter(
     ({ id }) => tabFontScales[id] !== DEFAULT_TAB_FONT_SCALE,
   ).length;
+  const pageWidths = resolvePageWidths(pageMargin);
+  const defaultPageWidths = resolvePageWidths(DEFAULT_PAGE_MARGIN);
+  const pageMarginLabel = getPageMarginLabel(pageMargin);
 
   const handleSyncToAll = () => {
     onApplyFontScaleToAll(activeFontScale);
@@ -518,6 +537,126 @@ export function Navbar({
                     </div>
                   </div>
 
+                  {/* Page Side Margin Controls */}
+                  <div className="space-y-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-100">
+                        <MoveHorizontal className="h-3.5 w-3.5 text-indigo-500" />
+                        <span>页面两侧留白</span>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+                        <span>
+                          {pageMargin} · {pageMarginLabel} · {pageWidths.basePx}px
+                        </span>
+                        {pageMargin === DEFAULT_PAGE_MARGIN && (
+                          <span className="font-sans text-[10px] text-indigo-600 dark:text-indigo-400">
+                            默认
+                          </span>
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={pageMargin <= MIN_PAGE_MARGIN}
+                          onClick={() => onChangePageMargin(pageMargin - PAGE_MARGIN_STEP)}
+                          aria-label="减小页面两侧留白"
+                          title={`减小留白 (-${PAGE_MARGIN_STEP}，版心更宽)`}
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+
+                        <input
+                          type="range"
+                          min={MIN_PAGE_MARGIN}
+                          max={MAX_PAGE_MARGIN}
+                          step={PAGE_MARGIN_STEP}
+                          value={pageMargin}
+                          onChange={(e) => onChangePageMargin(Number(e.target.value))}
+                          aria-label="调节页面两侧留白"
+                          aria-valuetext={`${pageMargin}，${pageMarginLabel}，基准版心 ${pageWidths.basePx} 像素`}
+                          className="h-1.5 w-full flex-1 cursor-pointer appearance-none rounded-full bg-zinc-200 accent-indigo-600 dark:bg-zinc-700 dark:accent-indigo-400"
+                        />
+
+                        <button
+                          type="button"
+                          disabled={pageMargin >= MAX_PAGE_MARGIN}
+                          onClick={() => onChangePageMargin(pageMargin + PAGE_MARGIN_STEP)}
+                          aria-label="增大页面两侧留白"
+                          title={`增大留白 (+${PAGE_MARGIN_STEP}，版心更收拢)`}
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={pageMargin === DEFAULT_PAGE_MARGIN}
+                          onClick={onResetPageMargin}
+                          aria-label={`重置页面两侧留白为默认 ${DEFAULT_PAGE_MARGIN}`}
+                          title={`重置为默认留白 (${DEFAULT_PAGE_MARGIN} · ${defaultPageWidths.basePx}px)`}
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="mt-2 flex items-center justify-between text-[10px] text-zinc-400 dark:text-zinc-500">
+                        <button
+                          type="button"
+                          onClick={() => onChangePageMargin(MIN_PAGE_MARGIN)}
+                          className={[
+                            'rounded px-1 py-0.2 transition-colors hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                            pageMargin === MIN_PAGE_MARGIN
+                              ? 'font-semibold text-indigo-600 dark:text-indigo-400'
+                              : '',
+                          ].join(' ')}
+                        >
+                          宽屏 0
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onChangePageMargin(ORIGINAL_PAGE_MARGIN)}
+                          className={[
+                            'rounded px-1 py-0.2 transition-colors hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                            pageMargin === ORIGINAL_PAGE_MARGIN
+                              ? 'font-semibold text-indigo-600 dark:text-indigo-400'
+                              : '',
+                          ].join(' ')}
+                        >
+                          原宽 50
+                        </button>
+                        <button
+                          type="button"
+                          onClick={onResetPageMargin}
+                          className={[
+                            'rounded px-1 py-0.2 transition-colors hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                            pageMargin === DEFAULT_PAGE_MARGIN
+                              ? 'font-semibold text-indigo-600 dark:text-indigo-400'
+                              : '',
+                          ].join(' ')}
+                        >
+                          默认 {DEFAULT_PAGE_MARGIN}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onChangePageMargin(MAX_PAGE_MARGIN)}
+                          className={[
+                            'rounded px-1 py-0.2 transition-colors hover:bg-zinc-200/70 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200',
+                            pageMargin === MAX_PAGE_MARGIN
+                              ? 'font-semibold text-indigo-600 dark:text-indigo-400'
+                              : '',
+                          ].join(' ')}
+                        >
+                          专注 100
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* Toggle: Search Highlight */}
                   <div className="flex items-start justify-between gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
                     <div className="space-y-0.5">
@@ -694,7 +833,7 @@ export function Navbar({
                         <span>配置与进度备份</span>
                       </div>
                       <p className="text-[10px] leading-relaxed text-zinc-400 dark:text-zinc-500">
-                        导出或导入已读、已学、导出篮与全部显示/字号设置 (.json)
+                        导出或导入已读、已学、导出篮与全部显示/留白/字号设置 (.json)
                       </p>
                     </div>
 

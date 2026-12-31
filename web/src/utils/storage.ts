@@ -1,5 +1,6 @@
 import type { SearchMode, TabFontScales, ThemeMode } from '../types';
 import { TAB_ITEMS, clampFontScale, createDefaultTabFontScales } from './fontScale';
+import { DEFAULT_PAGE_MARGIN, clampPageMargin } from './pageMargin';
 
 const KEYS = {
   READ_IDS: 'ai_hub_read_ids',
@@ -13,6 +14,7 @@ const KEYS = {
   SEARCH_CASE_SENSITIVE: 'ai_hub_search_case_sensitive',
   SEARCH_SLASH_SHORTCUT: 'ai_hub_search_slash_shortcut',
   TAB_FONT_SCALES: 'ai_hub_tab_font_scales',
+  PAGE_MARGIN: 'ai_hub_page_margin',
 } as const;
 
 function readStringArray(key: string): string[] {
@@ -214,6 +216,26 @@ export function saveTabFontScales(scales: TabFontScales): void {
   writeJson(KEYS.TAB_FONT_SCALES, scales);
 }
 
+export function loadPageMargin(): number {
+  try {
+    const raw = localStorage.getItem(KEYS.PAGE_MARGIN);
+    if (raw === null) return DEFAULT_PAGE_MARGIN;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed)) return DEFAULT_PAGE_MARGIN;
+    return clampPageMargin(parsed);
+  } catch {
+    return DEFAULT_PAGE_MARGIN;
+  }
+}
+
+export function savePageMargin(margin: number): void {
+  try {
+    localStorage.setItem(KEYS.PAGE_MARGIN, String(clampPageMargin(margin)));
+  } catch {
+    // Ignore
+  }
+}
+
 export const STORAGE_SYNC_EVENT = 'ai-frontier-hub:storage-sync';
 
 export type StorageImportMode = 'merge' | 'overwrite';
@@ -230,6 +252,7 @@ export interface StorageBackupData {
   search_case_sensitive: boolean;
   search_slash_shortcut: boolean;
   tab_font_scales: TabFontScales;
+  page_margin: number;
 }
 
 export interface StorageBackupPayload {
@@ -300,6 +323,7 @@ export function createStorageBackupPayload(): StorageBackupPayload {
       search_case_sensitive: loadSearchCaseSensitive(),
       search_slash_shortcut: loadSearchSlashShortcut(),
       tab_font_scales: loadTabFontScales(),
+      page_margin: loadPageMargin(),
     },
   };
 }
@@ -421,6 +445,11 @@ export function parseStorageBackup(rawText: string): ParseStorageBackupResult {
     recognizedCount += 1;
   }
 
+  if (typeof sourceObj.page_margin === 'number' && Number.isFinite(sourceObj.page_margin)) {
+    data.page_margin = clampPageMargin(sourceObj.page_margin);
+    recognizedCount += 1;
+  }
+
   if (recognizedCount === 0) {
     return {
       ok: false,
@@ -435,6 +464,7 @@ export function parseStorageBackup(rawText: string): ParseStorageBackupResult {
     data.search_case_sensitive !== undefined ||
     data.search_slash_shortcut !== undefined ||
     data.tab_font_scales !== undefined ||
+    data.page_margin !== undefined ||
     data.hide_read !== undefined ||
     data.hide_learned_skills !== undefined;
 
@@ -509,6 +539,10 @@ export function applyStorageBackup(
 
   if (data.tab_font_scales !== undefined) {
     saveTabFontScales(data.tab_font_scales);
+  }
+
+  if (data.page_margin !== undefined) {
+    savePageMargin(data.page_margin);
   }
 
   if (typeof window !== 'undefined') {

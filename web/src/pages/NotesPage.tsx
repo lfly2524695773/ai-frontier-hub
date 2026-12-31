@@ -250,25 +250,27 @@ export function NotesPage({
   const gridLayoutClass = useMemo(() => {
     if (hasToc) {
       if (leftOpen && rightOpen) {
-        return 'lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)_216px]';
+        return '@[720px]:grid-cols-[240px_minmax(0,1fr)] @[980px]:grid-cols-[248px_minmax(0,1fr)_216px]';
       }
       if (!leftOpen && rightOpen) {
-        return 'lg:grid-cols-[40px_minmax(0,1fr)] xl:grid-cols-[40px_minmax(0,1fr)_216px]';
+        return '@[720px]:grid-cols-[40px_minmax(0,1fr)] @[980px]:grid-cols-[40px_minmax(0,1fr)_216px]';
       }
       if (leftOpen && !rightOpen) {
-        return 'lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)_40px]';
+        return '@[720px]:grid-cols-[240px_minmax(0,1fr)] @[980px]:grid-cols-[248px_minmax(0,1fr)_40px]';
       }
-      return 'lg:grid-cols-[40px_minmax(0,1fr)] xl:grid-cols-[40px_minmax(0,1fr)_40px]';
+      return '@[720px]:grid-cols-[40px_minmax(0,1fr)] @[980px]:grid-cols-[40px_minmax(0,1fr)_40px]';
     }
     return leftOpen
-      ? 'lg:grid-cols-[280px_minmax(0,1fr)]'
-      : 'lg:grid-cols-[40px_minmax(0,1fr)]';
+      ? '@[720px]:grid-cols-[260px_minmax(0,1fr)]'
+      : '@[720px]:grid-cols-[40px_minmax(0,1fr)]';
   }, [hasToc, leftOpen, rightOpen]);
 
-  const leftExpandedWidthClass = hasToc ? 'lg:w-[260px] xl:w-[248px]' : 'lg:w-[280px]';
+  const leftExpandedWidthClass = hasToc
+    ? '@[720px]:w-[240px] @[980px]:w-[248px]'
+    : '@[720px]:w-[260px]';
 
   return (
-    <div className="space-y-5">
+    <div className="@container space-y-5">
       <header className="space-y-1">
         <h1 className="text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-50">
           AI 学习笔记
@@ -330,7 +332,7 @@ export function NotesPage({
                 aria-pressed={rightOpen}
                 title={rightOpen ? '收起右侧本篇目录' : '展开右侧本篇目录'}
                 className={[
-                  'hidden h-full items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors xl:inline-flex',
+                  'hidden h-full items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors @[980px]:inline-flex',
                   rightOpen
                     ? 'bg-white text-zinc-800 shadow-2xs dark:bg-zinc-800 dark:text-zinc-100'
                     : 'text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100',
@@ -354,14 +356,14 @@ export function NotesPage({
         {/* Left Collapsible Sidebar: Category Filter & Directory */}
         <aside
           aria-label={leftOpen ? '笔记列表侧边栏' : '笔记列表（已收起）'}
-          className="relative min-w-0 overflow-hidden lg:sticky lg:top-20 lg:min-h-[126px] lg:self-start"
+          className="relative min-w-0 overflow-hidden @[720px]:sticky @[720px]:top-20 @[720px]:min-h-[126px] @[720px]:self-start"
         >
           {/* Mobile / Tablet compact expand bar */}
           <div
             aria-hidden={leftOpen}
             inert={leftOpen ? true : undefined}
             className={[
-              'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:hidden',
+              'grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none @[720px]:hidden',
               leftOpen ? 'pointer-events-none grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
             ].join(' ')}
           >
@@ -396,7 +398,7 @@ export function NotesPage({
             inert={leftOpen ? true : undefined}
             title={`展开笔记列表（${evaluatedNotes.length} 篇）`}
             className={[
-              'absolute top-0 left-0 z-10 hidden w-10 flex-col items-center gap-2 rounded-xl border border-zinc-200/90 bg-white/90 py-3 text-zinc-500 shadow-2xs transition-all hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-600 motion-reduce:transition-none lg:flex dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300',
+              'absolute top-0 left-0 z-10 hidden w-10 flex-col items-center gap-2 rounded-xl border border-zinc-200/90 bg-white/90 py-3 text-zinc-500 shadow-2xs transition-all hover:border-indigo-300 hover:bg-indigo-50/50 hover:text-indigo-600 motion-reduce:transition-none @[720px]:flex dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-950/30 dark:hover:text-indigo-300',
               leftOpen
                 ? 'pointer-events-none scale-90 opacity-0 duration-150 ease-in'
                 : 'pointer-events-auto scale-100 opacity-100 delay-100 duration-200 ease-out',
@@ -419,12 +421,12 @@ export function NotesPage({
               'grid transition-[grid-template-rows,opacity,transform] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
               leftOpen
                 ? 'pointer-events-auto grid-rows-[1fr] translate-x-0 opacity-100 delay-75 duration-300'
-                : 'pointer-events-none grid-rows-[0fr] opacity-0 duration-200 lg:-translate-x-3',
+                : 'pointer-events-none grid-rows-[0fr] opacity-0 duration-200 @[720px]:-translate-x-3',
             ].join(' ')}
           >
             <div className="overflow-hidden">
               <div
-                className={`space-y-3 pb-0.5 lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto ${leftExpandedWidthClass}`}
+                className={`space-y-3 pb-0.5 @[720px]:max-h-[calc(100vh-6.5rem)] @[720px]:overflow-y-auto ${leftExpandedWidthClass}`}
               >
                 <div className="rounded-xl border border-zinc-200/90 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
                   <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-zinc-100 pb-2 dark:border-zinc-800/80">

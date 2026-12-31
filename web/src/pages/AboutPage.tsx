@@ -60,7 +60,7 @@ export function AboutPage({
   }, [displayName, role, domain, stack, parsed.content, compiled]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto max-w-[var(--page-narrow-max-width,56rem)] space-y-5">
       {/* Unified Search Toolbar */}
       <UnifiedSearchBar
         query={query}
