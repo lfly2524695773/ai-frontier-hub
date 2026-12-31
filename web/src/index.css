@@ -169,3 +169,35 @@ mark.search-highlight {
   color: #18181b;
   box-shadow: 0 0 0 1px rgba(254, 240, 138, 0.8);
 }
+
+/* Per-tab scoped font size scaling (Navbar, Settings Popover, and Footer stay fixed) */
+.tab-font-scope {
+  --text-xs: calc(0.75rem * var(--tab-font-scale, 1));
+  --text-sm: calc(0.875rem * var(--tab-font-scale, 1));
+  --text-base: calc(1rem * var(--tab-font-scale, 1));
+  --text-lg: calc(1.125rem * var(--tab-font-scale, 1));
+  --text-xl: calc(1.25rem * var(--tab-font-scale, 1));
+  --text-2xl: calc(1.5rem * var(--tab-font-scale, 1));
+  --text-3xl: calc(1.875rem * var(--tab-font-scale, 1));
+  font-size: calc(1rem * var(--tab-font-scale, 1));
+}
+
+.tab-font-scope .prose-sm {
+  font-size: calc(0.875rem * var(--tab-font-scale, 1));
+}
+
+.tab-font-scope .text-\[10px\] {
+  font-size: calc(0.625rem * var(--tab-font-scale, 1));
+}
+
+.tab-font-scope .text-\[11px\] {
+  font-size: calc(0.6875rem * var(--tab-font-scale, 1));
+}
+
+.tab-font-scope .text-\[12px\] {
+  font-size: calc(0.75rem * var(--tab-font-scale, 1));
+}
+
+.tab-font-scope .text-\[13px\] {
+  font-size: calc(0.8125rem * var(--tab-font-scale, 1));
+}

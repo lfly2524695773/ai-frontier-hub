@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
+  ALargeSmall,
   BookOpen,
+  Check,
+  ChevronDown,
+  ChevronRight,
   Highlighter,
   Layers,
   Menu,
+  Minus,
   Moon,
+  Plus,
   Radar,
+  RotateCcw,
   Settings,
   Sun,
   Terminal,
@@ -14,7 +21,15 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import type { SearchMode, ThemeMode } from '../types';
+import type { SearchMode, TabFontScales, TabId, ThemeMode } from '../types';
+import {
+  DEFAULT_TAB_FONT_SCALE,
+  MAX_TAB_FONT_SCALE,
+  MIN_TAB_FONT_SCALE,
+  TAB_FONT_SCALE_STEP,
+  TAB_ITEMS,
+  TAB_LABEL_MAP,
+} from '../utils/fontScale';
 
 interface NavbarProps {
   theme: ThemeMode;
@@ -25,6 +40,12 @@ interface NavbarProps {
   onSearchModeChange: (mode: SearchMode) => void;
   searchCaseSensitive: boolean;
   onToggleSearchCaseSensitive: () => void;
+  activeTabId: TabId;
+  tabFontScales: TabFontScales;
+  onChangeTabFontScale: (tabId: TabId, nextScale: number) => void;
+  onApplyFontScaleToAll: (scale: number) => void;
+  onResetTabFontScale: (tabId: TabId) => void;
+  onResetAllFontScales: () => void;
 }
 
 const NAV_ITEMS = [
@@ -51,10 +72,49 @@ export function Navbar({
   onSearchModeChange,
   searchCaseSensitive,
   onToggleSearchCaseSensitive,
+  activeTabId,
+  tabFontScales,
+  onChangeTabFontScale,
+  onApplyFontScaleToAll,
+  onResetTabFontScale,
+  onResetAllFontScales,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [allTabsFontOpen, setAllTabsFontOpen] = useState(false);
+  const [syncedAllFeedback, setSyncedAllFeedback] = useState(false);
   const settingsContainerRef = useRef<HTMLDivElement>(null);
+  const syncTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current);
+      }
+    };
+  }, []);
+
+  const activeFontScale = tabFontScales[activeTabId];
+  const activeTabLabel = TAB_LABEL_MAP[activeTabId];
+  const allMatchActiveScale = TAB_ITEMS.every(({ id }) => tabFontScales[id] === activeFontScale);
+  const hasAnyNonDefaultScale = TAB_ITEMS.some(
+    ({ id }) => tabFontScales[id] !== DEFAULT_TAB_FONT_SCALE,
+  );
+  const customizedCount = TAB_ITEMS.filter(
+    ({ id }) => tabFontScales[id] !== DEFAULT_TAB_FONT_SCALE,
+  ).length;
+
+  const handleSyncToAll = () => {
+    onApplyFontScaleToAll(activeFontScale);
+    setSyncedAllFeedback(true);
+    if (syncTimerRef.current !== null) {
+      window.clearTimeout(syncTimerRef.current);
+    }
+    syncTimerRef.current = window.setTimeout(() => {
+      setSyncedAllFeedback(false);
+      syncTimerRef.current = null;
+    }, 1500);
+  };
 
   useEffect(() => {
     if (!settingsOpen) return;
@@ -147,7 +207,7 @@ export function Navbar({
               <div
                 role="dialog"
                 aria-label="显示与搜索设置"
-                className="absolute top-full right-0 z-50 mt-2 w-72 rounded-xl border border-zinc-200/90 bg-white p-3.5 shadow-lg ring-1 ring-black/5 dark:border-zinc-800 dark:bg-zinc-900 dark:ring-white/5"
+                className="absolute top-full right-0 z-50 mt-2 max-h-[calc(100vh-5rem)] w-80 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-xl border border-zinc-200/90 bg-white p-3.5 shadow-lg ring-1 ring-black/5 dark:border-zinc-800 dark:bg-zinc-900 dark:ring-white/5"
               >
                 <div className="mb-3 flex items-center justify-between border-b border-zinc-100 pb-2 dark:border-zinc-800">
                   <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
@@ -164,8 +224,211 @@ export function Navbar({
                 </div>
 
                 <div className="space-y-3.5">
+                  {/* Per-Tab Font Scale Controls */}
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-100">
+                        <ALargeSmall className="h-3.5 w-3.5 text-indigo-500" />
+                        <span>签页独立字号</span>
+                      </div>
+                      <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                        当前 · {activeTabLabel}
+                      </span>
+                    </div>
+
+                    {/* Active Tab Quick Stepper */}
+                    <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/60">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="inline-flex flex-1 items-center justify-between rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-700/80 dark:bg-zinc-900">
+                          <button
+                            type="button"
+                            disabled={activeFontScale <= MIN_TAB_FONT_SCALE}
+                            onClick={() =>
+                              onChangeTabFontScale(
+                                activeTabId,
+                                activeFontScale - TAB_FONT_SCALE_STEP,
+                              )
+                            }
+                            aria-label={`减小${activeTabLabel}字号`}
+                            title={`减小字号 (-${TAB_FONT_SCALE_STEP}%)`}
+                            className="inline-flex h-7 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-35 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+
+                          <div className="flex items-baseline gap-1 px-2">
+                            <span className="font-mono text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                              {activeFontScale}%
+                            </span>
+                            {activeFontScale === DEFAULT_TAB_FONT_SCALE && (
+                              <span className="text-[10px] text-zinc-400 dark:text-zinc-500">
+                                默认
+                              </span>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={activeFontScale >= MAX_TAB_FONT_SCALE}
+                            onClick={() =>
+                              onChangeTabFontScale(
+                                activeTabId,
+                                activeFontScale + TAB_FONT_SCALE_STEP,
+                              )
+                            }
+                            aria-label={`增大${activeTabLabel}字号`}
+                            title={`增大字号 (+${TAB_FONT_SCALE_STEP}%)`}
+                            className="inline-flex h-7 w-8 items-center justify-center rounded-md text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-35 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={activeFontScale === DEFAULT_TAB_FONT_SCALE}
+                          onClick={() => onResetTabFontScale(activeTabId)}
+                          aria-label={`重置${activeTabLabel}字号为默认 ${DEFAULT_TAB_FONT_SCALE}%`}
+                          title={`重置当前签页为默认 ${DEFAULT_TAB_FONT_SCALE}%`}
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-35 dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          disabled={allMatchActiveScale && !syncedAllFeedback}
+                          onClick={handleSyncToAll}
+                          className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-indigo-600 transition-colors hover:bg-indigo-50 disabled:cursor-not-allowed disabled:text-zinc-400 disabled:hover:bg-transparent dark:text-indigo-400 dark:hover:bg-indigo-500/15 dark:disabled:text-zinc-600"
+                        >
+                          {syncedAllFeedback ? (
+                            <>
+                              <Check className="h-3 w-3 text-emerald-500" />
+                              <span className="text-emerald-600 dark:text-emerald-400">
+                                已同步全部签页
+                              </span>
+                            </>
+                          ) : (
+                            <span>同步到全部签页</span>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={!hasAnyNonDefaultScale}
+                          onClick={onResetAllFontScales}
+                          className="rounded-md px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-800 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                        >
+                          全部重置 ({DEFAULT_TAB_FONT_SCALE}%)
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Collapsible All 6 Tabs List */}
+                    <div className="rounded-lg border border-zinc-200/70 bg-white dark:border-zinc-800 dark:bg-zinc-950/40">
+                      <button
+                        type="button"
+                        aria-expanded={allTabsFontOpen}
+                        onClick={() => setAllTabsFontOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between px-2.5 py-1.5 text-[11px] font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100"
+                      >
+                        <span className="inline-flex items-center gap-1">
+                          {allTabsFontOpen ? (
+                            <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+                          ) : (
+                            <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
+                          )}
+                          <span>全部签页独立设置</span>
+                        </span>
+                        <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-500">
+                          {customizedCount > 0 ? `${customizedCount}/6 已自定义` : '6 个签页'}
+                        </span>
+                      </button>
+
+                      {allTabsFontOpen && (
+                        <div className="space-y-1 border-t border-zinc-100 p-1.5 dark:border-zinc-800/80">
+                          {TAB_ITEMS.map(({ id, label }) => {
+                            const scale = tabFontScales[id];
+                            const isCurrent = id === activeTabId;
+                            const isDefault = scale === DEFAULT_TAB_FONT_SCALE;
+                            return (
+                              <div
+                                key={id}
+                                className={[
+                                  'flex items-center justify-between gap-2 rounded-md px-2 py-1 text-[11px]',
+                                  isCurrent
+                                    ? 'bg-indigo-50/80 text-indigo-900 dark:bg-indigo-500/15 dark:text-indigo-100'
+                                    : 'text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-800/50',
+                                ].join(' ')}
+                              >
+                                <span className="inline-flex items-center gap-1.5 font-medium">
+                                  <span
+                                    className={[
+                                      'h-1.5 w-1.5 rounded-full',
+                                      isCurrent
+                                        ? 'bg-indigo-500 dark:bg-indigo-400'
+                                        : 'bg-zinc-300 dark:bg-zinc-700',
+                                    ].join(' ')}
+                                  />
+                                  <span>{label}</span>
+                                </span>
+
+                                <div className="inline-flex items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    disabled={scale <= MIN_TAB_FONT_SCALE}
+                                    onClick={() =>
+                                      onChangeTabFontScale(id, scale - TAB_FONT_SCALE_STEP)
+                                    }
+                                    aria-label={`减小${label}字号`}
+                                    className="inline-flex h-5 w-5 items-center justify-center rounded text-zinc-500 hover:bg-zinc-200/80 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
+                                  >
+                                    <Minus className="h-3 w-3" />
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    disabled={isDefault}
+                                    onClick={() => onResetTabFontScale(id)}
+                                    title={
+                                      isDefault
+                                        ? `当前为默认字号 ${DEFAULT_TAB_FONT_SCALE}%`
+                                        : `点击重置${label}为默认 ${DEFAULT_TAB_FONT_SCALE}%`
+                                    }
+                                    className={[
+                                      'min-w-[2.75rem] rounded px-1 py-0.5 text-center font-mono text-[11px] transition-colors',
+                                      isDefault
+                                        ? 'cursor-default text-zinc-500 dark:text-zinc-400'
+                                        : 'cursor-pointer font-semibold text-indigo-600 hover:bg-indigo-100/70 dark:text-indigo-300 dark:hover:bg-indigo-500/20',
+                                    ].join(' ')}
+                                  >
+                                    {scale}%
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    disabled={scale >= MAX_TAB_FONT_SCALE}
+                                    onClick={() =>
+                                      onChangeTabFontScale(id, scale + TAB_FONT_SCALE_STEP)
+                                    }
+                                    aria-label={`增大${label}字号`}
+                                    className="inline-flex h-5 w-5 items-center justify-center rounded text-zinc-500 hover:bg-zinc-200/80 hover:text-zinc-900 disabled:cursor-not-allowed disabled:opacity-30 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
+                                  >
+                                    <Plus className="h-3 w-3" />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
                   {/* Toggle: Search Highlight */}
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start justify-between gap-3 border-t border-zinc-100 pt-3 dark:border-zinc-800">
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-100">
                         <Highlighter className="h-3.5 w-3.5 text-amber-500" />

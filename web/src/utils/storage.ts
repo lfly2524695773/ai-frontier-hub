@@ -1,4 +1,5 @@
-import type { SearchMode, ThemeMode } from '../types';
+import type { SearchMode, TabFontScales, ThemeMode } from '../types';
+import { TAB_ITEMS, clampFontScale, createDefaultTabFontScales } from './fontScale';
 
 const KEYS = {
   READ_IDS: 'ai_hub_read_ids',
@@ -10,6 +11,7 @@ const KEYS = {
   SEARCH_HIGHLIGHT: 'ai_hub_search_highlight',
   SEARCH_MODE: 'ai_hub_search_mode',
   SEARCH_CASE_SENSITIVE: 'ai_hub_search_case_sensitive',
+  TAB_FONT_SCALES: 'ai_hub_tab_font_scales',
 } as const;
 
 function readStringArray(key: string): string[] {
@@ -164,4 +166,31 @@ export function saveHideLearnedSkills(hideLearned: boolean): void {
   } catch {
     // Ignore
   }
+}
+
+export function loadTabFontScales(): TabFontScales {
+  const defaults = createDefaultTabFontScales();
+  try {
+    const raw = localStorage.getItem(KEYS.TAB_FONT_SCALES);
+    if (!raw) return defaults;
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return defaults;
+    }
+    const record = parsed as Record<string, unknown>;
+    const result = { ...defaults };
+    for (const { id } of TAB_ITEMS) {
+      const value = record[id];
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        result[id] = clampFontScale(value);
+      }
+    }
+    return result;
+  } catch {
+    return defaults;
+  }
+}
+
+export function saveTabFontScales(scales: TabFontScales): void {
+  writeJson(KEYS.TAB_FONT_SCALES, scales);
 }

@@ -215,7 +215,7 @@ export function NotesPage({
                         : 'border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900/50 dark:hover:border-zinc-700',
                     ].join(' ')}
                   >
-                    <div className="mb-1 flex items-center justify-between gap-2 text-[10px]">
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
                       <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                         <HighlightText
                           text={note.frontmatter.category}

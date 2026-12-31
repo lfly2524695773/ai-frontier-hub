@@ -137,7 +137,7 @@ export function FeedCard({
       <ol className="mb-3 space-y-1.5 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
         {item.tldr.map((point, index) => (
           <li key={index} className="flex items-start gap-2">
-            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded bg-zinc-100 font-mono text-[10px] font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+            <span className="mt-0.5 flex h-[1.6em] w-[1.6em] shrink-0 items-center justify-center rounded bg-zinc-100 font-mono text-[10px] font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
               {index + 1}
             </span>
             <span>

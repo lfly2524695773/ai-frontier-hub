@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { AboutPage } from './pages/AboutPage';
 import { CheatsheetPage } from './pages/CheatsheetPage';
@@ -7,25 +7,35 @@ import { DailySkillPage } from './pages/DailySkillPage';
 import { FeedPage } from './pages/FeedPage';
 import { NotesPage } from './pages/NotesPage';
 import { ProjectsPage } from './pages/ProjectsPage';
-import type { SearchMode, SearchSettingsProps, ThemeMode } from './types';
+import type { SearchMode, SearchSettingsProps, TabFontScales, TabId, ThemeMode } from './types';
+import {
+  DEFAULT_TAB_FONT_SCALE,
+  clampFontScale,
+  createDefaultTabFontScales,
+  resolveTabId,
+} from './utils/fontScale';
 import {
   loadSearchCaseSensitive,
   loadSearchHighlight,
   loadSearchMode,
+  loadTabFontScales,
   loadTheme,
   saveSearchCaseSensitive,
   saveSearchHighlight,
   saveSearchMode,
+  saveTabFontScales,
   saveTheme,
 } from './utils/storage';
 
-export function App() {
+function AppShell() {
+  const location = useLocation();
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [searchHighlight, setSearchHighlight] = useState<boolean>(() => loadSearchHighlight());
   const [searchMode, setSearchMode] = useState<SearchMode>(() => loadSearchMode());
   const [searchCaseSensitive, setSearchCaseSensitive] = useState<boolean>(() =>
     loadSearchCaseSensitive(),
   );
+  const [tabFontScales, setTabFontScales] = useState<TabFontScales>(() => loadTabFontScales());
 
   useEffect(() => {
     saveTheme(theme);
@@ -43,6 +53,13 @@ export function App() {
     saveSearchCaseSensitive(searchCaseSensitive);
   }, [searchCaseSensitive]);
 
+  useEffect(() => {
+    saveTabFontScales(tabFontScales);
+  }, [tabFontScales]);
+
+  const activeTabId = resolveTabId(location.pathname);
+  const activeFontScale = tabFontScales[activeTabId];
+
   const handleToggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
@@ -55,6 +72,26 @@ export function App() {
     setSearchCaseSensitive((prev) => !prev);
   };
 
+  const handleChangeTabFontScale = (tabId: TabId, nextScale: number) => {
+    const safeScale = clampFontScale(nextScale);
+    setTabFontScales((prev) => {
+      if (prev[tabId] === safeScale) return prev;
+      return { ...prev, [tabId]: safeScale };
+    });
+  };
+
+  const handleApplyFontScaleToAll = (scale: number) => {
+    setTabFontScales(createDefaultTabFontScales(scale));
+  };
+
+  const handleResetTabFontScale = (tabId: TabId) => {
+    handleChangeTabFontScale(tabId, DEFAULT_TAB_FONT_SCALE);
+  };
+
+  const handleResetAllFontScales = () => {
+    setTabFontScales(createDefaultTabFontScales(DEFAULT_TAB_FONT_SCALE));
+  };
+
   const searchProps: SearchSettingsProps = {
     highlightEnabled: searchHighlight,
     onToggleHighlight: handleToggleSearchHighlight,
@@ -64,40 +101,59 @@ export function App() {
     onToggleCaseSensitive: handleToggleSearchCaseSensitive,
   };
 
+  const mainFontStyle = {
+    '--tab-font-scale': String(activeFontScale / 100),
+  } as CSSProperties;
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Navbar
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        searchHighlight={searchHighlight}
+        onToggleSearchHighlight={handleToggleSearchHighlight}
+        searchMode={searchMode}
+        onSearchModeChange={setSearchMode}
+        searchCaseSensitive={searchCaseSensitive}
+        onToggleSearchCaseSensitive={handleToggleSearchCaseSensitive}
+        activeTabId={activeTabId}
+        tabFontScales={tabFontScales}
+        onChangeTabFontScale={handleChangeTabFontScale}
+        onApplyFontScaleToAll={handleApplyFontScaleToAll}
+        onResetTabFontScale={handleResetTabFontScale}
+        onResetAllFontScales={handleResetAllFontScales}
+      />
+
+      <main
+        className="tab-font-scope mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8"
+        style={mainFontStyle}
+      >
+        <Routes>
+          <Route path="/" element={<FeedPage {...searchProps} />} />
+          <Route path="/skills" element={<DailySkillPage {...searchProps} />} />
+          <Route path="/notes" element={<NotesPage {...searchProps} />} />
+          <Route path="/notes/:slug" element={<NotesPage {...searchProps} />} />
+          <Route path="/projects" element={<ProjectsPage {...searchProps} />} />
+          <Route path="/cheatsheet" element={<CheatsheetPage {...searchProps} />} />
+          <Route path="/about" element={<AboutPage {...searchProps} />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+
+      <footer className="border-t border-zinc-200/80 bg-white/60 py-5 dark:border-zinc-800/80 dark:bg-zinc-950/60">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-zinc-500 sm:flex-row sm:px-6 dark:text-zinc-400">
+          <p className="font-mono">AI Frontier Hub · node.lfly520.top</p>
+          <p>Pure Static Frontend · Scheduled JSON Digest · Local RAG Markdown Export</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export function App() {
   return (
     <HashRouter>
-      <div className="flex min-h-screen flex-col">
-        <Navbar
-          theme={theme}
-          onToggleTheme={handleToggleTheme}
-          searchHighlight={searchHighlight}
-          onToggleSearchHighlight={handleToggleSearchHighlight}
-          searchMode={searchMode}
-          onSearchModeChange={setSearchMode}
-          searchCaseSensitive={searchCaseSensitive}
-          onToggleSearchCaseSensitive={handleToggleSearchCaseSensitive}
-        />
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
-          <Routes>
-            <Route path="/" element={<FeedPage {...searchProps} />} />
-            <Route path="/skills" element={<DailySkillPage {...searchProps} />} />
-            <Route path="/notes" element={<NotesPage {...searchProps} />} />
-            <Route path="/notes/:slug" element={<NotesPage {...searchProps} />} />
-            <Route path="/projects" element={<ProjectsPage {...searchProps} />} />
-            <Route path="/cheatsheet" element={<CheatsheetPage {...searchProps} />} />
-            <Route path="/about" element={<AboutPage {...searchProps} />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
-
-        <footer className="border-t border-zinc-200/80 bg-white/60 py-5 dark:border-zinc-800/80 dark:bg-zinc-950/60">
-          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 text-xs text-zinc-500 sm:flex-row sm:px-6 dark:text-zinc-400">
-            <p className="font-mono">AI Frontier Hub · node.lfly520.top</p>
-            <p>Pure Static Frontend · Scheduled JSON Digest · Local RAG Markdown Export</p>
-          </div>
-        </footer>
-      </div>
+      <AppShell />
     </HashRouter>
   );
 }

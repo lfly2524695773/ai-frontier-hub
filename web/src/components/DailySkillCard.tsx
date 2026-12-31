@@ -260,7 +260,7 @@ export function DailySkillCard({
       <ol className="mb-3.5 space-y-1.5 text-[13px] leading-relaxed text-zinc-700 dark:text-zinc-300">
         {item.highlights.map((point, index) => (
           <li key={index} className="flex items-start gap-2">
-            <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded bg-zinc-100 font-mono text-[10px] font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
+            <span className="mt-0.5 flex h-[1.6em] w-[1.6em] shrink-0 items-center justify-center rounded bg-zinc-100 font-mono text-[10px] font-semibold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">
               {index + 1}
             </span>
             <span>
@@ -415,7 +415,7 @@ export function DailySkillCard({
               <ol className="space-y-1.5 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
                 {item.breakdown.core_workflow.map((step, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-mono text-[10px] font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                    <span className="mt-0.5 flex h-[1.6em] w-[1.6em] shrink-0 items-center justify-center rounded-full bg-indigo-100 font-mono text-[10px] font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
                       {idx + 1}
                     </span>
                     <span>

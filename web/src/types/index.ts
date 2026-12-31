@@ -8,6 +8,10 @@ export type ThemeMode = 'light' | 'dark';
 
 export type SearchMode = 'fuzzy' | 'exact' | 'regex';
 
+export type TabId = 'feed' | 'skills' | 'notes' | 'projects' | 'cheatsheet' | 'about';
+
+export type TabFontScales = Record<TabId, number>;
+
 export interface SearchSettingsProps {
   highlightEnabled: boolean;
   onToggleHighlight: () => void;

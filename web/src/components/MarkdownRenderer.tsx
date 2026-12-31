@@ -101,7 +101,7 @@ export function MarkdownRenderer({
         'prose prose-sm prose-zinc max-w-none dark:prose-invert',
         'prose-headings:scroll-mt-20 prose-headings:font-semibold prose-headings:tracking-tight',
         'prose-a:text-indigo-600 prose-a:no-underline hover:prose-a:underline dark:prose-a:text-indigo-400',
-        'prose-code:rounded prose-code:bg-zinc-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[12px] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-zinc-800/90',
+        'prose-code:break-words prose-code:rounded prose-code:bg-zinc-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.86em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none dark:prose-code:bg-zinc-800/90',
         'prose-blockquote:border-l-indigo-500/70 prose-blockquote:bg-zinc-50 prose-blockquote:py-0.5 prose-blockquote:not-italic dark:prose-blockquote:bg-zinc-900/50',
         className,
       ].join(' ')}
