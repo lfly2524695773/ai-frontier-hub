@@ -201,3 +201,8 @@ mark.search-highlight {
 .tab-font-scope .text-\[13px\] {
   font-size: calc(0.8125rem * var(--tab-font-scale, 1));
 }
+
+/* Keep floating BackToTop clear of ExportBasket when items are in basket */
+body[data-export-basket="open"] .back-to-top-btn {
+  bottom: 5.75rem;
+}

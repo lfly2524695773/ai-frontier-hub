@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, Calendar, Check, Clock, Copy, RotateCcw, Tag } from 'lucide-react';
 import { HighlightText } from '../components/HighlightText';
 import { MarkdownRenderer } from '../components/MarkdownRenderer';
+import { NoteToc } from '../components/NoteToc';
 import { UnifiedSearchBar } from '../components/UnifiedSearchBar';
 import type { NoteDocument, SearchSettingsProps } from '../types';
 import {
@@ -11,6 +12,7 @@ import {
   parseFrontmatter,
 } from '../utils/frontmatter';
 import { copyToClipboard } from '../utils/markdownExporter';
+import { extractMarkdownHeadings } from '../utils/markdownToc';
 import {
   compileSearch,
   evaluateFieldsSearch,
@@ -124,6 +126,69 @@ export function NotesPage({
   const activePlan = activeEntry?.plan ?? null;
   const activeMatchCount = activeEntry?.matchCount ?? 0;
 
+  const headingIdPrefix = activeNote ? `note-${activeNote.slug}-` : '';
+  const tocHeadings = useMemo(
+    () => (activeNote ? extractMarkdownHeadings(activeNote.content, headingIdPrefix) : []),
+    [activeNote, headingIdPrefix],
+  );
+  const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tocHeadings.length === 0) {
+      setActiveHeadingId(null);
+      return;
+    }
+
+    let rafId: number | null = null;
+    const updateActiveHeading = () => {
+      rafId = null;
+      const docEl = document.documentElement;
+      const atBottom =
+        window.innerHeight + window.scrollY >= docEl.scrollHeight - 8 && window.scrollY > 0;
+      if (atBottom) {
+        setActiveHeadingId(tocHeadings[tocHeadings.length - 1].id);
+        return;
+      }
+
+      const threshold = 128;
+      let currentId = tocHeadings[0].id;
+      for (const heading of tocHeadings) {
+        const el = document.getElementById(heading.id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= threshold) {
+          currentId = heading.id;
+        } else {
+          break;
+        }
+      }
+      setActiveHeadingId((prev) => (prev === currentId ? prev : currentId));
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateActiveHeading);
+    };
+
+    updateActiveHeading();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [tocHeadings]);
+
+  const handleSelectHeading = useCallback((id: string) => {
+    setActiveHeadingId(id);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
   const handleCopyMarkdown = async () => {
     if (!activeNote) return;
     const ok = await copyToClipboard(`# ${activeNote.frontmatter.title}\n\n${activeNote.content}`);
@@ -169,7 +234,14 @@ export function NotesPage({
         totalMatches={totalMatches}
       />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
+      <div
+        className={[
+          'grid grid-cols-1 gap-5',
+          tocHeadings.length > 0
+            ? 'lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)_216px]'
+            : 'lg:grid-cols-[290px_minmax(0,1fr)]',
+        ].join(' ')}
+      >
         {/* Left Sidebar: Category Filter & Directory */}
         <aside className="space-y-3 lg:sticky lg:top-20 lg:self-start">
           <div className="rounded-xl border border-zinc-200/90 bg-white p-3 dark:border-zinc-800 dark:bg-zinc-900/60">
@@ -207,7 +279,10 @@ export function NotesPage({
                   <button
                     key={note.slug}
                     type="button"
-                    onClick={() => navigate(`/notes/${note.slug}`)}
+                    onClick={() => {
+                      navigate(`/notes/${note.slug}`);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className={[
                       'w-full rounded-xl border p-3 text-left transition-all',
                       isSelected
@@ -351,10 +426,19 @@ export function NotesPage({
                 )}
               </header>
 
+              <NoteToc
+                key={`inline-${activeNote.slug}`}
+                headings={tocHeadings}
+                activeId={activeHeadingId}
+                onSelectHeading={handleSelectHeading}
+                variant="inline"
+              />
+
               <MarkdownRenderer
                 content={activeNote.content}
                 highlightPlan={activePlan}
                 highlightEnabled={highlightEnabled}
+                headingIdPrefix={headingIdPrefix}
               />
             </>
           ) : (
@@ -388,6 +472,16 @@ export function NotesPage({
             </div>
           )}
         </article>
+
+        {/* Right Sticky TOC Sidebar (Desktop xl+) */}
+        {activeNote && (
+          <NoteToc
+            headings={tocHeadings}
+            activeId={activeHeadingId}
+            onSelectHeading={handleSelectHeading}
+            variant="sidebar"
+          />
+        )}
       </div>
     </div>
   );

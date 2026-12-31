@@ -6,6 +6,7 @@ import rehypeKatex from 'rehype-katex';
 import rehypeHighlight from 'rehype-highlight';
 import { Check, Copy } from 'lucide-react';
 import { copyToClipboard } from '../utils/markdownExporter';
+import { rehypeHeadingIds } from '../utils/markdownToc';
 import { rehypeSearchHighlight } from '../utils/rehypeSearchHighlight';
 import type { SectionSearchPlan } from '../utils/searchMatcher';
 
@@ -14,6 +15,8 @@ interface MarkdownRendererProps {
   className?: string;
   highlightPlan?: SectionSearchPlan | null;
   highlightEnabled?: boolean;
+  /** Optional prefix to enable deterministic H2-H4 heading IDs for TOC navigation */
+  headingIdPrefix?: string;
 }
 
 function extractPlainText(node: ReactNode): string {
@@ -85,15 +88,20 @@ export function MarkdownRenderer({
   className = '',
   highlightPlan = null,
   highlightEnabled = false,
+  headingIdPrefix,
 }: MarkdownRendererProps) {
   const rehypePlugins = useMemo(() => {
-    const base: Array<unknown> = [rehypeKatex, rehypeHighlight];
+    const base: Array<unknown> = [];
+    if (headingIdPrefix !== undefined) {
+      base.push([rehypeHeadingIds, { prefix: headingIdPrefix }]);
+    }
+    base.push(rehypeKatex, rehypeHighlight);
     if (highlightEnabled && highlightPlan && highlightPlan.compiled.isActive) {
       base.push([rehypeSearchHighlight, { plan: highlightPlan }]);
     }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return base as any;
-  }, [highlightEnabled, highlightPlan]);
+  }, [headingIdPrefix, highlightEnabled, highlightPlan]);
 
   return (
     <div

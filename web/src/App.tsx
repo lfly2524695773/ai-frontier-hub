@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BackToTop } from './components/BackToTop';
 import { Navbar } from './components/Navbar';
 import { AboutPage } from './pages/AboutPage';
 import { CheatsheetPage } from './pages/CheatsheetPage';
@@ -146,6 +147,8 @@ function AppShell() {
           <p>Pure Static Frontend · Scheduled JSON Digest · Local RAG Markdown Export</p>
         </div>
       </footer>
+
+      <BackToTop />
     </div>
   );
 }

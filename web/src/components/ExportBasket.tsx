@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   ChevronDown,
@@ -27,6 +27,17 @@ interface ExportBasketProps {
 export function ExportBasket({ items, onRemoveItem, onClearBasket }: ExportBasketProps) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (items.length > 0) {
+      document.body.dataset.exportBasket = 'open';
+    } else {
+      delete document.body.dataset.exportBasket;
+    }
+    return () => {
+      delete document.body.dataset.exportBasket;
+    };
+  }, [items.length]);
 
   if (items.length === 0) return null;
 
