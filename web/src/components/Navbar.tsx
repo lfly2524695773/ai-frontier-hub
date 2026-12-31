@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   ALargeSmall,
+  AlertCircle,
   BookOpen,
   Check,
   ChevronDown,
   ChevronRight,
+  Database,
+  Download,
   Highlighter,
   Layers,
   Menu,
@@ -17,6 +20,7 @@ import {
   Settings,
   Sun,
   Terminal,
+  Upload,
   User,
   X,
   Zap,
@@ -30,6 +34,13 @@ import {
   TAB_ITEMS,
   TAB_LABEL_MAP,
 } from '../utils/fontScale';
+import {
+  applyStorageBackup,
+  downloadStorageBackup,
+  parseStorageBackup,
+  type ParsedStorageBackup,
+  type StorageImportMode,
+} from '../utils/storage';
 
 interface NavbarProps {
   theme: ThemeMode;
@@ -83,16 +94,92 @@ export function Navbar({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [allTabsFontOpen, setAllTabsFontOpen] = useState(false);
   const [syncedAllFeedback, setSyncedAllFeedback] = useState(false);
+  const [pendingBackup, setPendingBackup] = useState<{
+    filename: string;
+    parsed: ParsedStorageBackup;
+  } | null>(null);
+  const [backupNotice, setBackupNotice] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
   const settingsContainerRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const syncTimerRef = useRef<number | null>(null);
+  const backupNoticeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (syncTimerRef.current !== null) {
         window.clearTimeout(syncTimerRef.current);
       }
+      if (backupNoticeTimerRef.current !== null) {
+        window.clearTimeout(backupNoticeTimerRef.current);
+      }
     };
   }, []);
+
+  const showBackupNotice = (type: 'success' | 'error', message: string, autoClearMs?: number) => {
+    setBackupNotice({ type, message });
+    if (backupNoticeTimerRef.current !== null) {
+      window.clearTimeout(backupNoticeTimerRef.current);
+      backupNoticeTimerRef.current = null;
+    }
+    if (autoClearMs) {
+      backupNoticeTimerRef.current = window.setTimeout(() => {
+        setBackupNotice(null);
+        backupNoticeTimerRef.current = null;
+      }, autoClearMs);
+    }
+  };
+
+  const handleExportBackup = () => {
+    const payload = downloadStorageBackup();
+    setPendingBackup(null);
+    showBackupNotice(
+      'success',
+      `已导出备份（已读 ${payload.data.read_ids.length} · 已学 ${payload.data.learned_skill_ids.length} · 导出篮 ${payload.data.basket_ids.length}）`,
+      3200,
+    );
+  };
+
+  const handleBackupFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setPendingBackup(null);
+      showBackupNotice('error', '备份文件超过 5MB，请确认是否选错文件。');
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const result = parseStorageBackup(text);
+      if (!result.ok) {
+        setPendingBackup(null);
+        showBackupNotice('error', result.error);
+        return;
+      }
+      setBackupNotice(null);
+      setPendingBackup({ filename: file.name, parsed: result.backup });
+    } catch {
+      setPendingBackup(null);
+      showBackupNotice('error', '读取备份文件失败，请重试。');
+    }
+  };
+
+  const handleConfirmImport = (mode: StorageImportMode) => {
+    if (!pendingBackup) return;
+    const summary = applyStorageBackup(pendingBackup.parsed, mode);
+    setPendingBackup(null);
+    const modeLabel = mode === 'merge' ? '已合并导入' : '已覆盖恢复';
+    showBackupNotice(
+      'success',
+      `${modeLabel}（已读 ${summary.readCount} · 已学 ${summary.learnedCount} · 导出篮 ${summary.basketCount}）`,
+      3500,
+    );
+  };
 
   const activeFontScale = tabFontScales[activeTabId];
   const activeTabLabel = TAB_LABEL_MAP[activeTabId];
@@ -559,6 +646,112 @@ export function Navbar({
                         ].join(' ')}
                       />
                     </button>
+                  </div>
+
+                  {/* LocalStorage Backup & Restore */}
+                  <div className="space-y-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-100">
+                        <Database className="h-3.5 w-3.5 text-indigo-500" />
+                        <span>配置与进度备份</span>
+                      </div>
+                      <p className="text-[10px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+                        导出或导入已读、已学、导出篮与全部显示/字号设置 (.json)
+                      </p>
+                    </div>
+
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".json,application/json"
+                      onChange={(e) => void handleBackupFileChange(e)}
+                      className="hidden"
+                      aria-label="选择 JSON 备份文件"
+                    />
+
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        onClick={handleExportBackup}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                      >
+                        <Download className="h-3.5 w-3.5 text-indigo-500" />
+                        <span>导出 JSON</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-zinc-700 transition-colors hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700/80 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                      >
+                        <Upload className="h-3.5 w-3.5 text-indigo-500" />
+                        <span>导入 JSON</span>
+                      </button>
+                    </div>
+
+                    {pendingBackup && (
+                      <div className="space-y-2 rounded-lg border border-indigo-200/90 bg-indigo-50/60 p-2.5 dark:border-indigo-500/30 dark:bg-indigo-950/30">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 space-y-0.5">
+                            <p className="truncate font-mono text-[11px] font-semibold text-zinc-800 dark:text-zinc-100">
+                              {pendingBackup.filename}
+                            </p>
+                            <p className="text-[10px] leading-relaxed text-zinc-600 dark:text-zinc-300">
+                              已读 {pendingBackup.parsed.readCount} 条 · 已学{' '}
+                              {pendingBackup.parsed.learnedCount} 条 · 导出篮{' '}
+                              {pendingBackup.parsed.basketCount} 条
+                              {pendingBackup.parsed.hasPreferences ? ' · 含偏好设置' : ''}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setPendingBackup(null)}
+                            aria-label="取消导入"
+                            className="shrink-0 rounded p-0.5 text-zinc-400 hover:bg-white/70 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleConfirmImport('merge')}
+                            title="保留当前本地进度并与备份合并，偏好设置采用备份值"
+                            className="rounded-md bg-indigo-600 px-2 py-1 text-[11px] font-medium text-white transition-colors hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+                          >
+                            合并导入
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleConfirmImport('overwrite')}
+                            title="按备份文件完全覆盖当前本地配置与进度"
+                            className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-[11px] font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                          >
+                            覆盖恢复
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {backupNotice && (
+                      <div
+                        role={backupNotice.type === 'error' ? 'alert' : 'status'}
+                        className={[
+                          'flex items-start gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] leading-snug',
+                          backupNotice.type === 'error'
+                            ? 'border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-950/35 dark:text-rose-300'
+                            : 'border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-950/35 dark:text-emerald-300',
+                        ].join(' ')}
+                      >
+                        {backupNotice.type === 'error' ? (
+                          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                        ) : (
+                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                        )}
+                        <span>{backupNotice.message}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

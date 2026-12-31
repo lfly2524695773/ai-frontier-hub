@@ -27,6 +27,7 @@ import type {
 } from '../types';
 import { compileSearch, evaluateFieldsSearch, type SectionSearchPlan } from '../utils/searchMatcher';
 import {
+  STORAGE_SYNC_EVENT,
   loadHideLearnedSkills,
   loadLearnedSkillIds,
   saveHideLearnedSkills,
@@ -144,6 +145,16 @@ export function DailySkillPage({
   useEffect(() => {
     saveHideLearnedSkills(hideLearned);
   }, [hideLearned]);
+
+  useEffect(() => {
+    const handleStorageSync = () => {
+      setLearnedIds(loadLearnedSkillIds());
+      setHideLearned(loadHideLearnedSkills());
+    };
+
+    window.addEventListener(STORAGE_SYNC_EVENT, handleStorageSync);
+    return () => window.removeEventListener(STORAGE_SYNC_EVENT, handleStorageSync);
+  }, []);
 
   const items = dataset?.items ?? [];
   const dailyLogs = dataset?.daily_logs ?? [];

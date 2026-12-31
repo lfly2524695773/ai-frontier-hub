@@ -13,6 +13,7 @@ import type {
 import { CATEGORY_META, getTodayDateString } from '../utils/markdownExporter';
 import { compileSearch, evaluateFieldsSearch } from '../utils/searchMatcher';
 import {
+  STORAGE_SYNC_EVENT,
   loadBasketIds,
   loadHideRead,
   loadReadIds,
@@ -137,6 +138,17 @@ export function FeedPage({
   useEffect(() => {
     saveHideRead(hideRead);
   }, [hideRead]);
+
+  useEffect(() => {
+    const handleStorageSync = () => {
+      setReadIds(loadReadIds());
+      setBasketIds(loadBasketIds());
+      setHideRead(loadHideRead());
+    };
+
+    window.addEventListener(STORAGE_SYNC_EVENT, handleStorageSync);
+    return () => window.removeEventListener(STORAGE_SYNC_EVENT, handleStorageSync);
+  }, []);
 
   const items = dataset?.items ?? [];
   const todayIso = useMemo(() => getTodayDateString(), []);

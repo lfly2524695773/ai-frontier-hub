@@ -16,6 +16,7 @@ import {
   resolveTabId,
 } from './utils/fontScale';
 import {
+  STORAGE_SYNC_EVENT,
   loadSearchCaseSensitive,
   loadSearchHighlight,
   loadSearchMode,
@@ -57,6 +58,19 @@ function AppShell() {
   useEffect(() => {
     saveTabFontScales(tabFontScales);
   }, [tabFontScales]);
+
+  useEffect(() => {
+    const handleStorageSync = () => {
+      setTheme(loadTheme());
+      setSearchHighlight(loadSearchHighlight());
+      setSearchMode(loadSearchMode());
+      setSearchCaseSensitive(loadSearchCaseSensitive());
+      setTabFontScales(loadTabFontScales());
+    };
+
+    window.addEventListener(STORAGE_SYNC_EVENT, handleStorageSync);
+    return () => window.removeEventListener(STORAGE_SYNC_EVENT, handleStorageSync);
+  }, []);
 
   const activeTabId = resolveTabId(location.pathname);
   const activeFontScale = tabFontScales[activeTabId];

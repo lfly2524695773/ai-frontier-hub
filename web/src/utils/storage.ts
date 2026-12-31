@@ -194,3 +194,299 @@ export function loadTabFontScales(): TabFontScales {
 export function saveTabFontScales(scales: TabFontScales): void {
   writeJson(KEYS.TAB_FONT_SCALES, scales);
 }
+
+export const STORAGE_SYNC_EVENT = 'ai-frontier-hub:storage-sync';
+
+export type StorageImportMode = 'merge' | 'overwrite';
+
+export interface StorageBackupData {
+  read_ids: string[];
+  basket_ids: string[];
+  hide_read: boolean;
+  learned_skill_ids: string[];
+  hide_learned_skills: boolean;
+  theme: ThemeMode;
+  search_highlight: boolean;
+  search_mode: SearchMode;
+  search_case_sensitive: boolean;
+  tab_font_scales: TabFontScales;
+}
+
+export interface StorageBackupPayload {
+  schema: 'ai-frontier-hub-backup';
+  version: 1;
+  exported_at: string;
+  data: StorageBackupData;
+}
+
+export interface ParsedStorageBackup {
+  exportedAt: string | null;
+  data: Partial<StorageBackupData>;
+  readCount: number;
+  learnedCount: number;
+  basketCount: number;
+  hasPreferences: boolean;
+}
+
+export type ParseStorageBackupResult =
+  | { ok: true; backup: ParsedStorageBackup }
+  | { ok: false; error: string };
+
+function sanitizeStringList(value: unknown): string[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of value) {
+    if (typeof item === 'string') {
+      const trimmed = item.trim();
+      if (trimmed && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        result.push(trimmed);
+      }
+    }
+  }
+  return result;
+}
+
+function sanitizeTabFontScales(value: unknown): TabFontScales | undefined {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  const scales = createDefaultTabFontScales();
+  let matchedAny = false;
+  for (const { id } of TAB_ITEMS) {
+    const raw = record[id];
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      scales[id] = clampFontScale(raw);
+      matchedAny = true;
+    }
+  }
+  return matchedAny ? scales : undefined;
+}
+
+export function createStorageBackupPayload(): StorageBackupPayload {
+  return {
+    schema: 'ai-frontier-hub-backup',
+    version: 1,
+    exported_at: new Date().toISOString(),
+    data: {
+      read_ids: Array.from(loadReadIds()),
+      basket_ids: loadBasketIds(),
+      hide_read: loadHideRead(),
+      learned_skill_ids: Array.from(loadLearnedSkillIds()),
+      hide_learned_skills: loadHideLearnedSkills(),
+      theme: loadTheme(),
+      search_highlight: loadSearchHighlight(),
+      search_mode: loadSearchMode(),
+      search_case_sensitive: loadSearchCaseSensitive(),
+      tab_font_scales: loadTabFontScales(),
+    },
+  };
+}
+
+export function buildStorageBackupFilename(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `ai-frontier-hub-backup-${y}-${m}-${d}.json`;
+}
+
+export function downloadStorageBackup(): StorageBackupPayload {
+  const payload = createStorageBackupPayload();
+  const content = `${JSON.stringify(payload, null, 2)}\n`;
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = buildStorageBackupFilename();
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return payload;
+}
+
+export function parseStorageBackup(rawText: string): ParseStorageBackupResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    return { ok: false, error: '文件不是合法的 JSON 格式，请检查后重试。' };
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return { ok: false, error: '备份文件根节点必须为 JSON 对象。' };
+  }
+
+  const root = parsed as Record<string, unknown>;
+  let sourceObj: Record<string, unknown>;
+  let exportedAt: string | null = null;
+
+  if (root.schema === 'ai-frontier-hub-backup') {
+    if (!root.data || typeof root.data !== 'object' || Array.isArray(root.data)) {
+      return { ok: false, error: '备份文件缺少有效的 data 字段。' };
+    }
+    sourceObj = root.data as Record<string, unknown>;
+    exportedAt = typeof root.exported_at === 'string' ? root.exported_at : null;
+  } else if (root.schema !== undefined) {
+    return { ok: false, error: '不支持的备份文件类型（schema 不匹配）。' };
+  } else {
+    sourceObj = root;
+  }
+
+  const data: Partial<StorageBackupData> = {};
+  let recognizedCount = 0;
+
+  const readIds = sanitizeStringList(sourceObj.read_ids);
+  if (readIds !== undefined) {
+    data.read_ids = readIds;
+    recognizedCount += 1;
+  }
+
+  const basketIds = sanitizeStringList(sourceObj.basket_ids);
+  if (basketIds !== undefined) {
+    data.basket_ids = basketIds;
+    recognizedCount += 1;
+  }
+
+  if (typeof sourceObj.hide_read === 'boolean') {
+    data.hide_read = sourceObj.hide_read;
+    recognizedCount += 1;
+  }
+
+  const learnedSkillIds = sanitizeStringList(sourceObj.learned_skill_ids);
+  if (learnedSkillIds !== undefined) {
+    data.learned_skill_ids = learnedSkillIds;
+    recognizedCount += 1;
+  }
+
+  if (typeof sourceObj.hide_learned_skills === 'boolean') {
+    data.hide_learned_skills = sourceObj.hide_learned_skills;
+    recognizedCount += 1;
+  }
+
+  if (sourceObj.theme === 'light' || sourceObj.theme === 'dark') {
+    data.theme = sourceObj.theme;
+    recognizedCount += 1;
+  }
+
+  if (typeof sourceObj.search_highlight === 'boolean') {
+    data.search_highlight = sourceObj.search_highlight;
+    recognizedCount += 1;
+  }
+
+  if (
+    sourceObj.search_mode === 'fuzzy' ||
+    sourceObj.search_mode === 'exact' ||
+    sourceObj.search_mode === 'regex'
+  ) {
+    data.search_mode = sourceObj.search_mode;
+    recognizedCount += 1;
+  }
+
+  if (typeof sourceObj.search_case_sensitive === 'boolean') {
+    data.search_case_sensitive = sourceObj.search_case_sensitive;
+    recognizedCount += 1;
+  }
+
+  const tabFontScales = sanitizeTabFontScales(sourceObj.tab_font_scales);
+  if (tabFontScales !== undefined) {
+    data.tab_font_scales = tabFontScales;
+    recognizedCount += 1;
+  }
+
+  if (recognizedCount === 0) {
+    return {
+      ok: false,
+      error: '未在文件中识别到任何本站配置或进度字段，请确认选择的是正确的备份文件。',
+    };
+  }
+
+  const hasPreferences =
+    data.theme !== undefined ||
+    data.search_highlight !== undefined ||
+    data.search_mode !== undefined ||
+    data.search_case_sensitive !== undefined ||
+    data.tab_font_scales !== undefined ||
+    data.hide_read !== undefined ||
+    data.hide_learned_skills !== undefined;
+
+  return {
+    ok: true,
+    backup: {
+      exportedAt,
+      data,
+      readCount: data.read_ids?.length ?? 0,
+      learnedCount: data.learned_skill_ids?.length ?? 0,
+      basketCount: data.basket_ids?.length ?? 0,
+      hasPreferences,
+    },
+  };
+}
+
+export function applyStorageBackup(
+  backup: ParsedStorageBackup,
+  mode: StorageImportMode,
+): { readCount: number; learnedCount: number; basketCount: number } {
+  const { data } = backup;
+
+  if (data.read_ids !== undefined) {
+    const nextRead =
+      mode === 'merge' ? new Set([...loadReadIds(), ...data.read_ids]) : new Set(data.read_ids);
+    saveReadIds(nextRead);
+  }
+
+  if (data.basket_ids !== undefined) {
+    const nextBasket =
+      mode === 'merge'
+        ? Array.from(new Set([...loadBasketIds(), ...data.basket_ids]))
+        : data.basket_ids;
+    saveBasketIds(nextBasket);
+  }
+
+  if (data.hide_read !== undefined) {
+    saveHideRead(data.hide_read);
+  }
+
+  if (data.learned_skill_ids !== undefined) {
+    const nextLearned =
+      mode === 'merge'
+        ? new Set([...loadLearnedSkillIds(), ...data.learned_skill_ids])
+        : new Set(data.learned_skill_ids);
+    saveLearnedSkillIds(nextLearned);
+  }
+
+  if (data.hide_learned_skills !== undefined) {
+    saveHideLearnedSkills(data.hide_learned_skills);
+  }
+
+  if (data.theme !== undefined) {
+    saveTheme(data.theme);
+  }
+
+  if (data.search_highlight !== undefined) {
+    saveSearchHighlight(data.search_highlight);
+  }
+
+  if (data.search_mode !== undefined) {
+    saveSearchMode(data.search_mode);
+  }
+
+  if (data.search_case_sensitive !== undefined) {
+    saveSearchCaseSensitive(data.search_case_sensitive);
+  }
+
+  if (data.tab_font_scales !== undefined) {
+    saveTabFontScales(data.tab_font_scales);
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(STORAGE_SYNC_EVENT));
+  }
+
+  return {
+    readCount: loadReadIds().size,
+    learnedCount: loadLearnedSkillIds().size,
+    basketCount: loadBasketIds().length,
+  };
+}
