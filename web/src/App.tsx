@@ -20,11 +20,13 @@ import {
   loadSearchCaseSensitive,
   loadSearchHighlight,
   loadSearchMode,
+  loadSearchSlashShortcut,
   loadTabFontScales,
   loadTheme,
   saveSearchCaseSensitive,
   saveSearchHighlight,
   saveSearchMode,
+  saveSearchSlashShortcut,
   saveTabFontScales,
   saveTheme,
 } from './utils/storage';
@@ -36,6 +38,9 @@ function AppShell() {
   const [searchMode, setSearchMode] = useState<SearchMode>(() => loadSearchMode());
   const [searchCaseSensitive, setSearchCaseSensitive] = useState<boolean>(() =>
     loadSearchCaseSensitive(),
+  );
+  const [searchSlashShortcut, setSearchSlashShortcut] = useState<boolean>(() =>
+    loadSearchSlashShortcut(),
   );
   const [tabFontScales, setTabFontScales] = useState<TabFontScales>(() => loadTabFontScales());
 
@@ -56,6 +61,10 @@ function AppShell() {
   }, [searchCaseSensitive]);
 
   useEffect(() => {
+    saveSearchSlashShortcut(searchSlashShortcut);
+  }, [searchSlashShortcut]);
+
+  useEffect(() => {
     saveTabFontScales(tabFontScales);
   }, [tabFontScales]);
 
@@ -65,6 +74,7 @@ function AppShell() {
       setSearchHighlight(loadSearchHighlight());
       setSearchMode(loadSearchMode());
       setSearchCaseSensitive(loadSearchCaseSensitive());
+      setSearchSlashShortcut(loadSearchSlashShortcut());
       setTabFontScales(loadTabFontScales());
     };
 
@@ -85,6 +95,10 @@ function AppShell() {
 
   const handleToggleSearchCaseSensitive = () => {
     setSearchCaseSensitive((prev) => !prev);
+  };
+
+  const handleToggleSearchSlashShortcut = () => {
+    setSearchSlashShortcut((prev) => !prev);
   };
 
   const handleChangeTabFontScale = (tabId: TabId, nextScale: number) => {
@@ -114,6 +128,7 @@ function AppShell() {
     onSearchModeChange: setSearchMode,
     caseSensitive: searchCaseSensitive,
     onToggleCaseSensitive: handleToggleSearchCaseSensitive,
+    slashShortcutEnabled: searchSlashShortcut,
   };
 
   const mainFontStyle = {
@@ -131,6 +146,8 @@ function AppShell() {
         onSearchModeChange={setSearchMode}
         searchCaseSensitive={searchCaseSensitive}
         onToggleSearchCaseSensitive={handleToggleSearchCaseSensitive}
+        searchSlashShortcut={searchSlashShortcut}
+        onToggleSearchSlashShortcut={handleToggleSearchSlashShortcut}
         activeTabId={activeTabId}
         tabFontScales={tabFontScales}
         onChangeTabFontScale={handleChangeTabFontScale}

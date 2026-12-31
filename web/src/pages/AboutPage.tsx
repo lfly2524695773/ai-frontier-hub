@@ -25,6 +25,7 @@ export function AboutPage({
   onSearchModeChange,
   caseSensitive,
   onToggleCaseSensitive,
+  slashShortcutEnabled,
 }: SearchSettingsProps) {
   const parsed = useMemo(() => parseFrontmatter(aboutRaw), []);
   const [query, setQuery] = useState('');
@@ -70,6 +71,7 @@ export function AboutPage({
         onToggleCaseSensitive={onToggleCaseSensitive}
         highlightEnabled={highlightEnabled}
         onToggleHighlight={onToggleHighlight}
+        slashShortcutEnabled={slashShortcutEnabled}
         compiled={compiled}
         ariaLabel="搜索关于我页面内容"
         sectionAriaLabel="页面内搜索"

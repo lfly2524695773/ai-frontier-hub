@@ -48,6 +48,7 @@ export function FilterBar({
   onToggleCaseSensitive,
   highlightEnabled,
   onToggleHighlight,
+  slashShortcutEnabled,
   compiled,
   matchedCount,
   totalCount,
@@ -75,6 +76,7 @@ export function FilterBar({
       onToggleCaseSensitive={onToggleCaseSensitive}
       highlightEnabled={highlightEnabled}
       onToggleHighlight={onToggleHighlight}
+      slashShortcutEnabled={slashShortcutEnabled}
       compiled={compiled}
       ariaLabel="搜索前沿动态内容"
       sectionAriaLabel="筛选与搜索"

@@ -28,6 +28,7 @@ export function ProjectsPage({
   onSearchModeChange,
   caseSensitive,
   onToggleCaseSensitive,
+  slashShortcutEnabled,
 }: SearchSettingsProps) {
   const [selectedTech, setSelectedTech] = useState<string>('全部');
   const [query, setQuery] = useState('');
@@ -118,6 +119,7 @@ export function ProjectsPage({
         onToggleCaseSensitive={onToggleCaseSensitive}
         highlightEnabled={highlightEnabled}
         onToggleHighlight={onToggleHighlight}
+        slashShortcutEnabled={slashShortcutEnabled}
         compiled={compiled}
         ariaLabel="搜索项目作品内容"
         sectionAriaLabel="项目搜索与技术栈筛选"

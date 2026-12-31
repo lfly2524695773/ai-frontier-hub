@@ -11,6 +11,7 @@ const KEYS = {
   SEARCH_HIGHLIGHT: 'ai_hub_search_highlight',
   SEARCH_MODE: 'ai_hub_search_mode',
   SEARCH_CASE_SENSITIVE: 'ai_hub_search_case_sensitive',
+  SEARCH_SLASH_SHORTCUT: 'ai_hub_search_slash_shortcut',
   TAB_FONT_SCALES: 'ai_hub_tab_font_scales',
 } as const;
 
@@ -144,6 +145,24 @@ export function saveSearchCaseSensitive(caseSensitive: boolean): void {
   }
 }
 
+export function loadSearchSlashShortcut(): boolean {
+  try {
+    const saved = localStorage.getItem(KEYS.SEARCH_SLASH_SHORTCUT);
+    if (saved === 'false') return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function saveSearchSlashShortcut(enabled: boolean): void {
+  try {
+    localStorage.setItem(KEYS.SEARCH_SLASH_SHORTCUT, enabled ? 'true' : 'false');
+  } catch {
+    // Ignore
+  }
+}
+
 export function loadLearnedSkillIds(): Set<string> {
   return new Set(readStringArray(KEYS.LEARNED_SKILL_IDS));
 }
@@ -209,6 +228,7 @@ export interface StorageBackupData {
   search_highlight: boolean;
   search_mode: SearchMode;
   search_case_sensitive: boolean;
+  search_slash_shortcut: boolean;
   tab_font_scales: TabFontScales;
 }
 
@@ -278,6 +298,7 @@ export function createStorageBackupPayload(): StorageBackupPayload {
       search_highlight: loadSearchHighlight(),
       search_mode: loadSearchMode(),
       search_case_sensitive: loadSearchCaseSensitive(),
+      search_slash_shortcut: loadSearchSlashShortcut(),
       tab_font_scales: loadTabFontScales(),
     },
   };
@@ -389,6 +410,11 @@ export function parseStorageBackup(rawText: string): ParseStorageBackupResult {
     recognizedCount += 1;
   }
 
+  if (typeof sourceObj.search_slash_shortcut === 'boolean') {
+    data.search_slash_shortcut = sourceObj.search_slash_shortcut;
+    recognizedCount += 1;
+  }
+
   const tabFontScales = sanitizeTabFontScales(sourceObj.tab_font_scales);
   if (tabFontScales !== undefined) {
     data.tab_font_scales = tabFontScales;
@@ -407,6 +433,7 @@ export function parseStorageBackup(rawText: string): ParseStorageBackupResult {
     data.search_highlight !== undefined ||
     data.search_mode !== undefined ||
     data.search_case_sensitive !== undefined ||
+    data.search_slash_shortcut !== undefined ||
     data.tab_font_scales !== undefined ||
     data.hide_read !== undefined ||
     data.hide_learned_skills !== undefined;
@@ -474,6 +501,10 @@ export function applyStorageBackup(
 
   if (data.search_case_sensitive !== undefined) {
     saveSearchCaseSensitive(data.search_case_sensitive);
+  }
+
+  if (data.search_slash_shortcut !== undefined) {
+    saveSearchSlashShortcut(data.search_slash_shortcut);
   }
 
   if (data.tab_font_scales !== undefined) {

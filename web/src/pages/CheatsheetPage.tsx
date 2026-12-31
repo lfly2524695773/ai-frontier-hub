@@ -27,6 +27,7 @@ export function CheatsheetPage({
   onSearchModeChange,
   caseSensitive,
   onToggleCaseSensitive,
+  slashShortcutEnabled,
 }: SearchSettingsProps) {
   const parsed = useMemo(() => parseCheatsheetSections(cheatsheetRaw), []);
   const [query, setQuery] = useState('');
@@ -101,6 +102,7 @@ export function CheatsheetPage({
         onToggleCaseSensitive={onToggleCaseSensitive}
         highlightEnabled={highlightEnabled}
         onToggleHighlight={onToggleHighlight}
+        slashShortcutEnabled={slashShortcutEnabled}
         compiled={compiled}
         ariaLabel="搜索速查表内容"
         sectionAriaLabel="速查表搜索与折叠控制"

@@ -19,6 +19,7 @@ export interface SearchSettingsProps {
   onSearchModeChange: (mode: SearchMode) => void;
   caseSensitive: boolean;
   onToggleCaseSensitive: () => void;
+  slashShortcutEnabled: boolean;
 }
 
 export interface FeedItem {

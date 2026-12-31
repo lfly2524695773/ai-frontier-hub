@@ -83,6 +83,7 @@ export function FeedPage({
   onSearchModeChange,
   caseSensitive,
   onToggleCaseSensitive,
+  slashShortcutEnabled,
 }: SearchSettingsProps) {
   const [dataset, setDataset] = useState<FeedDataset | null>(null);
   const [loading, setLoading] = useState(true);
@@ -346,6 +347,7 @@ export function FeedPage({
         onToggleCaseSensitive={onToggleCaseSensitive}
         highlightEnabled={highlightEnabled}
         onToggleHighlight={onToggleHighlight}
+        slashShortcutEnabled={slashShortcutEnabled}
         compiled={compiled}
         matchedCount={visibleEntries.length}
         totalCount={scopeTotalCount}

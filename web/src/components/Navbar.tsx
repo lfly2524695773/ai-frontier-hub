@@ -51,6 +51,8 @@ interface NavbarProps {
   onSearchModeChange: (mode: SearchMode) => void;
   searchCaseSensitive: boolean;
   onToggleSearchCaseSensitive: () => void;
+  searchSlashShortcut: boolean;
+  onToggleSearchSlashShortcut: () => void;
   activeTabId: TabId;
   tabFontScales: TabFontScales;
   onChangeTabFontScale: (tabId: TabId, nextScale: number) => void;
@@ -83,6 +85,8 @@ export function Navbar({
   onSearchModeChange,
   searchCaseSensitive,
   onToggleSearchCaseSensitive,
+  searchSlashShortcut,
+  onToggleSearchSlashShortcut,
   activeTabId,
   tabFontScales,
   onChangeTabFontScale,
@@ -617,6 +621,40 @@ export function Navbar({
                             searchMode !== 'fuzzy' && searchCaseSensitive
                               ? 'translate-x-4.5'
                               : 'translate-x-1',
+                          ].join(' ')}
+                        />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <div className="space-y-0.5">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-800 dark:text-zinc-100">
+                          <span>按快捷键聚焦搜索</span>
+                          <kbd className="inline-flex h-4 min-w-4 items-center justify-center rounded border border-zinc-200 bg-zinc-50 px-1 font-mono text-[10px] text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400">
+                            /
+                          </kbd>
+                        </span>
+                        <p className="text-[10px] text-zinc-400 dark:text-zinc-500">
+                          非输入状态下按 / 键快速聚焦当前页搜索框
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={searchSlashShortcut}
+                        aria-label="切换按斜杠键聚焦搜索框"
+                        onClick={onToggleSearchSlashShortcut}
+                        className={[
+                          'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors focus:ring-2 focus:ring-indigo-500/40 focus:outline-none',
+                          searchSlashShortcut
+                            ? 'bg-indigo-600 dark:bg-indigo-500'
+                            : 'bg-zinc-300 dark:bg-zinc-700',
+                        ].join(' ')}
+                      >
+                        <span
+                          className={[
+                            'inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow-xs transition-transform',
+                            searchSlashShortcut ? 'translate-x-4.5' : 'translate-x-1',
                           ].join(' ')}
                         />
                       </button>

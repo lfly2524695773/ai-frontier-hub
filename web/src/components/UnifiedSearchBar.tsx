@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AlertCircle, Highlighter, Regex, Search, Sparkles, Target, X } from 'lucide-react';
 import type { SearchMode, SearchSettingsProps } from '../types';
 import type { CompiledSearch } from '../utils/searchMatcher';
@@ -65,6 +65,14 @@ const MODE_META: Record<
 
 const MODE_ORDER: SearchMode[] = ['fuzzy', 'exact', 'regex'];
 
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest('[contenteditable="true"]'));
+}
+
 export function UnifiedSearchBar({
   query,
   onQueryChange,
@@ -74,6 +82,7 @@ export function UnifiedSearchBar({
   onToggleCaseSensitive,
   highlightEnabled,
   onToggleHighlight,
+  slashShortcutEnabled,
   compiled,
   ariaLabel = '搜索内容',
   sectionAriaLabel = '搜索与筛选',
@@ -85,10 +94,47 @@ export function UnifiedSearchBar({
   totalMatches = 0,
   children,
 }: UnifiedSearchBarProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [isFocused, setIsFocused] = useState(false);
+
+  useEffect(() => {
+    if (!slashShortcutEnabled) return;
+
+    const handleGlobalKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key !== '/' ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.isComposing
+      ) {
+        return;
+      }
+      if (isEditableElement(event.target)) return;
+
+      const input = inputRef.current;
+      if (!input || document.activeElement === input) return;
+
+      event.preventDefault();
+      const rect = input.getBoundingClientRect();
+      if (rect.top < 64 || rect.bottom > window.innerHeight) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      input.focus({ preventScroll: true });
+      if (input.value) {
+        input.select();
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [slashShortcutEnabled]);
+
   const activeMeta = MODE_META[searchMode];
   const placeholder = placeholders?.[searchMode] ?? DEFAULT_PLACEHOLDERS[searchMode];
   const hasQuery = query.trim().length > 0;
   const hasListCounts = matchedCount !== undefined && totalCount !== undefined;
+  const showSlashHint = slashShortcutEnabled && !hasQuery && !isFocused;
 
   return (
     <section
@@ -100,20 +146,28 @@ export function UnifiedSearchBar({
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
+            ref={inputRef}
             type="text"
             value={query}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
             onChange={(e) => onQueryChange(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape' && query) {
+              if (e.key === 'Escape') {
                 e.preventDefault();
-                onQueryChange('');
+                if (query) {
+                  onQueryChange('');
+                } else {
+                  inputRef.current?.blur();
+                }
               }
             }}
             placeholder={placeholder}
             aria-label={ariaLabel}
+            aria-keyshortcuts={slashShortcutEnabled ? '/' : undefined}
             className={[
               'h-9 w-full rounded-lg border bg-zinc-50 pl-9 text-xs text-zinc-900 placeholder:text-zinc-400 focus:bg-white focus:outline-none dark:bg-zinc-950 dark:text-zinc-100',
-              hasQuery ? 'pr-16' : 'pr-10',
+              hasQuery ? 'pr-16' : showSlashHint ? 'pr-10 sm:pr-16' : 'pr-10',
               compiled.error
                 ? 'border-rose-400 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/15 dark:border-rose-500/70'
                 : 'border-zinc-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-zinc-800 dark:focus:border-indigo-400',
@@ -122,6 +176,16 @@ export function UnifiedSearchBar({
           />
 
           <div className="absolute top-1/2 right-1.5 flex -translate-y-1/2 items-center gap-1">
+            {showSlashHint && (
+              <kbd
+                aria-hidden="true"
+                title="按 / 键快速聚焦搜索"
+                className="pointer-events-none hidden h-5 min-w-5 items-center justify-center rounded border border-zinc-200/90 bg-white px-1 font-mono text-[10px] font-medium text-zinc-400 shadow-2xs sm:inline-flex dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-500"
+              >
+                /
+              </kbd>
+            )}
+
             {query && (
               <button
                 type="button"

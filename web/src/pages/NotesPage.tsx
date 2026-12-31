@@ -56,6 +56,7 @@ export function NotesPage({
   onSearchModeChange,
   caseSensitive,
   onToggleCaseSensitive,
+  slashShortcutEnabled,
 }: SearchSettingsProps) {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
@@ -224,6 +225,7 @@ export function NotesPage({
         onToggleCaseSensitive={onToggleCaseSensitive}
         highlightEnabled={highlightEnabled}
         onToggleHighlight={onToggleHighlight}
+        slashShortcutEnabled={slashShortcutEnabled}
         compiled={compiled}
         ariaLabel="搜索学习笔记内容"
         sectionAriaLabel="笔记搜索与匹配模式"

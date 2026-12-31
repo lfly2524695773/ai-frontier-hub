@@ -95,6 +95,7 @@ export function DailySkillPage({
   onSearchModeChange,
   caseSensitive,
   onToggleCaseSensitive,
+  slashShortcutEnabled,
 }: SearchSettingsProps) {
   const [dataset, setDataset] = useState<DailySkillDataset | null>(null);
   const [loading, setLoading] = useState(true);
@@ -385,6 +386,7 @@ export function DailySkillPage({
         onToggleCaseSensitive={onToggleCaseSensitive}
         highlightEnabled={highlightEnabled}
         onToggleHighlight={onToggleHighlight}
+        slashShortcutEnabled={slashShortcutEnabled}
         compiled={compiled}
         ariaLabel="搜索每日 AI 实战精选"
         sectionAriaLabel="实战精选搜索与筛选"
