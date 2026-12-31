@@ -1,10 +1,113 @@
 {
-  "updated_at": "2026-12-30T22:02:35Z",
+  "updated_at": "2026-12-31T21:49:59Z",
   "min_score": 80,
   "max_daily_picks": 2,
   "lookback_days": 60,
-  "total_items": 6,
+  "total_items": 8,
   "items": [
+    {
+      "id": "dd5520b004af",
+      "dedup_key": "yt:VYod5Q7c2k8",
+      "platform": "youtube",
+      "creator": "技术爬爬虾 TechShrimp",
+      "title_zh": "Claude (Code) 桌面端全功能保姆级实战：从模型接入、记忆系统、Skills 到 Project 多 Agent 并行工作流",
+      "title_orig": "Claude(Code)桌面APP，保姆级全攻略，一期视频精通，顶级Agent软件长什么样？#AI #Agent #Claude #Antropic #编程 #科技 #计算机",
+      "why_for_you": "完美契合你近期深挖的 Agent 编排架构、Claude Code 高效工作流与 Skills 工程化方向，为你系统拆解 Anthropic 桌面端从基础配置到高阶多任务编排的全套生产级玩法。",
+      "highlights": [
+        "详细演示如何为 Claude 桌面端无缝接入第三方推理模型（如 DeepSeek V4 Pro / Flash），并利用原生搜索及上下文管理技巧降低 Token 消耗。",
+        "深入剖析 Code 模式下的项目记忆系统（`cloud.md` / `agents.md`）以及全局记忆配置，实现跨 Session 的长期上下文知识保持。",
+        "完整拆解高阶 Agent 工作流：结合 Workspace / Git Worktree、Sub-session 嵌套会话以及 Project 模式下的多 Agent 并行开发与 PR 自动化。"
+      ],
+      "tags": [
+        "Claude Code",
+        "Agent",
+        "Context Engineering",
+        "Skills",
+        "Multi-Agent"
+      ],
+      "duration_sec": 2834,
+      "duration_str": "47:14",
+      "published_at": "2026-11-08",
+      "recommended_date": "2027-01-01",
+      "added_at": "2026-12-31T21:49:59Z",
+      "score": 92,
+      "matched_goal": "AI Coding 高效工作流（Claude Code / Skills / 记忆系统）",
+      "url": "https://www.youtube.com/watch?v=VYod5Q7c2k8",
+      "breakdown": {
+        "content_basis": "gemini_video",
+        "basis_notice": null,
+        "fallback_reason": null,
+        "core_workflow": [
+          "步骤一：模型与环境配置。支持通过开发者模式接入第三方推理 API（如 DeepSeek），并可选择 Chat、Cowork 或 Code 三大核心工作模式（01:04）。",
+          "步骤二：工作区与权限管理。通过 Environment / Project 创建工作区，配置环境变量与秘钥，推荐在日常开发中使用 Auto 自动权限模式或 Plan 计划模式（04:10）。",
+          "步骤三：指令追加与侧边栏监控。支持 Steering（引导）、Queue（排队）及 Send（立即打断）三种指令追加方式，并利用 Session Rail 实时监控 Token 占有率及触发 /compact 压缩上下文（09:00）。",
+          "步骤四：分支管理与进阶会话。结合 Rewind（代码/对话回滚）、Fork（会话分叉）以及 Git Worktree 在多任务中实现无冲突的并行开发（16:40）。",
+          "步骤五：记忆与 Skills 扩展。通过项目级 `cloud.md`（或通用 `agents.md`）及全局记忆隔离机制固化项目规则，并通过加载自定义 Skills 扩展专业技能（22:45）。",
+          "步骤六：Project 多任务并行。在 Project 模式下由 AI 协调员自动拆解任务并调度多个子线程并行工作，最终自动生成并提交 PR（44:00）。"
+        ],
+        "key_takeaways": [
+          "权限策略：日常编程建议开启 Auto 模式（兼顾效率与安全）或 Plan 模式（先出计划再修改代码）。",
+          "上下文优化：利用 `/compact` 保持上下文占用率在 50% 以下，避免注意力下降与多余 Token 消耗。",
+          "多 Agent 编排：利用 Nested Sessions 与 Project 模式的多线程并行，大幅提升复杂长程任务的自动化处理效率。"
+        ],
+        "prerequisites": [
+          "具备 Claude 官方订阅或配置好第三方大模型 API Key",
+          "了解基本的 Git 与软件项目目录结构",
+          "安装好 Claude 桌面客户端 (Claude Desktop App)"
+        ]
+      }
+    },
+    {
+      "id": "7265557c12e1",
+      "dedup_key": "yt:ENfIOhcxbWg",
+      "platform": "youtube",
+      "creator": "AI Engineer",
+      "title_zh": "从零构建个人 AI Agent：基于 OpenRouter、Exa Search、Mem0 与 Kernel 打造本地全功能助手",
+      "title_orig": "Build a Personal Agent with Exa Search — Jakub Hojsan, Exa",
+      "why_for_you": "完美契合你对 Agent 编排架构（Memory、Tool Use）、AI Coding 高效工作流以及生产级本地检索（Exa Web Search API）的深度探索方向，手把手带你打通个人 Agent 的全栈链路。",
+      "highlights": [
+        "深入拆解个人 Agent 的三大核心支柱：Memory（Mem0）、Model Search（Exa API/MCP）与 Browser Use（Kernel 沙箱）。",
+        "利用 Exa Search API 的 highlights 与 contents 特性提升上下文效率，避免传统 Google Search 的冗余文本污染。",
+        "结合 OpenRouter 推理能力及 Linq 消息集成，实现长程 Agent 状态管理、富链接卡片（OG Cards）及语音备忘录交互。"
+      ],
+      "tags": [
+        "Agent",
+        "MCP",
+        "RAG",
+        "Python",
+        "LLM"
+      ],
+      "duration_sec": 3705,
+      "duration_str": "1:01:45",
+      "published_at": "2026-12-17",
+      "recommended_date": "2027-01-01",
+      "added_at": "2026-12-31T21:49:51Z",
+      "score": 92,
+      "matched_goal": "Agent 编排架构、记忆机制与本地工作流实操",
+      "url": "https://www.youtube.com/watch?v=ENfIOhcxbWg",
+      "breakdown": {
+        "content_basis": "gemini_video",
+        "basis_notice": null,
+        "fallback_reason": null,
+        "core_workflow": [
+          "克隆开源 Starter 仓库并配置本地开发环境，通过提示词（Prompt）驱动 Coding Agent 逐步安装与绑定各项服务（02:00）。",
+          "配置 Exa MCP 与 Exa Search API 密钥，利用 Exa 的 1000 亿+ 网页索引与 highlights 参数精准抓取高价值网页切片（18:23）。",
+          "集成 Kernel 浏览器沙箱环境，用于解析和导航复杂的 JavaScript 动态渲染页面（34:29）。",
+          "引入 Mem0 记忆管理模块，结合 OpenRouter 的 Embedding 与大模型推理实现长程对话记忆与上下文持久化（38:31）。",
+          "配置 Linq 消息代理与 Webhook（或替代的 Telegram Bot），实现通过即时通讯软件与本地 Agent 进行收发交互（42:45）。"
+        ],
+        "key_takeaways": [
+          "Exa Search Highlights: 相比大模型传统的摘要或盲目喂全文，Exa 的 extractive highlights 能够根据自然语言查询直接提取高信息密度的段落，节省 Token 并提升检索精准度（13:35）。",
+          "Personal Agent Architecture: 个人 Agent 的 80% 核心在于 Search + Memory + Browser 的组合，而剩余 20% 则需要通过主动式监控（Monitors）与定时任务触发来实现 Proactive Alerts（17:26）。",
+          "替代方案策略: 当商业 iMessage 网关遇到注册排队（Waitlist）限制时，可通过适配 Telegram Bot API 或 WhatsApp 开发者接口作为健壮的备选方案（45:30）。"
+        ],
+        "prerequisites": [
+          "熟悉 Node.js 与 Git 的基础操作，能够本地克隆并运行 Starter 仓库。",
+          "拥有 OpenRouter、Exa AI 及 Kernel 的开发者账号与 API Key。",
+          "具备使用 Agent 编码工具（如 Claude Code 或 Cursor）通过提示词进行工程化配置的经验。"
+        ]
+      }
+    },
     {
       "id": "1defadb37ff0",
       "dedup_key": "yt:pswPMk4qqr4",
@@ -304,6 +407,20 @@
   ],
   "daily_logs": [
     {
+      "date": "2027-01-01",
+      "status": "picked",
+      "picked_count": 2,
+      "picked_ids": [
+        "7265557c12e1",
+        "dd5520b004af"
+      ],
+      "candidates_fetched": 60,
+      "candidates_screened": 60,
+      "top_score": 92,
+      "note": "今日精选 2 个高含金量 AI 实战视频（最高分 92）",
+      "source_warnings": []
+    },
+    {
       "date": "2026-12-31",
       "status": "picked",
       "picked_count": 2,
@@ -335,9 +452,11 @@
     }
   ],
   "recommended_dedup_keys": [
+    "yt:ENfIOhcxbWg",
     "yt:I2uKGtp57r8",
     "yt:LUknbl8bMIQ",
     "yt:TNUPV_hMCo0",
+    "yt:VYod5Q7c2k8",
     "yt:bQp756z71R0",
     "yt:doT2Ngir3KA",
     "yt:pswPMk4qqr4"

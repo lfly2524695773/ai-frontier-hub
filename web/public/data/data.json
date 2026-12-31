@@ -1,7 +1,339 @@
 {
-  "updated_at": "2026-12-30T21:59:38Z",
-  "total_count": 131,
+  "updated_at": "2026-12-31T21:48:38Z",
+  "total_count": 146,
   "items": [
+    {
+      "id": "3761a6708afd",
+      "title_zh": "AnthroVLA：迈向具身智能的人形机器人全身拟人控制系统",
+      "title_orig": "AnthroVLA: Towards Human-Like Whole-Body Intelligence",
+      "url": "https://arxiv.org/abs/2612.49157v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:48:38Z",
+      "tldr": [
+        "针对人形机器人移动操作中动作生硬、分块动作存在停顿及偏离轨迹的问题，模仿人类的全身智能特性进行系统设计。",
+        "提出 AnthroVLA 架构，其 S1 高层策略基于海量第一视角视频预训练并预测手腕脚踝姿态，S0 追踪器生成全身拟人运动，并引入锚定实时分块（A-RTC）技术实现平滑过渡。",
+        "在 Unitree G1 机器人上实测实现了 82.5% 的平均成功率，动作流畅度超越人类遥操作，且任务链式执行无停顿。"
+      ],
+      "why_it_matters": "该研究通过将人类第一视角视频预训练与创新的实时动作分块策略相结合，为人形机器人实现高鲁棒性与高平滑度的全身协同控制提供了兼具学术价值与工程落地的典范方案。",
+      "tags": [
+        "VLA",
+        "Humanoid",
+        "Loco-manipulation",
+        "Embodied AI"
+      ]
+    },
+    {
+      "id": "38ba0cc77296",
+      "title_zh": "CD-Spec：面向连续扩散语言模型的无损跨块自投机解码技术",
+      "title_orig": "CD-Spec: Lossless Cross-Block Self-Speculative Decoding for Continuous Diffusion Language Models",
+      "url": "https://arxiv.org/abs/2612.49068v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:48:33Z",
+      "tldr": [
+        "连续扩散语言模型在块状生成中需要等待每个块完成全部迭代步骤，导致解码速度受限，而直接跳过步骤或修改采样器则会损害生成质量。",
+        "提出训练无关且算法上无损的CD-Spec流水线，利用块的中间预测作为临时前缀，在单个打包前向传播中同时推进活动块和未来块的级联生成。",
+        "在四个主流基准测试和多种模型配置上实现了1.50倍至4.94倍的平均解码加速，且完全不改变原生采样规则或牺牲生成质量。"
+      ],
+      "why_it_matters": "该研究通过创新的跨块自投机解码流水线，有效解决了连续扩散语言模型在迭代采样中的速度瓶颈，对提升非自回归与扩散语言模型的推理工程效率具有重要参考价值。",
+      "tags": [
+        "Diffusion Models",
+        "Speculative Decoding",
+        "Language Models",
+        "Inference Acceleration"
+      ]
+    },
+    {
+      "id": "38cb99df3da0",
+      "title_zh": "基于权重空间的真实世界 NeRF 三维目标定位",
+      "title_orig": "Weight-Space 3D Object Localization on Real-World NeRFs",
+      "url": "https://arxiv.org/abs/2612.49149v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:48:27Z",
+      "tldr": [
+        "针对现实场景中从神经隐式表示直接进行三维目标定位的难题，扩展了权重空间学习方法以提升三维场景理解能力。",
+        "采用基于 Tri-MipRF 的三维高质重建与轴对齐特征平面，结合 ImageNet 预训练的 ResNet-50 编码器与特征拼接机制，直接从模型权重中预测三维边界框。",
+        "在大规模真实 Objectron 场景数据集上实现了高效推理，单场景推理耗时仅 11.5 毫秒，在速度与精度上均显著优于传统的渲染检测与网格采样方案。"
+      ],
+      "why_it_matters": "该研究探索了直接从 NeRF 权重空间进行三维目标定位的新范式，跳过了繁琐的离散渲染步骤，大幅压低了三维视觉感知的计算延迟，为基于神经隐式表示的下游任务提供了高效的工程路径。",
+      "tags": [
+        "NeRF",
+        "3D Object Localization",
+        "Weight-Space Learning",
+        "Tri-MipRF",
+        "3D Computer Vision"
+      ]
+    },
+    {
+      "id": "3c9545deb7cb",
+      "title_zh": "FinReason Cup 金融可执行推理流水线：基于程序归纳与规则审计验证",
+      "title_orig": "Executable Financial Reasoning in the FinReason Cup: Program Induction and Rule-Based Audit Verification",
+      "url": "https://arxiv.org/abs/2612.49058v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:48:21Z",
+      "tldr": [
+        "针对金融推理基准测试中模板化计算的需求，解决传统大模型在预测阶段依赖复杂推理导致的效率与准确性问题。",
+        "提出一种零大模型调用的可执行推理流水线，通过数字掩码识别模板、利用已发布实例归纳精确算术程序，并结合 XBRL 规则引擎进行审计验证。",
+        "在 IEEE BigData 2026 FinReason Cup 竞赛中斩获优异排名，不仅在官方测试中并列获得最多正确终解，其规则引擎也展现了卓越的工程落地能力。"
+      ],
+      "why_it_matters": "该工作展示了摆脱对 LLM 预测依赖的纯程序归纳与规则审计流水线在金融推理任务中的巨大潜力，为高精度、可解释的结构化数据处理提供了工程范本。",
+      "tags": [
+        "Financial Reasoning",
+        "Program Induction",
+        "XBRL",
+        "Rule-Based Audit"
+      ]
+    },
+    {
+      "id": "3e7b019b800d",
+      "title_zh": "Meta-Rubrics：基于部署时动态发现评判标准的 LLM 任务自适应框架",
+      "title_orig": "Meta-Rubrics: Learning to Discover Rubrics at Deployment for Efficient Task Adaptation",
+      "url": "https://arxiv.org/abs/2612.49083v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:48:16Z",
+      "tldr": [
+        "开放式环境中缺乏任务特定的评估器，传统验证与生成差距（VG gap）在开放域中不复存在，导致策略适应困难。",
+        "提出 Meta-Rubrics 框架，通过交互动态推断自然语言评判标准（rubric），利用联合 RL 优化的生成器与裁判来对候选轨迹进行评分。",
+        "实验表明其在用户模拟和未知任务数据精细化调整中超越传统 in-context learning 与进化搜索等基线方案。"
+      ],
+      "why_it_matters": "该研究为开放式环境下的 LLM 智能体提供了一种创新的奖励发现机制，有效解决了缺乏精确验证器的难题，对增强模型自主适应能力具有重要参考价值。",
+      "tags": [
+        "LLM",
+        "Agent",
+        "Reinforcement Learning",
+        "Reward Modeling"
+      ]
+    },
+    {
+      "id": "3ef9cf4d572a",
+      "title_zh": "PANEA：基于上下文校准的跨个体、跨任务与跨物种通用运动解码器",
+      "title_orig": "In-context calibration enables universal motor decoding across individuals, tasks and species",
+      "url": "https://arxiv.org/abs/2612.49156v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:48:10Z",
+      "tldr": [
+        "传统运动解码器由于神经群体缺乏固定对应关系，面对新主体、任务或会话时往往需要重新微调或训练，泛化能力受限。",
+        "提出PANEA解码器，通过结合上下文估计与群体泛函反演，在无需更新模型权重的情况下实现对新主体的自适应。",
+        "仅需数十次校准试验即可在单次前向传播中预测连续运动，在9项离线速度基准测试中排名第一并展现极强的鲁棒性。"
+      ],
+      "why_it_matters": "该研究用上下文推理替代了传统的参数优化微调，显著提升了脑机接口解码器跨个体、跨物种的迁移效率和工程实用价值。",
+      "tags": [
+        "Brain-Computer Interface",
+        "Motor Decoding",
+        "In-Context Learning",
+        "Neural Population"
+      ]
+    },
+    {
+      "id": "3f821de42c85",
+      "title_zh": "QMimic：基于无模型策略外强化学习实现快速人形机器人动作追踪",
+      "title_orig": "QMimic: Simple and Fast Humanoid Motion Tracking with Model-Free Off-Policy Reinforcement Learning",
+      "url": "https://arxiv.org/abs/2612.49114v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:48:04Z",
+      "tldr": [
+        "现有方法在训练人形机器人追踪超大规模动作数据集时，通常依赖复杂的学习型世界模型或可微分仿真器进行反向传播。",
+        "提出QMimic，通过扩展HE-FastSAC算法并结合简化的动作采样器，无需世界模型或仿真器梯度即可进行高效训练。",
+        "在BONES-SEED包含的近13万个动作数据集上，单张RTX 5090 GPU可在10分钟内完成Unitree G1仿真器的策略训练，精度媲美基于世界模型的前沿方法。"
+      ],
+      "why_it_matters": "该研究证明了无需复杂的世界模型或可微分仿真，纯粹的无模型强化学习也能高效扩展并实现超大规模人形机器人动作的精准追踪，大幅降低了计算与工程门槛。",
+      "tags": [
+        "Reinforcement Learning",
+        "Humanoid",
+        "Robotics",
+        "Motion Tracking"
+      ]
+    },
+    {
+      "id": "69d8d5af3f62",
+      "title_zh": "异构数据分区下差分隐私推理的最优化研究",
+      "title_orig": "Optimizing Differentially Private Inference for Heterogeneous Data Partitions",
+      "url": "https://arxiv.org/abs/2612.49124v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:47:59Z",
+      "tldr": [
+        "研究了在无法汇聚记录的多个异构中心之间，进行假设检验和均值估计的差分隐私问题。",
+        "通过最大化局部渐近统计功效和推导极小化极大均方误差，确定了基于Huber鲁棒位置方程的最优数据裁剪阈值与加权策略。",
+        "明确了在不同隐私邻接关系和观察值分配下，聚合策略对估计性能和统计功效的本质影响。"
+      ],
+      "why_it_matters": "该研究为联邦学习和分布式隐私计算场景下的统计推理与资源分配提供了严密的理论支撑和优化范式。",
+      "tags": [
+        "Differential Privacy",
+        "Hypothesis Testing",
+        "Federated Learning",
+        "Statistical Inference"
+      ]
+    },
+    {
+      "id": "7003a6fd2f8c",
+      "title_zh": "GraphSim：基于图神经网络的刚体物理预测与仿真开源库",
+      "title_orig": "GraphSim: A Library for GNN-based Rigid-Body Physics Prediction",
+      "url": "https://arxiv.org/abs/2612.49119v1",
+      "source": "ArXiv cs.LG",
+      "category": "opensource",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:47:53Z",
+      "tldr": [
+        "现有基于图神经网络（GNN）的刚体物理模拟器缺乏统一代码库，导致算法复现、直接对比和基准测试极其困难。",
+        "开发了基于 PyTorch 的 GraphSim 库，采用共享的编码-处理-解码流水线，支持可互换的图构建方法与批量仿真。",
+        "通过重力下刚体碰撞与机器人接触密集型操作任务进行验证，并成功集成至 MPC 控制与粒子滤波状态估计中。"
+      ],
+      "why_it_matters": "该开源库为基于 GNN 的物理仿真与机器人控制提供了标准化的基准测试平台，极大地降低了相关算法在机器人操作和模型预测控制中的落地门槛。",
+      "tags": [
+        "Graph Neural Networks",
+        "Physics Simulation",
+        "Robotics",
+        "PyTorch",
+        "MPC"
+      ]
+    },
+    {
+      "id": "9a28e5c00562",
+      "title_zh": "面向 AI 辅助编程的威胁防护配置框架：平衡开发效率与长期代码质量",
+      "title_orig": "Threat Protection Configuration for AI-Assisted Programming",
+      "url": "https://arxiv.org/abs/2612.49152v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:47:48Z",
+      "tldr": [
+        "针对 AI 编码助手过度使用导致程序员注意力下降、学习受阻及长远代码质量隐患的问题。",
+        "提出威胁防护配置 TPC 框架，允许利益相关者将关注点定义为威胁模型，并将其与具体的干预和响应机制相连接。",
+        "通过三阶段设计研发了 TPC 编写与测试工具包，初次使用研究表明该框架能有效表达上下文相关的保护策略。"
+      ],
+      "why_it_matters": "该研究为 AI 辅助编程环境下的工程治理与教育监管提供了新颖的干预框架，有效解决效率与人类认知流失之间的矛盾。",
+      "tags": [
+        "AI Programming",
+        "Developer Tools",
+        "Code Quality",
+        "Human-AI Interaction"
+      ]
+    },
+    {
+      "id": "bd9980bea664",
+      "title_zh": "Hugging Face 发布 Agentic Resource Discovery 1.0 与 Banyan：连接 Agent 与全球开放数据",
+      "title_orig": "Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data",
+      "url": "https://huggingface.co/blog/agentic-resource-discovery",
+      "source": "HuggingFace Blog",
+      "category": "engineering",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:47:43Z",
+      "tldr": [
+        "针对 AI Agent 在实际应用中难以高效发现和接入外部海量开放数据源的核心痛点。",
+        "推出 Agentic Resource Discovery 1.0 框架与 Banyan 系统，实现智能体对全球异构开放数据的自动化检索与精准连接。",
+        "大幅提升了 Agent 与真实世界数据交互的泛化能力与吞吐效率，为构建复杂数据驱动型智能应用奠定坚实基础。"
+      ],
+      "why_it_matters": "该工具打通了 AI Agent 连接真实世界海量开放数据的最后一公里，是构建端到端数据驱动型智能应用的重要基础设施。",
+      "tags": [
+        "Agent",
+        "Open Data",
+        "Resource Discovery",
+        "HuggingFace"
+      ]
+    },
+    {
+      "id": "bf6d05d72eef",
+      "title_zh": "大模型在科学论文审核中的幻觉：语言模型如何为虚假研究成果背书",
+      "title_orig": "Cooked Data, Clean Report: Language Models Vouch for Fabricated Research Results",
+      "url": "https://arxiv.org/abs/2612.49090v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:47:37Z",
+      "tldr": [
+        "针对大模型日益广泛的科学论文审核应用，探讨其在验证实验结果表格时的真实可靠性。",
+        "通过测试14个主流模型在240个含已知缺陷的虚假表格和120个真实表格上的表现，发现模型对数字矛盾的识别率为70.8%，但对结构过于规律的篡改表格识别率仅为5.4%。",
+        "实验表明大模型给出的清洁审核报告无法证明数据真实，即使提供详细检查清单也仅能将识别率微幅提升至25.4%。"
+      ],
+      "why_it_matters": "该研究揭示了当前大模型在科学文献同行评审与自动化校验中的严重盲区与虚假信任风险，为AI辅助科研工具的工程落地与审慎应用敲响了警钟。",
+      "tags": [
+        "Language Models",
+        "Scientific Review",
+        "Hallucination",
+        "Evaluation"
+      ]
+    },
+    {
+      "id": "c7c2fe582323",
+      "title_zh": "带噪声的奇偶校验学习问题的最优内存下界",
+      "title_orig": "An Optimal Memory Lower Bound for Learning Parity with Noise",
+      "url": "https://arxiv.org/abs/2612.49123v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:47:31Z",
+      "tldr": [
+        "针对带噪声的奇偶校验学习问题，此前研究猜想其内存需求为 Ω(n^2/ε^2)，但该猜想长期未被完全证明。",
+        "通过建立针对任意概念类的通用矩阵分析方法，严格证明了任何学习器都需要 Ω(n^2/ε^2) 的内存或指数级样本。",
+        "该成果以常数因子的紧致性验证了长期以来的理论猜想，并成功将结论推广至稀疏奇偶校验等更广泛的场景。"
+      ],
+      "why_it_matters": "该研究解决了计算学习理论中关于噪声奇偶校验内存复杂度的长期公开猜想，为理解密码学原语和学习算法的极限提供了基础理论支撑。",
+      "tags": [
+        "Learning Theory",
+        "Memory Lower Bound",
+        "Parity with Noise",
+        "Complexity Theory"
+      ]
+    },
+    {
+      "id": "ceaeabd86aaf",
+      "title_zh": "FocusBranch 2：基于 GPU 的快速少像素鲁棒性验证方法",
+      "title_orig": "FocusBranch 2: Fast Few-Pixel Robustness Verification on GPUs",
+      "url": "https://arxiv.org/abs/2612.49125v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:47:25Z",
+      "tldr": [
+        "针对图像分类器少像素对抗扰动证明中巨大的组合搜索空间难题，以往方法存在计算耗时极长且大量实例无法求解的缺陷。",
+        "通过 GPU 向量化覆盖块生成、Apriori 连结优化搜索复杂度、以及仿射边界融合内核加速节点定界，并引入输入框拆分减少对 MIP 求解器的依赖。",
+        "在相同基准测试下实现 8.2 倍的整体提速，完全覆盖前代工具验证的所有实例，并成功解决并验证了此前无法求解的大量难题。"
+      ],
+      "why_it_matters": "该研究通过底层计算重构与 GPU 加速，显著突破了神经网络鲁棒性形式化验证的规模与效率瓶颈，对高安全性 AI 系统的可靠性保障具有重要工程价值。",
+      "tags": [
+        "Robustness Verification",
+        "GPU Acceleration",
+        "Neural Network Verification",
+        "Branch-and-Bound"
+      ]
+    },
+    {
+      "id": "fe37f93e1719",
+      "title_zh": "基于最近邻原型（Nearest Prototypes）的大模型精确转向与可证明编辑方法",
+      "title_orig": "Steering and certified editing with nearest prototypes",
+      "url": "https://arxiv.org/abs/2612.49148v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-30",
+      "fetched_at": "2026-12-31T21:47:19Z",
+      "tldr": [
+        "传统大模型知识编辑或隐状态转向容易破坏不应改变的预测答案，缺乏严格的安全性保障。",
+        "提出通过在表征空间存储少量原型，仅当文本表示接近特定原型时动态注入向量，并利用几何距离计算无参数训练的安全半径。",
+        "在 Llama-3-8B-Instruct 上进行 2000 次编辑后达到 96% 的重写准确率，同时实现未受影响样本的预测不变性证明。"
+      ],
+      "why_it_matters": "该研究通过纯几何与表征空间的方法实现了无需修改模型权重的可证明安全编辑，为大模型的可控性与可靠性工程提供了极具价值的轻量化方案。",
+      "tags": [
+        "Model Editing",
+        "Representation Space",
+        "LLM Steering",
+        "Llama-3"
+      ]
+    },
     {
       "id": "f8c30dae829d",
       "title_zh": "EchoCUA：基于无损文本与截图推测加速计算机使用智能体（CUAs）",
