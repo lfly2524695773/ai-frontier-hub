@@ -132,8 +132,8 @@ export function DailySkillCard({
       ].join(' ')}
     >
       {/* Zone A: Top Meta Row */}
-      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+      <div className="mb-2.5 flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5 text-xs">
           <span
             className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${platformMeta.badgeClass}`}
           >
@@ -197,7 +197,7 @@ export function DailySkillCard({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {searchPlan?.compiled.isActive && matchCount > 0 && (
             <span className="rounded bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-medium text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
               {matchCount} 处匹配
@@ -271,8 +271,8 @@ export function DailySkillCard({
       </ol>
 
       {/* Zone A: Tags & Primary Action Row */}
-      <div className="flex flex-col gap-2.5 border-t border-zinc-100 pt-3 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800/80">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-col gap-2.5 border-t border-zinc-100 pt-3 lg:flex-row lg:items-center lg:justify-between dark:border-zinc-800/80">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           {item.tags.map((tag) => {
             const selected = activeTag === tag;
             return (
@@ -293,7 +293,7 @@ export function DailySkillCard({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
           {!expanded && fallbackReason && (
             <span
               title={fallbackReason}

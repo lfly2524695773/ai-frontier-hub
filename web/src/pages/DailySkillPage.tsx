@@ -350,10 +350,10 @@ export function DailySkillPage({
   };
 
   return (
-    <div className="space-y-5 pb-16">
+    <div className="mx-auto max-w-5xl space-y-5 pb-16">
       {/* Header */}
-      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-        <div className="space-y-1">
+      <header className="flex flex-col justify-between gap-3 md:flex-row md:items-end md:gap-4">
+        <div className="min-w-0 space-y-1">
           <h1 className="text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-50">
             每日 AI 实战精选
           </h1>
@@ -362,7 +362,7 @@ export function DailySkillPage({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-zinc-500 md:shrink-0 md:justify-end dark:text-zinc-400">
           {dataset?.updated_at && (
             <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-1 dark:border-zinc-800 dark:bg-zinc-900">
               <Clock className="h-3 w-3 text-indigo-500" />
