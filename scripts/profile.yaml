@@ -1,34 +1,34 @@
 # 个人 AI 实战学习画像（由 Gemini 阶段一粗筛与阶段二定制推荐理由时读取）
-# 可随时按需手动修改，改完后下次运行 fetch_daily_skills.py 即生效。
+# 维护策略：current_stack 只填自己真正掌握的；focus_topics 采用“当前阶段 + 下一阶段 + 日常高频工具”滚动更新。
 
-# 当前已熟练掌握的日常技术栈（帮助模型跳过基础教程，聚焦进阶实战）
+# 当前真实掌握的技术基线（帮模型跳过纯语法 101，但保留原理讲透的工程实战）
 current_stack:
-  - "Python (uv / Pydantic v2 / httpx / pytest / FastAPI)"
-  - "TypeScript / React / Vite / Tailwind CSS"
-  - "Gemini API (google-genai) / LLM 结构化输出与提示词工程"
-  - "GitHub Actions CI/CD、Linux VPS 静态站运维与自动化脚本"
+  - "计算机基础与 Python 核心语法（当前正在系统巩固面向对象、装饰器、并发/协程等进阶特性）"
+  - "AI Coding 辅助开发（熟练使用 Antigravity / Codex / NotebookLM / AI Studio 做 Vibe Coding 原型，能看懂项目结构，但前后端与数据库底层工程尚未系统掌握）"
+  - "消费级 GPU 本地运行开源工具（Windows + RTX 4070 8GB，熟悉环境配置、FFmpeg、本地语音/转写工具与 Colab/Kaggle Notebook）"
+  - "Git 基础操作、GitHub 仓库协作与自动化工作流基础概念"
 
-# 近期想重点深挖的实战方向（高权重加分项）
+# 近期重点关注方向（滚动窗口：日常提效 + 当前/下一阶段预热）
 focus_topics:
-  - "Agent 编排架构（Multi-Agent、Tool Use、记忆机制、长程任务与状态机）"
-  - "AI Coding 高效工作流（Claude Code / Cursor / Antigravity、Context Engineering、Rules/Skills 工程化）"
-  - "MCP（Model Context Protocol）Server 开发与工具链生态落地"
-  - "LLM 评测（Eval）、可观测性、防幻觉约束与生产级容错设计"
-  - "本地 RAG、Hybrid Search、代码库检索与知识管理自动化工作流"
+  - "AI Coding / Vibe Coding 工程化实践（Claude Code / Cursor / Antigravity / Codex 进阶工作流、Context Engineering、Rules/Skills、如何读懂并验收 AI 生成的代码）"
+  - "Python 进阶与 AI 应用后端基座（asyncio 异步并发、FastAPI、SSE 流式接口、Docker 容器化、PostgreSQL + pgvector、Redis 工程原理与实战）"
+  - "AI Agent 与 MCP / RAG 核心架构精讲（Function Calling、Tool Use、LangChain / LangGraph 状态图、RAG 检索链路——偏好把底层机制讲透而非纯堆砌代码的视频）"
+  - "大模型学习与知识管理自动化（用 LLM / NotebookLM / 音视频转笔记提升技术学习与源码阅读效率）"
 
 # 已掌握或明确屏蔽的主题（命中则大幅降分甚至直接过滤）
 mastered_or_ignore:
-  - "零基础入门教程（Python/Git 基础语法、ChatGPT 注册与基础对话 101）"
-  - "标题党/震惊体/AI 焦虑贩卖/纯情绪输出视频"
-  - "纯 AI 新闻速报、发布会复读或无实操代码的泛泛概念科普"
-  - "纯套壳工具开箱广告、无代码玩具级演示或付费课程引流"
-  - "AI 绘画/视频剪辑/自媒体起号变现类非工程向内容"
+  - "最基础的编程语法与软件安装教程（如什么是变量/循环、如何安装 Python/VS Code、ChatGPT 注册与基础对话 101）"
+  - "标题党、震惊体、AI 焦虑贩卖，以及缺乏工程干货的泛泛闲聊播客"
+  - "纯 AI 新闻速报、发布会逐字复读、无架构拆解的浅层概念科普"
+  - "纯套壳 SaaS 开箱广告、无代码拖拽玩具级演示或付费课程引流"
+  - "非工程向内容创作（面向普通创作者的纯点击式 AI 绘画调参、剪映/自媒体起号变现、营销文案技巧）"
+  - "与当前路线无关的生态（如 iOS / Swift 开发、无 AI 结合的传统业务 CRUD 教程）"
 
 # 宁缺毋滥推荐及格线（0~100 分，低于该分数的视频全部放弃，当天可推 0 条）
 min_score: 80
 
-# 每日最多推荐视频数量（建议保持 1~2 条，严控信息过载）
-max_daily_picks: 2
+# 每日最多推荐视频数量（上课期间建议设为 1，每天课余精看 1 条即可，避免信息过载）
+max_daily_picks: 1
 
 # 候选视频回溯窗口（仅筛选近 N 天内发布的新视频）
 lookback_days: 60
@@ -38,3 +38,16 @@ enable_native_video_understanding: true
 
 # 原生视频理解单条时长上限（分钟）；超过该时长的超长直播/合集自动跳过原生解析并降级
 max_native_video_minutes: 90
+
+# ==============================================================================
+# 个人学习路线进度备忘录（纯注释，不进入 Prompt；每学完一阶段手动打勾并向上搬运）
+# ==============================================================================
+# [ ] 阶段 1（当前）：Python 核心进阶（OOP、装饰器、元类、多进程/线程/协程、正则、Starlette）
+# [ ] 阶段 2（下阶段）：AI 工程基座（Linux/Shell、MySQL、PostgreSQL+pgvector、Docker、Redis、FastAPI+SQLAlchemy、Vue3+ES6、SSE 流式对话）
+# [ ] 阶段 3：Agent 框架开发（LangChain/LCEL、LangGraph 状态图/Checkpointer/HITL、Harness 管控、DeepAgents、MCP/Skills）
+# [ ] 阶段 4：RAG 与部署观测（Hybrid Search/Rerank/GraphRAG、Milvus/MinerU、RAGAS 评估、vLLM/Nginx/Docker Compose、Langfuse 追踪、Locust 压测）
+# [ ] 阶段 5：高阶项目与微调（DeepEval 评估护栏、PyTorch、SFT、LoRA/QLoRA、Unsloth/DeepSpeed/ZeRO、微调后推理评估）
+# [ ] 阶段 6：多智能体复杂系统（Multi-Agent 协作、DataAgent/Text-to-SQL、异步任务队列、多模态工作台）
+# [ ] 阶段 7：本体建模与语义引擎（Ontology、RDF/OWL/SPARQL/SHACL、规则推理与 Agent 接入）
+# [ ] 阶段 8：综合项目攻坚（多 Agent 风控/客服/安全沙箱/ETL/代码调研等端到端工程）
+# [ ] 选修算法线：数学基础、PyTorch/Transformer/RoPE/GQA/MoE/KV-Cache、vLLM/SGLang/FP8-INT4 量化、RLHF/DPO/GRPO/Agentic RL、ViT/VLM
