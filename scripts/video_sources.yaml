@@ -96,6 +96,13 @@ sources:
     enabled: true
     note: "中文顶级硬核 LLM、AI Agent 与最新机制原理精讲"
 
+  - name: "Gary Chen"
+    type: "youtube_channel"
+    channel_id: "UC9C3t-3ocL0LiwGRD0gBJ8A"
+    min_duration_sec: 300
+    enabled: true
+    note: "中文 AI 工程架构、RAG、Agent / Harness 与 AI Coding 工作流拆解"
+
   # --- B 站硬核 AI / 开发实战 UP 主（示例模板，当前暂不启用，保留完整代码与配置结构） ---
 
   - name: "跟李沐学AI"
