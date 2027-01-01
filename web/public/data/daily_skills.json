@@ -1,10 +1,60 @@
 {
-  "updated_at": "2026-12-31T21:49:59Z",
+  "updated_at": "2027-01-01T22:05:35Z",
   "min_score": 80,
-  "max_daily_picks": 2,
+  "max_daily_picks": 1,
   "lookback_days": 60,
-  "total_items": 8,
+  "total_items": 9,
   "items": [
+    {
+      "id": "f43bea398c20",
+      "dedup_key": "yt:PuHDu3Kn8sQ",
+      "platform": "youtube",
+      "creator": "IndyDevDan",
+      "title_zh": "IndyDevDan：Meta Software Factory 进阶 Agentic Engineering 与多智能体架构实战",
+      "title_orig": "The Meta Software Factory: Advanced Agentic Engineering",
+      "why_for_you": "完美契合你对 AI Agent 架构与多智能体协作、系统化工程实践的深度追求，带你从“人肉在循环中”跃升至“人近在循环旁”，用 Meta Factory 思想解决エ程化痛点。",
+      "highlights": [
+        "深入拆解 Tiny Software Factories (TSF) Level 4 的 Meta Factory 架构，彻底摆脱单体 out-of-the-box 智能体的局限，实现“智能体构建智能体”的元工程。",
+        "演示了包含 Factory Lead Agent（工厂领队）、MetaFactory Agent（元工厂管理模板）与 Factory Owner Agents（专项工厂所有者）的高效小团队分工与协作。",
+        "通过自动化模板克隆、背移植（Backporting）与跨工厂信箱（Factory Mailbox）工具，展示了如何让代码与系统在智能体速度下随业务持续演化。"
+      ],
+      "tags": [
+        "Agentic Engineering",
+        "Meta Factory",
+        "Multi-Agent",
+        "Tiny Software Factories"
+      ],
+      "duration_sec": 1562,
+      "duration_str": "26:02",
+      "published_at": "2026-11-23",
+      "recommended_date": "2027-01-02",
+      "added_at": "2027-01-01T22:05:35Z",
+      "score": 94,
+      "matched_goal": "AI Agent 与 MCP / RAG 核心架构精讲",
+      "url": "https://www.youtube.com/watch?v=PuHDu3Kn8sQ",
+      "breakdown": {
+        "content_basis": "gemini_video",
+        "basis_notice": null,
+        "fallback_reason": null,
+        "core_workflow": [
+          "02:50 引入 Level 4 软件工厂（Tiny Software Factories）的最终阶段，通过 14 个核心特征在 effort、value 和 skill 三个维度上堆叠工厂能力。",
+          "04:02 建立小团队分工模式：Factory Lead Agent（05:00 负责单接口统筹）、MetaFactory Agent（06:20 负责管理空白工厂模板）与 Factory Owner Agents（19:00 负责具体运行中工厂的生命周期）。",
+          "09:30 通过 MetaFactory Agent 进行空白工厂模板的 CRUD 操作（克隆、修改、演进），实现从 TSF level 3 衍生并批量植入 Notes 新工具 Harness。",
+          "15:00 实现“人类近在循环旁”（Human Near The Loop）的决策门控（Approval Gates），在关键提交点提供问卷及审批流，确保安全与可控。",
+          "16:20 使用新模板一键孵化出独立的 Notes Factory，并在 19:40 指派专属的 Notes Factory Owner 智能体接管其变更日志与长效维护。",
+          "23:30 利用 Factory Mailbox 工具实现多工厂之间的跨工厂通信（Factory-to-Factory Communication），完成复杂的分布式智能体协作。"
+        ],
+        "key_takeaways": [
+          "Liquid Software（液体软件）与自修改软件：停止编写静态的一次性工具，改为构建可复用、能随功能背移植不断进化的模板体系。",
+          "Core Four 原则：牢牢掌握 Context、Model、Prompt、Tools 四要素，这是打造高定制化 specialized agents 的底层核心。",
+          "Factory Mailbox（工厂信箱）：通过标准 API 与简单的三工具设计，实现跨工厂、跨智能体团队的异步高效通信与联动。"
+        ],
+        "prerequisites": [
+          "对 AI Agent 架构、Function Calling / Tool Use 有一定理解（前置掌握 TSF 前几级核心概念）。",
+          "具备基本的系统设计思维，了解 Agent 循环、多智能体分工与状态机/作业（Cron Jobs）概念。"
+        ]
+      }
+    },
     {
       "id": "dd5520b004af",
       "dedup_key": "yt:VYod5Q7c2k8",
@@ -407,6 +457,19 @@
   ],
   "daily_logs": [
     {
+      "date": "2027-01-02",
+      "status": "picked",
+      "picked_count": 1,
+      "picked_ids": [
+        "f43bea398c20"
+      ],
+      "candidates_fetched": 72,
+      "candidates_screened": 72,
+      "top_score": 94,
+      "note": "今日精选 1 个高含金量 AI 实战视频（最高分 94）",
+      "source_warnings": []
+    },
+    {
       "date": "2027-01-01",
       "status": "picked",
       "picked_count": 2,
@@ -455,6 +518,7 @@
     "yt:ENfIOhcxbWg",
     "yt:I2uKGtp57r8",
     "yt:LUknbl8bMIQ",
+    "yt:PuHDu3Kn8sQ",
     "yt:TNUPV_hMCo0",
     "yt:VYod5Q7c2k8",
     "yt:bQp756z71R0",

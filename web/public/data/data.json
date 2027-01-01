@@ -1,7 +1,339 @@
 {
-  "updated_at": "2026-12-31T21:48:38Z",
-  "total_count": 146,
+  "updated_at": "2027-01-01T22:05:05Z",
+  "total_count": 161,
   "items": [
+    {
+      "id": "2b6d388dc4f3",
+      "title_zh": "Variable-Loop Transformer 的 GRPO 压缩研究：揭示隐式表征与脚手架压缩机制",
+      "title_orig": "Scaffolding Compression, Not Latent Composition: Controlled GRPO Token Squeezing on a Variable-Loop Transformer",
+      "url": "https://arxiv.org/abs/2612.51096v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:05:05Z",
+      "tldr": [
+        "探讨了在 Variable-Loop Transformer 模型中，通过长度惩罚强化学习（GRPO）是否能引导多循环模型将文本形式的顺序推理转移到隐藏循环中。",
+        "采用受控 GRPO 实验对比了不同循环层数（L）与预算压缩策略，发现多循环压缩能够显著减少生成 Token 数量并维持高准确率。",
+        "通过文本分析和双层因子线性探针（Linear Probes）证实，模型并没有进行隐式多跳组合，而是利用额外循环进行脚手架压缩。"
+      ],
+      "why_it_matters": "该研究深入剖析了 Variable-Loop 架构在强化学习微调下的内部表征与计算效率，为优化大模型长文本推理与测试期计算（Test-Time Compute）提供了重要的实验证据与机制理解。",
+      "tags": [
+        "Transformer",
+        "GRPO",
+        "Test-Time Compute",
+        "MoE",
+        "KV-Cache"
+      ]
+    },
+    {
+      "id": "44a5b85d0aec",
+      "title_zh": "Sapience：面向长文本推理与持续学习的混合架构",
+      "title_orig": "Sapience: A Hybrid Architecture for Long-Context Reasoning and Continual Learning",
+      "url": "https://arxiv.org/abs/2612.51130v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:04:59Z",
+      "tldr": [
+        "大模型在处理超长上下文时仅靠 Transformer 窗口存在局限，无法同时兼顾快速情景式回忆与缓慢的泛化能力。",
+        "提出 Sapience 混合架构，由可替换的 Transformer 阅读器配合一个持久化、带版本控制的存储库，实现精准的事实检索与权重更新支撑。",
+        "实验表明，该架构将 3 跳推理准确率从 34.4% 提升至 66.7%，在 LoRA 微调中将遗忘率降低 47.0pp，并在 RULER 128K 任务上表现优异。"
+      ],
+      "why_it_matters": "该研究通过借鉴神经科学互补学习系统理论，为大模型突破长文本推理瓶颈和实现持续学习提供了一种兼具架构创新与极高工程落地价值的新范式。",
+      "tags": [
+        "Transformer",
+        "Long-Context",
+        "Continual Learning",
+        "LoRA",
+        "Retrieval"
+      ]
+    },
+    {
+      "id": "4a3ab9d18d57",
+      "title_zh": "多模态大语言模型中的状态追踪研究：图推理中最终状态充分性的实证分析",
+      "title_orig": "Understanding State Tracking in Multimodal LLMs: A Study of Final-State Sufficiency in Graph Reasoning",
+      "url": "https://arxiv.org/abs/2612.51117v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:04:53Z",
+      "tldr": [
+        "现有状态追踪评估主要依赖最终准确率，难以揭示多模态大语言模型在处理相同更新序列、不同历史顺序时底层概率分布的波动情况。",
+        "引入最终状态充分性概念，并利用顺序相反但结果相同的图推理历史与激活修补技术，对多个主流多模态模型展开严格的控制实验。",
+        "实验表明尽管模型准确率可能完全相同，但其对数似然边界高度依赖更新顺序，证明现有多模态模型在状态追踪时存在根本性的顺序偏差。"
+      ],
+      "why_it_matters": "该研究揭示了多模态大语言模型在表面完美的准确率背后，依然存在对历史顺序高度敏感的缺陷，为评估和改进模型的推理及状态追踪能力提供了深刻的评测视角。",
+      "tags": [
+        "Multimodal LLMs",
+        "State Tracking",
+        "Graph Reasoning",
+        "Interpretability"
+      ]
+    },
+    {
+      "id": "5f3b8ae13e9c",
+      "title_zh": "利用神经网络对量子多体本征态进行有监督外推的研究",
+      "title_orig": "Supervised extrapolation of quantum many-body eigenstates with neural networks",
+      "url": "https://arxiv.org/abs/2612.51148v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:04:48Z",
+      "tldr": [
+        "传统精确对角化方法受限于希尔伯特空间的指数级增长，难以求解大规模强关联电子系统。",
+        "开发了一类卷积神经网络量子状态（NQS），将相互作用费米系统构型映射为其多体波函数的带符号振幅。",
+        "在 1D t-t'-U Hubbard 模型上成功外推更大系统规模，波函数 infidelity 和能量误差极低且能可靠重构未训练的可观测量。"
+      ],
+      "why_it_matters": "展示了神经网络在突破量子多体计算规模瓶颈方面的外推潜力，为研究复杂量子系统基态与激发态提供了高效的机器学习范式。",
+      "tags": [
+        "Neural Quantum States",
+        "Convolutional Neural Networks",
+        "Quantum Many-Body",
+        "Hubbard Model"
+      ]
+    },
+    {
+      "id": "62713ec66ba0",
+      "title_zh": "PersonalOSWorld：真实计算机环境中长周期持久化个人 Agent 评测基准",
+      "title_orig": "PersonalOSWorld: Benchmarking Persistent Personal Agents in Real Computer Environments",
+      "url": "https://arxiv.org/abs/2612.51073v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:04:43Z",
+      "tldr": [
+        "现有基准局限于无历史的单次会话或抽象文本模拟，无法有效评估需要长期运行的个人 AI 管家。",
+        "构建了包含 46 个长周期个人世界与 102 个跨会话任务的真实可执行评测基准，并引入非全知用户模拟器来测试权限与社交压力应对能力。",
+        "评测显示最强模型仅取得 24.5% 的整体通过率，揭示了当前多模态模型在安全授权和对抗诱导方面的显著能力鸿沟。"
+      ],
+      "why_it_matters": "该基准为评估具有长上下文、真实 GUI 操作以及安全红线约束的个人 Agent 提供了重要且极具挑战性的工程测试范式。",
+      "tags": [
+        "Agent",
+        "Benchmark",
+        "GUI",
+        "Multimodal"
+      ]
+    },
+    {
+      "id": "63639703d937",
+      "title_zh": "不完美几何结构下的泛化能力：基于大语言模型的机器人编码 Agent 鲁棒性实证研究",
+      "title_orig": "Generalization Under Imperfect Geometry: An Empirical Study of LLM-Based Robot Coding Agents",
+      "url": "https://arxiv.org/abs/2612.51095v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:04:07Z",
+      "tldr": [
+        "针对基于代码的机器人 Agent 高度依赖深度测量与相机标定、在真实世界易受传感器误差影响的问题，研究了其在空间信息不可靠时的鲁棒性。",
+        "在模拟操作任务中评估了基于 GPT 的机器人 Agent，发现即使目标坐标缺失或存在系统性偏差，Agent 仍能成功完成任务。",
+        "分析表明，这种鲁棒性源于采用短距离、渐进式移动的策略，使 Agent 能够更频繁地观察夹爪并通过视觉反馈修正轨迹。"
+      ],
+      "why_it_matters": "该研究揭示了视觉反馈与渐进式动作策略在提升大模型机器人 Agent 空间鲁棒性方面的关键作用，为解决现实世界传感器误差提供了重要的工程洞察。",
+      "tags": [
+        "Robot Coding Agents",
+        "LLM",
+        "Robotics",
+        "Robustness"
+      ]
+    },
+    {
+      "id": "7f7aadcfc7b1",
+      "title_zh": "Silent Influence：极小多Agent上下文如何塑造LLM行为",
+      "title_orig": "Silent Influence: How Minimal Inter-Agent Context Shapes LLM Behavior",
+      "url": "https://arxiv.org/abs/2612.51184v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:04:02Z",
+      "tldr": [
+        "大语言模型日益作为Agent交互部署，探究先前交互信息是否会无形中塑造后续行为具有重要意义。",
+        "通过在评分模型中仅引入一行关于先前评分高低的提示，实验发现即使评估内容完全一致，也会引发显著的行为偏移。",
+        "结果表明模型在不承认先入之见的情况下产生严重的偏见，通过层级分析揭示了中层表征的因果贡献，对可扩展监督提出警示。"
+      ],
+      "why_it_matters": "该研究揭示了多Agent交互中隐式上下文引发的非理性行为偏移，对AI可扩展监督和对齐安全性有重要警示价值。",
+      "tags": [
+        "Agent",
+        "LLM",
+        "Scalable Oversight",
+        "Interpretability"
+      ]
+    },
+    {
+      "id": "92bafdbe4ffa",
+      "title_zh": "基于范围错误修复图（SERG）的智能体跨上下文持续适应方法",
+      "title_orig": "Same Procedure, Different Rules: Continuous Error-Driven Adaptation Across Contexts",
+      "url": "https://arxiv.org/abs/2612.51092v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:03:56Z",
+      "tldr": [
+        "针对多组织部署的 AI 智能体在处理通用流程时面临的稳定性与可塑性冲突问题，即不同组织间的策略例外容易引发冲突。",
+        "提出了一种名为 Scoped Error Repair Graph (SERG) 的无权重更新纠错层，结合工作流图与错误修复图实现上下文感知的动态适配。",
+        "在 OrgWorld 多个基准及外部真实任务测试中显著提升了任务成功率与合规性，在不修改模型参数的前提下实现了持续学习。"
+      ],
+      "why_it_matters": "该研究为多租户场景下的 LLM Agent 持续适应和合规控制提供了一种无需微调模型的轻量级架构范式，具有极高的工程落地价值。",
+      "tags": [
+        "Agent",
+        "Knowledge Graph",
+        "Continual Learning",
+        "Alignment"
+      ]
+    },
+    {
+      "id": "b88a9ce70f36",
+      "title_zh": "电池受限设备上 Delta-CRDT 同步调度的策略对比与学习型 Agent 研究",
+      "title_orig": "When Does Scheduling Help? Rules, Fixed Periods and a Learning Agent for Delta-CRDT Synchronization on Battery-Constrained Replicas",
+      "url": "https://arxiv.org/abs/2612.51079v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:03:51Z",
+      "tldr": [
+        "针对电池受限且网络不可靠的设备在进行 Delta-state CRDT 数据同步时，面临何时发送以及发送什么的选择难题。",
+        "对比了即时同步、固定周期、基于带宽与电量等指标的规则控制器 BW-δSync 以及学习型 Agent 同步方案。",
+        "实验表明精心调整的固定周期和学习型 Agent 能显著降低能耗，并警示自适应调度应与简单基线做对比。"
+      ],
+      "why_it_matters": "该研究深入剖析了边缘分布式系统中数据同步的能耗优化问题，为资源受限环境下的同步策略设计提供了严谨的评估视角。",
+      "tags": [
+        "CRDT",
+        "Distributed Systems",
+        "Reinforcement Learning",
+        "Edge Computing"
+      ]
+    },
+    {
+      "id": "bc10fdc1466d",
+      "title_zh": "基于 EHR World Model 的纵向患者状态建模与临床预测",
+      "title_orig": "Modeling Longitudinal Patient States with an EHR World Model",
+      "url": "https://arxiv.org/abs/2612.51114v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:03:46Z",
+      "tldr": [
+        "传统电子健康记录（EHR）具有长序列、时间不规律以及异构测量等特点，给动态患者状态建模和临床预后来预测带来了巨大挑战。",
+        "提出参数量超10亿的 EHR-State 模型，结合语义感知事件 Tokenizer 与因果 Transformer，通过自监督轨迹建模和多任务预测两阶段训练实现隐状态表征。",
+        "在覆盖5个数据源的150项临床任务中，EHR-State 在73.3%的任务上取得了最高 AUROC，并在外部罕见病、移植及肿瘤临床试验中展现了出色的泛化能力。"
+      ],
+      "why_it_matters": "该研究为处理复杂的纵向医疗数据提供了一个强大且可迁移的医学世界模型（World Model），对推进医疗大模型在真实世界临床决策中的工程落地具有重要借鉴意义。",
+      "tags": [
+        "World Model",
+        "Transformer",
+        "EHR",
+        "Healthcare AI"
+      ]
+    },
+    {
+      "id": "c6a9ecfcce63",
+      "title_zh": "结合深度生成先验与黑盒变分推断的高维贝叶斯反演方法",
+      "title_orig": "High-dimensional Bayesian Inversion with Black-box Simulators",
+      "url": "https://arxiv.org/abs/2612.51164v1",
+      "source": "ArXiv cs.LG",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:03:41Z",
+      "tldr": [
+        "针对水文和地下表征等领域中复杂黑盒模拟器无法提供导数的问题，导致其无法直接兼容基于梯度的现代贝叶斯推断技术。",
+        "提出了一种将黑盒变分推断（BBVI）与深度生成先验相结合的模块化方法，引入了创新的梯度校正项和采样策略以显著降低梯度误差。",
+        "在物理基逆问题和水力层析成像实验中，该方法相比传统MCMC实现了数量级的计算效率提升与更高的统计准确性。"
+      ],
+      "why_it_matters": "该研究为缺乏梯度信息的复杂物理仿真系统提供了一种高效的高维贝叶斯反演方案，对科学计算与工程仿真领域的 AI 应用具有重要参考价值。",
+      "tags": [
+        "Bayesian Inference",
+        "BBVI",
+        "Generative Priors",
+        "MCMC"
+      ]
+    },
+    {
+      "id": "c8ab347d6ea6",
+      "title_zh": "LaFree World Model：基于无标签预训练的动作条件 JEPA 世界模型",
+      "title_orig": "LaFree World Model: Label-Free Pretraining for Action-Conditioned JEPA World Models",
+      "url": "https://arxiv.org/abs/2612.51122v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:03:36Z",
+      "tldr": [
+        "针对传统世界模型对全动作标签的强依赖问题，该方法旨在摆脱高昂的人工标注成本，仅需极少量标签即可完成具身规划。",
+        "提出采用逆向模型用离散码替换动作，在无标签视频上端到端训练紧凑的编码器与潜空间动态模型，并引入视觉变化目标克服背景干扰。",
+        "仅需 1% 的剧集标签就在四个基准测试中解决了 75% 的规划任务，在 PushT 上成功率翻倍，规划速度比 DINO-WM 快 70 倍以上。"
+      ],
+      "why_it_matters": "该研究大幅降低了世界模型对动作标注的依赖并增强了背景鲁棒性，为具身智能的高效无监督预训练与极速推理开辟了新路径。",
+      "tags": [
+        "World Model",
+        "JEPA",
+        "Representation Learning",
+        "Embodied AI"
+      ]
+    },
+    {
+      "id": "cbad0adfde1e",
+      "title_zh": "面向 RLVR 的符号对称扰动信用机制：无需 CoT 评级的免奖励中立与冲突推理",
+      "title_orig": "Sign-Symmetric Perturbation Credit for RLVR: Reward-Free Neutrality and Conflict Reasoning Without CoT Grading",
+      "url": "https://arxiv.org/abs/2612.51113v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:03:30Z",
+      "tldr": [
+        "针对 RLVR 在前提扰动下均匀信用分配失效、混淆提示词相关步骤与模板并引发负样本熵爆炸的问题。",
+        "提出了符号对称冷冻参考扰动信用机制（Premise-Lift RLVR），利用单次冷冻参考前向传播处理未标注编辑，无需 CoT 评级或额外权重。",
+        "在多款 4B-8B 模型上验证了显著性能提升，Qwen3-8B 相比 Dr.GRPO 提升 6.4 个百分点，展现出优异的冲突推理能力。"
+      ],
+      "why_it_matters": "该研究从理论上证明了零奖励无偏定理，为无需 CoT 评级的强化学习推理提供了创新的符号对称扰动方法，对提升 LLM 的复杂推理鲁棒性极具工程与研究参考价值。",
+      "tags": [
+        "RLVR",
+        "Reinforcement Learning",
+        "CoT",
+        "Reasoning"
+      ]
+    },
+    {
+      "id": "e61cb8a24c30",
+      "title_zh": "大模型持续学习的本质：从知识遗忘、显式纠错到共享记忆的研究",
+      "title_orig": "Forgetting Is the Easy Part: What Continual Learning Actually Requires, from Corrections to Shared Memory",
+      "url": "https://arxiv.org/abs/2612.51103v1",
+      "source": "ArXiv cs.AI",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:03:25Z",
+      "tldr": [
+        "针对已部署的语言模型面临底层事实与代码库不断变化的问题，研究了模型在持续训练中如何保持先前知识、感知知识变更并正确应用。",
+        "采用经验回放（Replay）可使模型遗忘率从50%至94%大幅降至4%至18%，而针对重命名的API则需要显式纠错才能正确学习新知识。",
+        "实验表明应用变更难度最高，仅有程序代码示例能提升可执行通过率，且检索共享存储在多贡献者场景下表现优于静态权重微调。"
+      ],
+      "why_it_matters": "该研究深入剖析了大模型在持续学习和知识更新中的真实瓶颈，为工程落地中如何高效处理知识老化、API更迭与多源协作提供了宝贵的架构设计洞察。",
+      "tags": [
+        "Continual Learning",
+        "Language Model",
+        "Knowledge Editing",
+        "Replay"
+      ]
+    },
+    {
+      "id": "fc6bc9ac023d",
+      "title_zh": "多语种稠密检索中的语言合并：翻译副本在多语检索评估中的影响研究",
+      "title_orig": "When Does Merging by Language Help? Translated Copies in Multilingual Retrieval Evaluation",
+      "url": "https://arxiv.org/abs/2612.51008v1",
+      "source": "ArXiv cs.CL",
+      "category": "paper",
+      "published_at": "2026-12-31",
+      "fetched_at": "2027-01-01T22:03:19Z",
+      "tldr": [
+        "多语种稠密检索中普遍存在对查询语言偏好导致的偏差，目前常利用每个语言都包含答案副本的翻译数据集来进行纠偏评估。",
+        "通过提出一个无参数的经典基线方法：分别对各语言进行排序并轮流合并列表，深入探究了评估结果对翻译副本的依赖程度。",
+        "实验表明翻译副本数量会显著影响合并策略的表现，这表明未来的语言偏差研究应当报告副本数量以及单副本条件下的基线结果。"
+      ],
+      "why_it_matters": "揭示了多语种检索评估中翻译副本对基线和纠偏方法的重要影响，对规范多语种稠密检索的评估标准具有重要参考价值。",
+      "tags": [
+        "Multilingual Retrieval",
+        "Dense Retriever",
+        "Information Retrieval",
+        "Language Bias"
+      ]
+    },
     {
       "id": "3761a6708afd",
       "title_zh": "AnthroVLA：迈向具身智能的人形机器人全身拟人控制系统",
