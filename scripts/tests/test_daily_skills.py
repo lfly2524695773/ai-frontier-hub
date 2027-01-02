@@ -18,6 +18,9 @@ from pydantic import ValidationError
 from fetch_daily_skills import (
     DEFAULT_PROFILE_PATH,
     DEFAULT_SOURCES_PATH,
+    STAGE1_THINKING_LEVEL_ENV,
+    STAGE2_THINKING_LEVEL_ENV,
+    _call_gemini_structured,
     build_daily_run_log,
     build_native_video_input,
     compute_video_dedup_key,
@@ -27,14 +30,18 @@ from fetch_daily_skills import (
     fetch_youtube_channels_via_api,
     fetch_youtube_videos_details_api,
     format_duration,
+    get_stage1_thinking_level,
+    get_stage2_thinking_level,
     load_profile,
     load_video_sources,
     make_skill_item_id,
     merge_daily_skills_dataset,
     parse_duration_str,
     parse_iso8601_duration,
+    screen_candidates_with_gemini,
     select_winners,
     sign_wbi_params,
+    synthesize_skill_with_gemini,
     synthesize_youtube_skill_with_fallback,
     write_skills_dataset_atomic,
     youtube_channel_id_to_uploads_playlist_id,
@@ -49,6 +56,7 @@ from skill_models import (
     DailySkillDataset,
     DailySkillItem,
     RawVideoCandidate,
+    ScreeningResponse,
     SkillBreakdown,
     SkillSynthesisOutput,
     UserProfile,
@@ -1143,3 +1151,219 @@ def test_daily_skill_added_at_backward_compat_and_sorting(tmp_path: Path) -> Non
     reloaded = DailySkillDataset.model_validate_json(out_file.read_text(encoding="utf-8"))
     assert [it.dedup_key for it in reloaded.items] == expected_order
     assert [lg.date for lg in reloaded.daily_logs] == ["2026-12-30", "2026-12-29", "2026-12-27"]
+
+
+# ---------------------------------------------------------------------------
+# Staged thinking_level Configuration & Env Override Tests
+# ---------------------------------------------------------------------------
+
+
+def _sample_screening_json(candidate_id: str, score: int = 88) -> str:
+    payload = ScreeningResponse(
+        evaluations=[
+            CandidateScore(
+                candidate_id=candidate_id,
+                score=score,
+                matched_goal="Agent 编排与工作流",
+                reject_reason="",
+            )
+        ]
+    )
+    return json.dumps(payload.model_dump(mode="json"), ensure_ascii=False)
+
+
+def test_call_gemini_structured_thinking_level_backward_compat() -> None:
+    """Omitting thinking_level (None) must not pass generation_config; setting it must pass thinking_level."""
+    stub_client = _StubInteractionsClient(['{"ok": true}', '{"ok": true}'])
+
+    _call_gemini_structured(
+        client=stub_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        system_instruction="sys",
+        user_prompt="hello",
+        schema={"type": "object"},
+    )
+    assert "generation_config" not in stub_client.calls[0]
+
+    _call_gemini_structured(
+        client=stub_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        system_instruction="sys",
+        user_prompt="hello",
+        schema={"type": "object"},
+        thinking_level="high",
+    )
+    assert stub_client.calls[1]["generation_config"] == {"thinking_level": "high"}
+
+
+def test_stage1_screening_uses_low_thinking_level_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stage 1 screen_candidates_with_gemini must default to generation_config={'thinking_level': 'low'}."""
+    monkeypatch.delenv(STAGE1_THINKING_LEVEL_ENV, raising=False)
+    cand = _make_candidate("youtube", "Stage1Vid01", "2026-12-29", duration_sec=900)
+    profile = UserProfile()
+    stub_client = _StubInteractionsClient([_sample_screening_json(cand.id, score=90)])
+
+    scores = screen_candidates_with_gemini(
+        client=stub_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidates=[cand],
+        delay_seconds=0,
+    )
+
+    assert len(scores) == 1
+    assert scores[0].candidate_id == cand.id
+    assert len(stub_client.calls) == 1
+    assert stub_client.calls[0]["generation_config"] == {"thinking_level": "low"}
+
+
+def test_stage2_all_paths_use_medium_thinking_level_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stage 2 native video (incl. 400 retry), transcript, and metadata_only paths default to 'medium'."""
+    monkeypatch.delenv(STAGE2_THINKING_LEVEL_ENV, raising=False)
+    cand = _make_candidate("youtube", "Stage2Vid01", "2026-12-29", duration_sec=1000)
+    score = CandidateScore(candidate_id=cand.id, score=91, matched_goal="MCP 实战", reject_reason="")
+    profile = UserProfile(enable_native_video_understanding=True, max_native_video_minutes=90)
+
+    # 1) Native video (use_agentic=True -> 400 -> use_agentic=False retry)
+    retry_client = _StubInteractionsClient(
+        [
+            RuntimeError("400 INVALID_ARGUMENT: Unknown field 'processing'"),
+            _sample_synthesis_json("gemini_video"),
+        ]
+    )
+    item_video = synthesize_youtube_skill_with_fallback(
+        client=retry_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: None,
+    )
+    assert item_video is not None
+    assert len(retry_client.calls) == 2
+    assert retry_client.calls[0]["generation_config"] == {"thinking_level": "medium"}
+    assert retry_client.calls[1]["generation_config"] == {"thinking_level": "medium"}
+
+    # 2) Transcript fallback path (Priority 1 fails -> Priority 2 transcript)
+    transcript_client = _StubInteractionsClient(
+        [
+            RuntimeError("503 Video stream temporarily unavailable"),
+            _sample_synthesis_json("transcript"),
+        ]
+    )
+    item_transcript = synthesize_youtube_skill_with_fallback(
+        client=transcript_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: "Real transcript content " * 20,
+    )
+    assert item_transcript is not None
+    assert item_transcript.breakdown.content_basis == "transcript"
+    assert len(transcript_client.calls) == 2
+    assert transcript_client.calls[0]["generation_config"] == {"thinking_level": "medium"}
+    assert transcript_client.calls[1]["generation_config"] == {"thinking_level": "medium"}
+
+    # 3) Direct metadata_only text synthesis path (e.g. Bilibili or P3 fallback)
+    bili_cand = _make_candidate("bilibili", "BV1Stage2Me0", "2026-12-29", duration_sec=800)
+    bili_score = CandidateScore(candidate_id=bili_cand.id, score=87, matched_goal="AI Coding", reject_reason="")
+    meta_client = _StubInteractionsClient(
+        [_sample_synthesis_json("metadata_only", basis_notice=METADATA_ONLY_FALLBACK_NOTICE)]
+    )
+    item_meta = synthesize_skill_with_gemini(
+        client=meta_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=bili_cand,
+        score_info=bili_score,
+        recommended_date="2026-12-30",
+        transcript_text=None,
+    )
+    assert item_meta is not None
+    assert item_meta.breakdown.content_basis == "metadata_only"
+    assert len(meta_client.calls) == 1
+    assert meta_client.calls[0]["generation_config"] == {"thinking_level": "medium"}
+
+
+def test_thinking_level_env_override_and_invalid_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Verify env vars override defaults (lowercased) and invalid values fall back to stage defaults."""
+    cand = _make_candidate("youtube", "EnvOverrV01", "2026-12-29", duration_sec=900)
+    score = CandidateScore(candidate_id=cand.id, score=89, matched_goal="Agent 编排", reject_reason="")
+    profile = UserProfile(enable_native_video_understanding=True, max_native_video_minutes=90)
+
+    # Valid overrides with mixed case and whitespace
+    monkeypatch.setenv(STAGE1_THINKING_LEVEL_ENV, "  HIGH ")
+    monkeypatch.setenv(STAGE2_THINKING_LEVEL_ENV, "Minimal")
+    assert get_stage1_thinking_level() == "high"
+    assert get_stage2_thinking_level() == "minimal"
+
+    stage1_client = _StubInteractionsClient([_sample_screening_json(cand.id, score=89)])
+    screen_candidates_with_gemini(
+        client=stage1_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidates=[cand],
+        delay_seconds=0,
+    )
+    assert stage1_client.calls[0]["generation_config"] == {"thinking_level": "high"}
+
+    stage2_client = _StubInteractionsClient(
+        [
+            RuntimeError("400 INVALID_ARGUMENT: Unknown field 'processing'"),
+            _sample_synthesis_json("gemini_video"),
+        ]
+    )
+    synthesize_youtube_skill_with_fallback(
+        client=stage2_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_fetcher=lambda _vid: None,
+    )
+    assert stage2_client.calls[0]["generation_config"] == {"thinking_level": "minimal"}
+    assert stage2_client.calls[1]["generation_config"] == {"thinking_level": "minimal"}
+
+    # Invalid values must log a warning and fall back to defaults ("low" / "medium")
+    monkeypatch.setenv(STAGE1_THINKING_LEVEL_ENV, "ultra")
+    monkeypatch.setenv(STAGE2_THINKING_LEVEL_ENV, "turbo")
+    with caplog.at_level("WARNING"):
+        assert get_stage1_thinking_level() == "low"
+        assert get_stage2_thinking_level() == "medium"
+    assert STAGE1_THINKING_LEVEL_ENV in caplog.text
+    assert STAGE2_THINKING_LEVEL_ENV in caplog.text
+
+    fallback_s1_client = _StubInteractionsClient([_sample_screening_json(cand.id, score=85)])
+    screen_candidates_with_gemini(
+        client=fallback_s1_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidates=[cand],
+        delay_seconds=0,
+    )
+    assert fallback_s1_client.calls[0]["generation_config"] == {"thinking_level": "low"}
+
+    fallback_s2_client = _StubInteractionsClient([_sample_synthesis_json("transcript")])
+    synthesize_skill_with_gemini(
+        client=fallback_s2_client,  # type: ignore[arg-type]
+        model_name="gemini-3.5-flash-lite",
+        profile=profile,
+        candidate=cand,
+        score_info=score,
+        recommended_date="2026-12-30",
+        transcript_text="Transcript text " * 20,
+    )
+    assert fallback_s2_client.calls[0]["generation_config"] == {"thinking_level": "medium"}
+
+    # Empty / whitespace-only values also fall back silently to defaults
+    monkeypatch.setenv(STAGE1_THINKING_LEVEL_ENV, "   ")
+    monkeypatch.setenv(STAGE2_THINKING_LEVEL_ENV, "")
+    assert get_stage1_thinking_level() == "low"
+    assert get_stage2_thinking_level() == "medium"

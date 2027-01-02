@@ -39,7 +39,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import parse_qs, urlencode, urlparse
 
 import feedparser
@@ -83,6 +83,13 @@ BROWSER_USER_AGENT = (
     "Chrome/131.0.0.0 Safari/537.36"
 )
 RSS_USER_AGENT = "ai-frontier-hub-daily-skills/1.0 (+https://node.lfly520.top)"
+
+ThinkingLevel = Literal["minimal", "low", "medium", "high"]
+VALID_THINKING_LEVELS: tuple[ThinkingLevel, ...] = ("minimal", "low", "medium", "high")
+DEFAULT_STAGE1_THINKING_LEVEL: ThinkingLevel = "low"
+DEFAULT_STAGE2_THINKING_LEVEL: ThinkingLevel = "medium"
+STAGE1_THINKING_LEVEL_ENV = "DAILY_SKILLS_STAGE1_THINKING_LEVEL"
+STAGE2_THINKING_LEVEL_ENV = "DAILY_SKILLS_STAGE2_THINKING_LEVEL"
 
 # Standard Bilibili WBI mixin key permutation table
 MIXIN_KEY_ENC_TAB: tuple[int, ...] = (
@@ -1256,6 +1263,34 @@ def _format_profile_for_prompt(profile: UserProfile) -> str:
     )
 
 
+def resolve_thinking_level(env_var: str, default: ThinkingLevel) -> ThinkingLevel:
+    """Read and validate a thinking_level env var (case-insensitive), falling back to default."""
+    raw = os.getenv(env_var)
+    if raw is None:
+        return default
+    normalized = raw.strip().lower()
+    if not normalized:
+        return default
+    if normalized in VALID_THINKING_LEVELS:
+        return normalized  # type: ignore[return-value]
+    logger.warning(
+        "Invalid %s=%r (expected one of %s); falling back to %r.",
+        env_var,
+        raw,
+        ", ".join(VALID_THINKING_LEVELS),
+        default,
+    )
+    return default
+
+
+def get_stage1_thinking_level() -> ThinkingLevel:
+    return resolve_thinking_level(STAGE1_THINKING_LEVEL_ENV, DEFAULT_STAGE1_THINKING_LEVEL)
+
+
+def get_stage2_thinking_level() -> ThinkingLevel:
+    return resolve_thinking_level(STAGE2_THINKING_LEVEL_ENV, DEFAULT_STAGE2_THINKING_LEVEL)
+
+
 def _call_gemini_structured(
     client: genai.Client,
     model_name: str,
@@ -1263,22 +1298,27 @@ def _call_gemini_structured(
     user_prompt: str | list[dict[str, Any]],
     schema: dict[str, Any],
     max_retries: int = 2,
+    thinking_level: Literal["minimal", "low", "medium", "high"] | None = None,
 ) -> str:
     """Invoke google-genai Interactions API with structured JSON output and retry logic."""
+    request_kwargs: dict[str, Any] = {
+        "model": model_name,
+        "input": user_prompt,
+        "system_instruction": system_instruction,
+        "store": False,
+        "response_format": {
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": schema,
+        },
+    }
+    if thinking_level:
+        request_kwargs["generation_config"] = {"thinking_level": thinking_level}
+
     last_exc: Exception | None = None
     for attempt in range(max_retries + 1):
         try:
-            interaction = client.interactions.create(
-                model=model_name,
-                input=user_prompt,
-                system_instruction=system_instruction,
-                store=False,
-                response_format={
-                    "type": "text",
-                    "mime_type": "application/json",
-                    "schema": schema,
-                },
-            )
+            interaction = client.interactions.create(**request_kwargs)
             return strip_json_fence(interaction.output_text or "")
         except Exception as exc:
             last_exc = exc
@@ -1475,11 +1515,15 @@ def screen_candidates_with_gemini(
     candidates: list[RawVideoCandidate],
     batch_size: int = 20,
     delay_seconds: float = 2.0,
+    thinking_level: ThinkingLevel | None = None,
 ) -> list[CandidateScore]:
     """Stage 1: Score all deduplicated candidates in batches against user profile."""
     if not candidates:
         return []
 
+    effective_thinking_level = (
+        thinking_level if thinking_level is not None else get_stage1_thinking_level()
+    )
     profile_text = _format_profile_for_prompt(profile)
     schema = ScreeningResponse.model_json_schema()
     all_scores: list[CandidateScore] = []
@@ -1514,6 +1558,7 @@ def screen_candidates_with_gemini(
                 system_instruction=STAGE1_SYSTEM_INSTRUCTION,
                 user_prompt=user_prompt,
                 schema=schema,
+                thinking_level=effective_thinking_level,
             )
             parsed = ScreeningResponse.model_validate_json(raw_json)
             all_scores.extend(parsed.evaluations)
@@ -1535,8 +1580,12 @@ def synthesize_skill_with_gemini(
     recommended_date: str,
     transcript_text: str | None = None,
     fallback_reason: str | None = None,
+    thinking_level: ThinkingLevel | None = None,
 ) -> DailySkillItem | None:
     """Stage 2 (text-based): Generate Zone A + Zone B from transcript or metadata_only."""
+    effective_thinking_level = (
+        thinking_level if thinking_level is not None else get_stage2_thinking_level()
+    )
     actual_basis: ContentBasis = "transcript" if transcript_text else "metadata_only"
     user_prompt = _build_stage2_user_prompt(
         profile=profile,
@@ -1553,6 +1602,7 @@ def synthesize_skill_with_gemini(
             system_instruction=STAGE2_SYSTEM_INSTRUCTION,
             user_prompt=user_prompt,
             schema=schema,
+            thinking_level=effective_thinking_level,
         )
         synth = SkillSynthesisOutput.model_validate_json(raw_json)
         return _assemble_daily_skill_item(
@@ -1575,8 +1625,12 @@ def _synthesize_youtube_native_video(
     candidate: RawVideoCandidate,
     score_info: CandidateScore,
     recommended_date: str,
+    thinking_level: ThinkingLevel | None = None,
 ) -> tuple[DailySkillItem | None, str | None]:
     """Priority 1 (YouTube): Native Gemini YouTube URL video understanding with 400 agentic retry."""
+    effective_thinking_level = (
+        thinking_level if thinking_level is not None else get_stage2_thinking_level()
+    )
     user_prompt = _build_stage2_user_prompt(
         profile=profile,
         candidate=candidate,
@@ -1593,6 +1647,7 @@ def _synthesize_youtube_native_video(
             user_prompt=build_native_video_input(candidate.url, user_prompt, use_agentic=True),
             schema=schema,
             max_retries=0,
+            thinking_level=effective_thinking_level,
         )
         synth = SkillSynthesisOutput.model_validate_json(raw_json)
         item = _assemble_daily_skill_item(
@@ -1620,6 +1675,7 @@ def _synthesize_youtube_native_video(
                     user_prompt=build_native_video_input(candidate.url, user_prompt, use_agentic=False),
                     schema=schema,
                     max_retries=0,
+                    thinking_level=effective_thinking_level,
                 )
                 synth = SkillSynthesisOutput.model_validate_json(raw_json)
                 item = _assemble_daily_skill_item(
@@ -1659,8 +1715,12 @@ def synthesize_youtube_skill_with_fallback(
     score_info: CandidateScore,
     recommended_date: str,
     transcript_fetcher: Callable[[str], str | None] = fetch_youtube_transcript_text,
+    thinking_level: ThinkingLevel | None = None,
 ) -> DailySkillItem | None:
     """Stage 2 (YouTube 3-tier priority): gemini_video -> transcript -> metadata_only."""
+    effective_thinking_level = (
+        thinking_level if thinking_level is not None else get_stage2_thinking_level()
+    )
     fallback_reason: str | None = None
 
     # Priority 1: Gemini native YouTube URL video understanding
@@ -1690,6 +1750,7 @@ def synthesize_youtube_skill_with_fallback(
             candidate=candidate,
             score_info=score_info,
             recommended_date=recommended_date,
+            thinking_level=effective_thinking_level,
         )
         if item is not None:
             logger.info("  Content basis for %s: gemini_video", candidate.video_id)
@@ -1713,6 +1774,7 @@ def synthesize_youtube_skill_with_fallback(
             recommended_date=recommended_date,
             transcript_text=transcript,
             fallback_reason=fallback_reason,
+            thinking_level=effective_thinking_level,
         )
         if item is not None:
             return item
@@ -1732,6 +1794,7 @@ def synthesize_youtube_skill_with_fallback(
         recommended_date=recommended_date,
         transcript_text=None,
         fallback_reason=fallback_reason,
+        thinking_level=effective_thinking_level,
     )
 
 
@@ -1992,6 +2055,8 @@ def main(argv: list[str] | None = None) -> int:
 
     model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
     delay_seconds = float(os.getenv("REQUEST_DELAY_SECONDS", "3.0"))
+    stage1_thinking_level = get_stage1_thinking_level()
+    stage2_thinking_level = get_stage2_thinking_level()
 
     logger.info(
         "Loaded profile (min_score=%d, max_daily_picks=%d, lookback_days=%d, "
@@ -2060,13 +2125,19 @@ def main(argv: list[str] | None = None) -> int:
     # Stage 1: Gemini Screening
     scores: list[CandidateScore] = []
     if deduped:
-        logger.info("Stage 1: Screening %d candidate(s) via %s...", len(deduped), model_name)
+        logger.info(
+            "Stage 1: Screening %d candidate(s) via %s (thinking_level=%s)...",
+            len(deduped),
+            model_name,
+            stage1_thinking_level,
+        )
         scores = screen_candidates_with_gemini(
             client=genai_client,
             model_name=model_name,
             profile=profile,
             candidates=deduped,
             delay_seconds=delay_seconds,
+            thinking_level=stage1_thinking_level,
         )
 
     winners, top_score = select_winners(
@@ -2096,12 +2167,13 @@ def main(argv: list[str] | None = None) -> int:
     picked_items: list[DailySkillItem] = []
     for idx, (cand, sc) in enumerate(winners, start=1):
         logger.info(
-            "Stage 2 [%d/%d]: Enriching & synthesizing [%s] %s (score=%d)...",
+            "Stage 2 [%d/%d]: Enriching & synthesizing [%s] %s (score=%d, thinking_level=%s)...",
             idx,
             len(winners),
             cand.platform,
             cand.title_orig[:65],
             sc.score,
+            stage2_thinking_level,
         )
         if cand.platform == "youtube":
             item = synthesize_youtube_skill_with_fallback(
@@ -2111,6 +2183,7 @@ def main(argv: list[str] | None = None) -> int:
                 candidate=cand,
                 score_info=sc,
                 recommended_date=run_date,
+                thinking_level=stage2_thinking_level,
             )
         else:
             enriched_cand, transcript = asyncio.run(_enrich_winner_context(cand))
@@ -2127,6 +2200,7 @@ def main(argv: list[str] | None = None) -> int:
                 score_info=sc,
                 recommended_date=run_date,
                 transcript_text=transcript,
+                thinking_level=stage2_thinking_level,
             )
         if item is not None:
             picked_items.append(item)
