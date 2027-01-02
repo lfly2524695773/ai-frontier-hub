@@ -25,6 +25,7 @@ import type { DailySkillItem, SkillPlatform } from '../types';
 import { copyToClipboard, formatSkillMarkdown } from '../utils/markdownExporter';
 import type { SectionSearchPlan } from '../utils/searchMatcher';
 import { HighlightText } from './HighlightText';
+import { TimestampLinkedText } from './TimestampLinkedText';
 
 interface DailySkillCardProps {
   item: DailySkillItem;
@@ -419,7 +420,15 @@ export function DailySkillCard({
                       {idx + 1}
                     </span>
                     <span>
-                      <HighlightText text={step} plan={searchPlan} enabled={highlightEnabled} />
+                      <TimestampLinkedText
+                        text={step}
+                        itemId={item.id}
+                        url={item.url}
+                        platform={item.platform}
+                        durationSec={item.duration_sec}
+                        plan={searchPlan}
+                        enabled={highlightEnabled}
+                      />
                     </span>
                   </li>
                 ))}
@@ -443,7 +452,15 @@ export function DailySkillCard({
                   <li key={idx} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500/80" />
                     <span>
-                      <HighlightText text={point} plan={searchPlan} enabled={highlightEnabled} />
+                      <TimestampLinkedText
+                        text={point}
+                        itemId={item.id}
+                        url={item.url}
+                        platform={item.platform}
+                        durationSec={item.duration_sec}
+                        plan={searchPlan}
+                        enabled={highlightEnabled}
+                      />
                     </span>
                   </li>
                 ))}

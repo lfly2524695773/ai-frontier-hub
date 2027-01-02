@@ -135,7 +135,7 @@ STAGE2_SYSTEM_INSTRUCTION = """你是一位资深 AI 工程实战导师，正在
    - tags：2~5 个精准技术标签。
 2. B 区（默认折叠，3 分钟实战拆解）：
    - 你会收到明确的 content_basis 标记（`gemini_video`、`transcript` 或 `metadata_only`），必须原样遵守，不得擅自篡改。
-   - 当 content_basis 为 `gemini_video` 时：严格基于真实视频内容（语音讲解、屏幕演示画面、关键代码/Prompt/工作流）提炼 core_workflow（核心实操技巧/步骤）、key_takeaways（关键工具/Prompt/架构要点）、prerequisites（前置知识），并可在关键步骤或要点中顺带标注关键时间点（`MM:SS`）。
+   - 当 content_basis 为 `gemini_video` 时：严格基于真实视频内容（语音讲解、屏幕演示画面、关键代码/Prompt/工作流）提炼 core_workflow（核心实操技巧/步骤）、key_takeaways（关键工具/Prompt/架构要点）、prerequisites（前置知识），并可在关键步骤或要点中顺带标注关键时间点（`MM:SS`，超过 1 小时用 `H:MM:SS`，如 `04:20`、`1:02:15`）。
    - 当 content_basis 为 `transcript` 时：严格基于提供的真实字幕内容提炼 core_workflow（核心实操技巧/步骤）、key_takeaways（关键工具/Prompt/架构要点）、prerequisites（前置知识）。
    - 当 content_basis 为 `metadata_only` 时：**绝对禁止脑补或捏造未在标题、简介、分 P 章节中出现的具体操作步骤、命令、参数或代码细节！**
      - 必须在 basis_notice 中明确写出：“仅基于标题与简介大纲整理，完整实操细节请查看原视频”。
@@ -1399,7 +1399,7 @@ def _build_stage2_user_prompt(
         prompt_parts.append(
             "你已直接接收上方附带的完整 YouTube 视频。请结合视频中的真实语音讲解、屏幕演示画面、关键代码/Prompt 与工作流，"
             "提炼 A 区导览与 B 区 3 分钟实战拆解（core_workflow、key_takeaways、prerequisites），"
-            "并在关键实操步骤或要点中适度标注原视频关键时间点（如 `04:20`）。"
+            "并在关键实操步骤或要点中适度标注原视频关键时间点（格式为 `MM:SS`，超过 1 小时用 `H:MM:SS`，如 `04:20`、`1:02:15`）。"
         )
     elif actual_basis == "transcript" and transcript_text:
         prompt_parts.append("以下为视频真实字幕文本，请基于字幕提炼 B 区 3 分钟实战拆解：")

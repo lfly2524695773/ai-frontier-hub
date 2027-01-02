@@ -1,4 +1,5 @@
 import type { DailySkillItem, FeedCategory, FeedItem } from '../types';
+import { linkifyTimestampsMarkdown } from './videoTimestamp';
 
 export const CATEGORY_META: Record<
   FeedCategory,
@@ -156,10 +157,18 @@ export function formatSkillMarkdown(item: DailySkillItem): string {
     lines.push('');
   }
 
+  const timestampContext = {
+    url: item.url,
+    platform: item.platform,
+    durationSec: item.duration_sec,
+  };
+
   lines.push('#### 核心工作流与实操步骤');
   if (item.breakdown.core_workflow.length > 0) {
     lines.push(
-      ...item.breakdown.core_workflow.map((step, index) => `${index + 1}. ${step}`),
+      ...item.breakdown.core_workflow.map(
+        (step, index) => `${index + 1}. ${linkifyTimestampsMarkdown(step, timestampContext)}`,
+      ),
     );
   } else {
     lines.push('- 原视频简介未展开具体操作步骤，完整实操请查看原视频。');
@@ -167,7 +176,11 @@ export function formatSkillMarkdown(item: DailySkillItem): string {
 
   if (item.breakdown.key_takeaways.length > 0) {
     lines.push('', '#### 关键要点');
-    lines.push(...item.breakdown.key_takeaways.map((point) => `- ${point}`));
+    lines.push(
+      ...item.breakdown.key_takeaways.map(
+        (point) => `- ${linkifyTimestampsMarkdown(point, timestampContext)}`,
+      ),
+    );
   }
 
   if (item.breakdown.prerequisites.length > 0) {
