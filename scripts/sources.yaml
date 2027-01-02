@@ -71,5 +71,5 @@ sources:
     url: "https://api.github.com/search/repositories"
     query: "topic:llm stars:>=50"
     default_category: "opensource"
-    max_items: 8
+    max_items: 15
     enabled: true

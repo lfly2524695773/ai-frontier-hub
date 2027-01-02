@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import json
 import subprocess
@@ -9,19 +10,24 @@ from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
+import httpx
 import pytest
 
 import check_secrets
 from fetch_and_build import (
+    build_github_api_headers,
+    build_github_search_query,
     canonicalize_url,
     compute_dedup_key,
     deduplicate_candidates,
+    fetch_github_search,
     make_item_id,
     prune_and_sort_items,
     refine_candidate_with_gemini,
+    select_candidates,
     write_dataset_atomic,
 )
-from models import FeedDataset, FeedItem, RawCandidate
+from models import FeedDataset, FeedItem, RawCandidate, SourceConfig
 
 
 def _make_item(
@@ -408,3 +414,167 @@ def test_refine_candidate_sets_iso_utc_fetched_at() -> None:
     assert item.fetched_at is not None
     assert item.fetched_at.endswith("Z")
     datetime.fromisoformat(item.fetched_at.replace("Z", "+00:00"))
+
+
+def _make_cand(
+    source: str,
+    category: str,
+    published_at: str,
+    idx: int,
+    item_id: str | None = None,
+) -> RawCandidate:
+    url = f"https://example.com/{source.lower().replace(' ', '-')}/{published_at}/{idx}"
+    dedup_key = canonicalize_url(url)
+    return RawCandidate(
+        id=item_id or make_item_id(dedup_key),
+        dedup_key=dedup_key,
+        title_orig=f"{source} #{idx}",
+        url=url,
+        source=source,
+        default_category=category,  # type: ignore[arg-type]
+        published_at=published_at,
+        raw_summary=f"Summary {idx}",
+    )
+
+
+def test_select_candidates_protects_lab_releases_from_same_day_arxiv_flood() -> None:
+    day = "2026-12-30"
+    candidates: list[RawCandidate] = []
+
+    # Heavy same-day paper flood (30 papers across 4 sources) with high hex IDs ("fff...")
+    for i in range(6):
+        candidates.append(_make_cand("HuggingFace Daily Papers", "paper", day, i, item_id=f"ffffa000000{i}"))
+    for src_tag, src_name in [("b", "ArXiv cs.AI"), ("c", "ArXiv cs.CL"), ("d", "ArXiv cs.LG")]:
+        for i in range(8):
+            candidates.append(_make_cand(src_name, "paper", day, i, item_id=f"ffff{src_tag}000000{i}"))
+
+    # Lab releases & engineering posts with low hex IDs ("000...") that previously lost to SHA-256 sorting
+    candidates.append(_make_cand("OpenAI News", "release", day, 0, item_id="000000000001"))
+    candidates.append(_make_cand("Anthropic News", "release", day, 0, item_id="000000000002"))
+    candidates.append(_make_cand("Google DeepMind Blog", "release", day, 0, item_id="000000000003"))
+    candidates.append(_make_cand("Anthropic Engineering", "engineering", day, 0, item_id="000000000004"))
+    candidates.append(_make_cand("HuggingFace Blog", "engineering", day, 0, item_id="000000000005"))
+
+    # 8 GitHub trending repos on the same day
+    for i in range(8):
+        candidates.append(_make_cand("GitHub AI/ML Trending", "opensource", day, i, item_id=f"eeee0000000{i}"))
+
+    selected = select_candidates(candidates, max_items=15)
+    assert len(selected) == 15
+
+    # All 3 lab releases and 2 engineering posts MUST be selected
+    selected_sources = [c.source for c in selected]
+    assert selected_sources.count("OpenAI News") == 1
+    assert selected_sources.count("Anthropic News") == 1
+    assert selected_sources.count("Google DeepMind Blog") == 1
+    assert selected_sources.count("Anthropic Engineering") == 1
+    assert selected_sources.count("HuggingFace Blog") == 1
+
+    # GitHub repos should be bounded by quota + fair round-robin (not taking all 8 slots)
+    assert 3 <= selected_sources.count("GitHub AI/ML Trending") <= 4
+
+    # Paper slots must be fairly distributed across HF Daily Papers and all 3 ArXiv feeds
+    for paper_src in ("HuggingFace Daily Papers", "ArXiv cs.AI", "ArXiv cs.CL", "ArXiv cs.LG"):
+        assert selected_sources.count(paper_src) >= 1
+
+    # Upstream ranking order within each source must be preserved (#0 before #1)
+    gh_titles = [c.title_orig for c in selected if c.source == "GitHub AI/ML Trending"]
+    assert gh_titles[:3] == [
+        "GitHub AI/ML Trending #0",
+        "GitHub AI/ML Trending #1",
+        "GitHub AI/ML Trending #2",
+    ]
+
+
+def test_select_candidates_multi_day_and_edge_cases() -> None:
+    assert select_candidates([], max_items=10) == []
+    cands = [
+        _make_cand("ArXiv cs.AI", "paper", "2026-12-29", 0),
+        _make_cand("OpenAI News", "release", "2026-12-29", 0),
+        _make_cand("ArXiv cs.AI", "paper", "2026-12-30", 0),
+        _make_cand("ArXiv cs.AI", "paper", "2026-12-30", 1),
+    ]
+    assert select_candidates(cands, max_items=0) == []
+
+    # 2026-12-30 has 2 items (fits in budget=3), remaining 1 slot on 2026-12-29 goes to release over paper
+    picked = select_candidates(cands, max_items=3)
+    assert len(picked) == 3
+    assert [c.published_at for c in picked] == ["2026-12-30", "2026-12-30", "2026-12-29"]
+    assert picked[2].source == "OpenAI News"
+
+
+def test_github_search_query_and_token_header(monkeypatch: pytest.MonkeyPatch) -> None:
+    today = date(2026, 12, 30)
+    q = build_github_search_query("topic:llm stars:>=50", today_utc=today, window_days=30)
+    assert "topic:llm stars:>=50" in q
+    assert "created:>=2026-11-30" in q
+    assert "pushed:>=" not in q
+    assert "archived:false" in q
+    assert "fork:false" in q
+
+    # Explicit date/filter qualifiers in user query should not be duplicated
+    custom_q = build_github_search_query("topic:mcp created:>=2026-12-01 archived:false fork:true", today_utc=today)
+    assert custom_q == "topic:mcp created:>=2026-12-01 archived:false fork:true"
+
+    # Header helper attaches Bearer auth only for valid tokens
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    unauth_headers = build_github_api_headers()
+    assert "Authorization" not in unauth_headers
+    assert unauth_headers["X-GitHub-Api-Version"] == "2022-11-28"
+
+    fake_token = "ghs_" + "ExampleTokenValueForUnitTestOnly12345"
+    monkeypatch.setenv("GITHUB_TOKEN", fake_token)
+    auth_headers = build_github_api_headers()
+    assert auth_headers["Authorization"] == f"Bearer {fake_token}"
+
+    assert "Authorization" not in build_github_api_headers("your_github_token_here")
+
+    # End-to-end fetch_github_search request verification via MockTransport
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["url"] = str(request.url)
+        captured["auth"] = request.headers.get("Authorization")
+        captured["q"] = request.url.params.get("q")
+        captured["per_page"] = request.url.params.get("per_page")
+        return httpx.Response(
+            200,
+            json={
+                "items": [
+                    {
+                        "full_name": "demo/new-agent-framework",
+                        "html_url": "https://github.com/demo/new-agent-framework",
+                        "description": "Fast rising agent orchestration library",
+                        "stargazers_count": 420,
+                        "language": "Python",
+                        "topics": ["llm", "agent"],
+                        "created_at": "2026-12-20T08:00:00Z",
+                        "pushed_at": "2026-12-30T06:00:00Z",
+                    }
+                ]
+            },
+        )
+
+    source = SourceConfig(
+        name="GitHub AI/ML Trending",
+        type="github_search",
+        url="https://api.github.com/search/repositories",
+        query="topic:llm stars:>=50",
+        default_category="opensource",
+        max_items=15,
+        enabled=True,
+    )
+
+    async def _run() -> list[RawCandidate]:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            return await fetch_github_search(client, source)
+
+    rows = asyncio.run(_run())
+    assert captured["auth"] == f"Bearer {fake_token}"
+    assert captured["per_page"] == "15"
+    assert "created:>=" in str(captured["q"])
+    assert "archived:false" in str(captured["q"])
+    assert "fork:false" in str(captured["q"])
+    assert len(rows) == 1
+    assert rows[0].published_at == "2026-12-30"
+    assert "Created: 2026-12-20" in rows[0].raw_summary

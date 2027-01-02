@@ -34,14 +34,18 @@ jobs:
         run: uv sync --frozen --no-dev
 
       - name: Fetch feeds and build data.json
+        id: fetch_feed
         working-directory: scripts
+        continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UV_NO_DEV: "1"
         run: uv run fetch_and_build.py
 
       - name: Fetch daily AI skills and build daily_skills.json
+        id: fetch_skills
         working-directory: scripts
         continue-on-error: true
         env:
@@ -57,15 +61,60 @@ jobs:
           python3 scripts/check_secrets.py --path web/public/data/daily_skills.json
 
       - name: Commit and push updated JSON datasets
+        env:
+          FETCH_FEED_OUTCOME: ${{ steps.fetch_feed.outcome }}
+          FETCH_SKILLS_OUTCOME: ${{ steps.fetch_skills.outcome }}
         run: |
-          if [ -z "$(git status --porcelain -- web/public/data/data.json web/public/data/daily_skills.json)" ]; then
-            echo "No changes detected in data.json or daily_skills.json; skipping commit."
+          FILES_TO_COMMIT=()
+          if [ "$FETCH_FEED_OUTCOME" = "success" ]; then
+            FILES_TO_COMMIT+=("web/public/data/data.json")
+          else
+            echo "::warning::Skipping data.json commit because fetch_feed outcome was: $FETCH_FEED_OUTCOME"
+          fi
+
+          if [ "$FETCH_SKILLS_OUTCOME" = "success" ]; then
+            FILES_TO_COMMIT+=("web/public/data/daily_skills.json")
+          else
+            echo "::warning::Skipping daily_skills.json commit because fetch_skills outcome was: $FETCH_SKILLS_OUTCOME"
+          fi
+
+          if [ "${#FILES_TO_COMMIT[@]}" -eq 0 ]; then
+            echo "Both fetch steps failed; nothing to commit."
+            exit 0
+          fi
+
+          if [ -z "$(git status --porcelain -- "${FILES_TO_COMMIT[@]}")" ]; then
+            echo "No changes detected in succeeded datasets (${FILES_TO_COMMIT[*]}); skipping commit."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add web/public/data/data.json web/public/data/daily_skills.json
-          git commit -m "chore(data): daily AI frontier & skill digest update [skip ci]"
+          git add -- "${FILES_TO_COMMIT[@]}"
+          if [ "$FETCH_FEED_OUTCOME" = "success" ] && [ "$FETCH_SKILLS_OUTCOME" = "success" ]; then
+            COMMIT_MSG="chore(data): daily AI frontier & skill digest update [skip ci]"
+          else
+            COMMIT_MSG="chore(data): partial daily digest update [skip ci]"
+          fi
+          git commit -m "$COMMIT_MSG"
           git push origin HEAD
+
+      - name: Verify fetch outcomes and emit failure alert
+        env:
+          FETCH_FEED_OUTCOME: ${{ steps.fetch_feed.outcome }}
+          FETCH_SKILLS_OUTCOME: ${{ steps.fetch_skills.outcome }}
+        run: |
+          {
+            echo "### Daily Fetch Pipeline Summary"
+            echo ""
+            echo "| Pipeline | Dataset | Outcome |"
+            echo "| --- | --- | --- |"
+            echo "| Frontier Feed | \`web/public/data/data.json\` | \`$FETCH_FEED_OUTCOME\` |"
+            echo "| Daily Skills | \`web/public/data/daily_skills.json\` | \`$FETCH_SKILLS_OUTCOME\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$FETCH_FEED_OUTCOME" != "success" ] || [ "$FETCH_SKILLS_OUTCOME" != "success" ]; then
+            echo "::error::One or more fetch pipelines failed (fetch_feed=$FETCH_FEED_OUTCOME, fetch_skills=$FETCH_SKILLS_OUTCOME). Any succeeded dataset was scanned and pushed."
+            exit 1
+          fi

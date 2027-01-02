@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from collections import defaultdict, deque
 import hashlib
 import html
 import json
@@ -57,6 +58,20 @@ ARXIV_ID_RE = re.compile(
 )
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 WHITESPACE_RE = re.compile(r"\s+")
+
+DEFAULT_GITHUB_TRENDING_QUERY = "topic:llm stars:>=50"
+DEFAULT_GITHUB_TRENDING_WINDOW_DAYS = 30
+
+# Priority & soft quota ratios used when a single publication day exceeds MAX_ITEMS_PER_RUN.
+# High-signal lab releases & engineering blogs are protected from being crowded out by ArXiv floods.
+CATEGORY_PRIORITY: tuple[str, ...] = ("release", "engineering", "opensource", "paper")
+CATEGORY_QUOTA_RATIOS: dict[str, float] = {
+    "release": 0.30,
+    "engineering": 0.20,
+    "opensource": 0.20,
+    "paper": 0.30,
+}
+OVERFLOW_CATEGORY_ORDER: tuple[str, ...] = ("release", "engineering", "paper", "opensource")
 
 SYSTEM_INSTRUCTION = """你是一位资深的 AI 工程与前沿研究编辑，正在为个人 AI 技术观察站（面向计算机专业与 AI 工程方向读者）提炼每日高信息密度技术速览。
 请严格遵守以下规则：
@@ -234,10 +249,43 @@ async def fetch_rss_source(client: httpx.AsyncClient, source: SourceConfig) -> l
     return candidates
 
 
+def build_github_search_query(
+    base_query: str | None,
+    today_utc: date | None = None,
+    window_days: int = DEFAULT_GITHUB_TRENDING_WINDOW_DAYS,
+) -> str:
+    """Build a GitHub repository search query that surfaces rising recent repos instead of legacy giants."""
+    today = today_utc or datetime.now(UTC).date()
+    effective_window = max(1, window_days)
+    since_date = (today - timedelta(days=effective_window)).isoformat()
+
+    parts = [(base_query or DEFAULT_GITHUB_TRENDING_QUERY).strip() or DEFAULT_GITHUB_TRENDING_QUERY]
+    lowered = parts[0].lower()
+    if "created:" not in lowered and "pushed:" not in lowered:
+        parts.append(f"created:>={since_date}")
+    if "archived:" not in lowered:
+        parts.append("archived:false")
+    if "fork:" not in lowered:
+        parts.append("fork:false")
+    return " ".join(parts)
+
+
+def build_github_api_headers(token: str | None = None) -> dict[str, str]:
+    """Build GitHub REST API headers, attaching Bearer auth when GITHUB_TOKEN is configured."""
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    raw_token = (os.getenv("GITHUB_TOKEN") if token is None else token) or ""
+    cleaned = raw_token.strip()
+    if cleaned and not cleaned.startswith("your_") and "placeholder" not in cleaned.lower():
+        headers["Authorization"] = f"Bearer {cleaned}"
+    return headers
+
+
 async def fetch_github_search(client: httpx.AsyncClient, source: SourceConfig) -> list[RawCandidate]:
-    since_date = (datetime.now(UTC).date() - timedelta(days=7)).isoformat()
-    base_query = source.query or "(topic:llm OR topic:ai-agent OR topic:machine-learning) stars:>=50"
-    full_query = f"{base_query} pushed:>={since_date}"
+    window_days = int(os.getenv("GITHUB_TRENDING_WINDOW_DAYS", str(DEFAULT_GITHUB_TRENDING_WINDOW_DAYS)))
+    full_query = build_github_search_query(source.query, window_days=window_days)
     resp = await client.get(
         source.url,
         params={
@@ -246,7 +294,7 @@ async def fetch_github_search(client: httpx.AsyncClient, source: SourceConfig) -
             "order": "desc",
             "per_page": str(source.max_items),
         },
-        headers={"Accept": "application/vnd.github+json"},
+        headers=build_github_api_headers(),
     )
     resp.raise_for_status()
     payload = resp.json()
@@ -262,8 +310,12 @@ async def fetch_github_search(client: httpx.AsyncClient, source: SourceConfig) -
         stars = repo.get("stargazers_count", 0)
         language = repo.get("language") or "Unknown"
         topics = ", ".join((repo.get("topics") or [])[:6])
-        summary = f"Repository: {full_name} | Stars: {stars} | Language: {language} | Topics: {topics} | Description: {desc}"
-        published_at = parse_to_iso_date(repo.get("pushed_at") or repo.get("updated_at") or repo.get("created_at"))
+        created_at = parse_to_iso_date(repo.get("created_at"))
+        summary = (
+            f"Repository: {full_name} | Stars: {stars} | Created: {created_at} | "
+            f"Language: {language} | Topics: {topics} | Description: {desc}"
+        )
+        published_at = parse_to_iso_date(repo.get("pushed_at") or repo.get("created_at") or repo.get("updated_at"))
         dedup_key = compute_dedup_key(url)
         candidates.append(
             RawCandidate(
@@ -363,8 +415,118 @@ def deduplicate_candidates(
         seen_keys.add(canon_url)
         unique_new.append(cand)
 
-    unique_new.sort(key=lambda c: (c.published_at, c.id), reverse=True)
+    # Preserve upstream ranking / source order within each publication date (stable sort)
+    unique_new.sort(key=lambda c: c.published_at, reverse=True)
     return unique_new
+
+
+def _pop_round_robin(queues: list[deque[RawCandidate]], limit: int) -> list[RawCandidate]:
+    """Pop up to `limit` items fairly across source queues in round-robin order."""
+    picked: list[RawCandidate] = []
+    while len(picked) < limit:
+        progressed = False
+        for queue in queues:
+            if not queue:
+                continue
+            picked.append(queue.popleft())
+            progressed = True
+            if len(picked) >= limit:
+                break
+        if not progressed:
+            break
+    return picked
+
+
+def select_candidates(
+    candidates: list[RawCandidate],
+    max_items: int,
+) -> list[RawCandidate]:
+    """Select up to `max_items` candidates newest-date-first with same-day category quotas & source round-robin.
+
+    When a single publication date contains more candidates than the remaining budget:
+    1. Pass 1 enforces soft per-category quotas in priority order (release -> engineering -> opensource -> paper)
+       and round-robins across sources within each category so ArXiv floods never crowd out lab announcements.
+    2. Pass 2 distributes any unused budget fairly across remaining source queues (prioritizing release/engineering
+       overflow, then round-robin across remaining paper/opensource sources).
+    """
+    if max_items <= 0 or not candidates:
+        return []
+
+    by_date: dict[str, list[RawCandidate]] = defaultdict(list)
+    for cand in candidates:
+        by_date[cand.published_at].append(cand)
+
+    selected: list[RawCandidate] = []
+
+    for pub_date in sorted(by_date.keys(), reverse=True):
+        remaining = max_items - len(selected)
+        if remaining <= 0:
+            break
+
+        day_items = by_date[pub_date]
+
+        # Group by category -> source while preserving each source's original ranking order
+        by_cat_source: dict[str, dict[str, deque[RawCandidate]]] = {
+            cat: {} for cat in CATEGORY_PRIORITY
+        }
+        for cand in day_items:
+            cat_bucket = by_cat_source.setdefault(cand.default_category, {})
+            if cand.source not in cat_bucket:
+                cat_bucket[cand.source] = deque()
+            cat_bucket[cand.source].append(cand)
+
+        category_order = list(CATEGORY_PRIORITY) + [
+            cat for cat in by_cat_source if cat not in CATEGORY_PRIORITY
+        ]
+
+        # If the entire day fits inside remaining budget, take all in priority + source round-robin order
+        if len(day_items) <= remaining:
+            for cat in category_order:
+                queues = list(by_cat_source[cat].values())
+                selected.extend(_pop_round_robin(queues, len(day_items)))
+            continue
+
+        day_picked: list[RawCandidate] = []
+
+        # Pass 1: per-category quota reservation with intra-category source round-robin
+        for cat in category_order:
+            slots_left = remaining - len(day_picked)
+            if slots_left <= 0:
+                break
+            queues = list(by_cat_source[cat].values())
+            if not any(queues):
+                continue
+            ratio = CATEGORY_QUOTA_RATIOS.get(cat, 0.20)
+            quota = min(slots_left, max(1, int(remaining * ratio + 0.5)))
+            day_picked.extend(_pop_round_robin(queues, quota))
+
+        # Pass 2: backfill any remaining same-day slots fairly across leftover source queues
+        slots_left = remaining - len(day_picked)
+        if slots_left > 0:
+            overflow_order = list(OVERFLOW_CATEGORY_ORDER) + [
+                cat for cat in category_order if cat not in OVERFLOW_CATEGORY_ORDER
+            ]
+            # Let high-signal lab releases/engineering overflow first, then round-robin paper/opensource sources
+            for priority_cat in ("release", "engineering"):
+                if slots_left <= 0:
+                    break
+                queues = [q for q in by_cat_source.get(priority_cat, {}).values() if q]
+                if queues:
+                    extra = _pop_round_robin(queues, slots_left)
+                    day_picked.extend(extra)
+                    slots_left = remaining - len(day_picked)
+
+            if slots_left > 0:
+                leftover_queues: list[deque[RawCandidate]] = []
+                for cat in overflow_order:
+                    if cat in ("release", "engineering"):
+                        continue
+                    leftover_queues.extend(q for q in by_cat_source.get(cat, {}).values() if q)
+                day_picked.extend(_pop_round_robin(leftover_queues, slots_left))
+
+        selected.extend(day_picked)
+
+    return selected
 
 
 def strip_json_fence(raw_text: str) -> str:
@@ -553,7 +715,7 @@ def main(argv: list[str] | None = None) -> int:
 
     existing_items = load_existing_dataset(output_path)
     new_candidates = deduplicate_candidates(candidates, existing_items, retention_days=retention_days)
-    selected = new_candidates[: max(0, max_items)]
+    selected = select_candidates(new_candidates, max_items=max(0, max_items))
 
     logger.info(
         "Deduplication complete: %d existing item(s), %d unique new candidate(s), %d selected (limit=%d).",

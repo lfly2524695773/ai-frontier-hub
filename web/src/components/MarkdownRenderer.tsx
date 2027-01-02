@@ -1,4 +1,5 @@
 import { isValidElement, useMemo, useState, type ReactNode } from 'react';
+import 'katex/dist/katex.min.css';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';

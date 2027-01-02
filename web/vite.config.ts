@@ -11,10 +11,36 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'markdown-vendor': ['react-markdown', 'remark-gfm', 'remark-math', 'rehype-katex', 'rehype-highlight'],
-          'katex-vendor': ['katex'],
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (!normalized.includes('/node_modules/')) return undefined;
+          if (
+            normalized.includes('/node_modules/react/') ||
+            normalized.includes('/node_modules/react-dom/') ||
+            normalized.includes('/node_modules/react-router') ||
+            normalized.includes('/node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+          if (normalized.includes('/node_modules/katex/')) {
+            return 'katex-vendor';
+          }
+          if (
+            normalized.includes('/node_modules/react-markdown/') ||
+            normalized.includes('/node_modules/remark-') ||
+            normalized.includes('/node_modules/rehype-') ||
+            normalized.includes('/node_modules/highlight.js/') ||
+            normalized.includes('/node_modules/lowlight/') ||
+            normalized.includes('/node_modules/micromark') ||
+            normalized.includes('/node_modules/mdast-') ||
+            normalized.includes('/node_modules/hast-') ||
+            normalized.includes('/node_modules/unified/') ||
+            normalized.includes('/node_modules/unist-') ||
+            normalized.includes('/node_modules/vfile')
+          ) {
+            return 'markdown-vendor';
+          }
+          return undefined;
         },
       },
     },
