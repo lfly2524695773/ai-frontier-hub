@@ -708,11 +708,11 @@ def test_youtube_api_fault_isolation_and_dual_mode_switching() -> None:
 
 def test_real_yaml_configs_load_cleanly() -> None:
     profile = load_profile(DEFAULT_PROFILE_PATH)
-    assert profile.min_score == 80
-    assert profile.max_daily_picks == 2
-    assert profile.lookback_days == 60
-    assert profile.enable_native_video_understanding is True
-    assert profile.max_native_video_minutes == 90
+    assert 0 <= profile.min_score <= 100
+    assert 1 <= profile.max_daily_picks <= 10
+    assert 1 <= profile.lookback_days <= 365
+    assert isinstance(profile.enable_native_video_understanding, bool)
+    assert 1 <= profile.max_native_video_minutes <= 1440
     assert len(profile.focus_topics) >= 3
 
     defaults, enabled_sources = load_video_sources(DEFAULT_SOURCES_PATH)

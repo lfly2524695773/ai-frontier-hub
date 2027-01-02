@@ -2,7 +2,7 @@
 # Zero-dependency atomic JSON sync script for Debian/Ubuntu VPS.
 # Synchronizes both data.json and daily_skills.json independently so a single
 # failure never blocks or corrupts the other dataset.
-# Only relies on system tools: curl, mkdir, mv, grep, stat (plus rm/date).
+# Only relies on system tools: curl, mkdir, mktemp, chmod, mv, grep, stat, python3 (plus rm/date).
 #
 # Configuration via environment variables or editing defaults below:
 #   RAW_URL             GitHub raw URL to web/public/data/data.json
@@ -74,10 +74,11 @@ sync_json_file() {
   if [[ -z "$target_dir" || "$target_dir" == "$target" ]]; then
     target_dir="."
   fi
-  local tmp_file="${target}.tmp"
-  TMP_FILES+=("$tmp_file")
-
   mkdir -p "$target_dir"
+
+  local tmp_file
+  tmp_file="$(mktemp "${target}.tmp.XXXXXX")"
+  TMP_FILES+=("$tmp_file")
 
   local curl_opts=(-fsSL --retry 3 --max-time 30 -o "$tmp_file")
 
@@ -118,12 +119,23 @@ sync_json_file() {
     return 1
   fi
 
+  if command -v python3 >/dev/null 2>&1; then
+    if ! python3 -m json.tool "$tmp_file" >/dev/null 2>&1; then
+      warn "[${label}] Downloaded file is not valid JSON (python3 -m json.tool failed); aborting to preserve existing ${target}."
+      rm -f "$tmp_file"
+      return 1
+    fi
+  else
+    warn "[${label}] python3 not found; skipping full JSON syntax validation."
+  fi
+
   if ! grep -q "\"${required_key}\"[[:space:]]*:" "$tmp_file"; then
     warn "[${label}] Downloaded file does not contain required \"${required_key}\" JSON field; aborting."
     rm -f "$tmp_file"
     return 1
   fi
 
+  chmod 644 "$tmp_file"
   mv -f "$tmp_file" "$target"
   log "Successfully updated ${target} (${file_size} bytes)."
   return 0

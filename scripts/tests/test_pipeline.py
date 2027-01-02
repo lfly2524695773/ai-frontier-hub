@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 from datetime import date, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -167,10 +168,126 @@ def test_secret_scanner_rules_and_antigravity_hook(monkeypatch: pytest.MonkeyPat
 
 def test_secret_scanner_handles_cross_drive_or_external_temp_file(tmp_path: Path) -> None:
     # tmp_path on Windows lives on C:, while REPO_ROOT may live on D:
-    sample = tmp_path / "sync-ai-feed.sh"
+    sample = tmp_path / "vps_sync_data.sh"
     sample.write_text("#!/usr/bin/env bash\necho ok\n", encoding="utf-8")
     findings = check_secrets.scan_path(sample, base_dir=check_secrets.REPO_ROOT)
     assert findings == []
+
+
+def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args],
+        cwd=str(cwd),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+
+def _run_hook(monkeypatch: pytest.MonkeyPatch, repo_root: Path, command: str) -> dict[str, str]:
+    payload = json.dumps(
+        {
+            "toolCall": {
+                "name": "run_command",
+                "args": {"CommandLine": command},
+            }
+        }
+    )
+    stdout_buf = io.StringIO()
+    monkeypatch.setattr("sys.stdin", io.StringIO(payload))
+    monkeypatch.setattr("sys.stdout", stdout_buf)
+    code = check_secrets.handle_antigravity_hook(repo_root)
+    assert code == 0
+    return json.loads(stdout_buf.getvalue())
+
+
+def test_secret_scanner_hook_covers_commit_all_explicit_paths_and_git_push(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    repo_dir = tmp_path / "repo"
+    repo_dir.mkdir()
+
+    _git(repo_dir, "init")
+    _git(repo_dir, "config", "user.name", "Test User")
+    _git(repo_dir, "config", "user.email", "test@example.com")
+
+    # Initial clean commit + simulated upstream tracking ref origin/<branch>
+    (repo_dir / ".gitignore").write_text(".env\nscripts/.env\n", encoding="utf-8")
+    (repo_dir / "scripts").mkdir()
+    (repo_dir / "scripts" / "app.py").write_text("print('clean')\n", encoding="utf-8")
+    # Gitignored .env containing a synthetic secret must NOT trigger false positives
+    fake_google_key = "AIza" + "SyDummyTestKey123456789012345678901"
+    env_var_name = "GEMINI" + "_API_KEY"
+    (repo_dir / "scripts" / ".env").write_text(f"{env_var_name}={fake_google_key}\n", encoding="utf-8")
+
+    _git(repo_dir, "add", ".gitignore", "scripts/app.py")
+    _git(repo_dir, "commit", "-m", "initial clean commit")
+    branch = _git(repo_dir, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    head_sha = _git(repo_dir, "rev-parse", "HEAD").stdout.strip()
+
+    # Fallback mode (no upstream configured): clean initial commit should be allowed
+    decision = _run_hook(monkeypatch, repo_dir, "git push")
+    assert decision["decision"] == "allow"
+
+    # Establish upstream tracking ref (@{u} -> origin/<branch>)
+    _git(repo_dir, "remote", "add", "origin", "https://example.com/repo.git")
+    _git(repo_dir, "update-ref", f"refs/remotes/origin/{branch}", head_sha)
+    _git(repo_dir, "branch", f"--set-upstream-to=origin/{branch}", branch)
+
+    # 1. Clean commit message mentioning flags should NOT false-positive
+    decision = _run_hook(monkeypatch, repo_dir, 'git commit -m "document --no-verify and -a behavior"')
+    assert decision["decision"] == "allow"
+
+    # 2. Clean git commit -am with gitignored scripts/.env present must NOT false-positive
+    (repo_dir / "scripts" / "app.py").write_text("print('updated clean')\n", encoding="utf-8")
+    decision = _run_hook(monkeypatch, repo_dir, 'git commit -am "clean update"')
+    assert decision["decision"] == "allow"
+    decision = _run_hook(monkeypatch, repo_dir, 'git commit scripts -m "clean dir update"')
+    assert decision["decision"] == "allow"
+
+    # 3. Unstaged secret in tracked file must be BLOCKED by git commit -am / --all / explicit path
+    (repo_dir / "scripts" / "app.py").write_text(f"KEY = '{fake_google_key}'\n", encoding="utf-8")
+    for cmd in [
+        'git commit -am "oops"',
+        'git commit --all -m "oops"',
+        'git commit scripts/app.py -m "oops"',
+        'git commit -m "oops" -- scripts/app.py',
+        'git add . && git commit -m "chained add"',
+    ]:
+        decision = _run_hook(monkeypatch, repo_dir, cmd)
+        assert decision["decision"] == "deny", f"Expected deny for: {cmd}"
+        assert "scripts/app.py" in decision["reason"]
+
+    # 4. Plain `git commit -m` (without -a or path) only commits staged files; staged is clean
+    decision = _run_hook(monkeypatch, repo_dir, 'git commit -m "unrelated staged only"')
+    assert decision["decision"] == "allow"
+
+    # 5. Simulate secret committed locally (even if a follow-up commit removes it): git push MUST block
+    _git(repo_dir, "add", "scripts/app.py")
+    _git(repo_dir, "commit", "-m", "leaked commit")
+    (repo_dir / "scripts" / "app.py").write_text("print('cleaned later')\n", encoding="utf-8")
+    _git(repo_dir, "add", "scripts/app.py")
+    _git(repo_dir, "commit", "-m", "remove leak in later commit")
+
+    decision = _run_hook(monkeypatch, repo_dir, "git push")
+    assert decision["decision"] == "deny"
+    assert "scripts/app.py@" in decision["reason"]
+
+    # Also verify CLI --unpushed mode exits 1
+    assert check_secrets.main(["--unpushed", "--repo-root", str(repo_dir)]) == 1
+
+    # Also verify no-upstream fallback (HEAD --not --remotes) blocks pushing a leaked new branch
+    _git(repo_dir, "checkout", "-b", "feature/untracked-upstream")
+    decision = _run_hook(monkeypatch, repo_dir, "git push -u origin feature/untracked-upstream")
+    assert decision["decision"] == "deny"
+    assert "scripts/app.py@" in decision["reason"]
+
+    # 6. After resetting back to upstream on main branch, git push is allowed cleanly
+    _git(repo_dir, "checkout", branch)
+    _git(repo_dir, "reset", "--hard", f"origin/{branch}")
+    decision = _run_hook(monkeypatch, repo_dir, "git push")
+    assert decision["decision"] == "allow"
+    assert check_secrets.main(["--unpushed", "--repo-root", str(repo_dir)]) == 0
 
 
 def test_feed_item_fetched_at_backward_compat_and_sorting(tmp_path: Path) -> None:

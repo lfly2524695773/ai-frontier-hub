@@ -7,7 +7,7 @@
     2. Runs scripts/check_secrets.py --path web/dist to guarantee zero leaked keys in build artifacts.
     3. Packages static assets into a single .tar.gz archive locally, uploads via SCP, and extracts on remote while cleaning stale assets/ without touching Caddy/Nginx/firewall configs.
     4. Protects VPS cron-generated data/*.json by default unless -IncludeData is explicitly passed.
-    5. Optionally updates /usr/local/bin/sync-ai-feed.sh (converting to LF + secret scan) when -UpdateSyncScript is passed.
+    5. Optionally updates /usr/local/bin/vps_sync_data.sh (converting to LF + secret scan) when -UpdateSyncScript is passed.
 
 .EXAMPLE
     .\deploy.ps1 -Target "user@your-vps-host" -RemotePath "/var/www/ai-frontier-hub"
@@ -27,7 +27,8 @@ param(
     [string]$SshKey = "",
     [switch]$IncludeData,
     [switch]$SkipBuild,
-    [switch]$UpdateSyncScript
+    [switch]$UpdateSyncScript,
+    [string]$RemoteSyncScriptPath = ""
 )
 
 Set-StrictMode -Version Latest
@@ -38,7 +39,7 @@ $WebDir = Join-Path $RepoRoot "web"
 $DistDir = Join-Path $WebDir "dist"
 $SecretScanner = Join-Path $RepoRoot "scripts\check_secrets.py"
 $LocalSyncScript = Join-Path $RepoRoot "scripts\vps_sync_data.sh"
-$RemoteSyncScriptPath = "/usr/local/bin/sync-ai-feed.sh"
+$DefaultRemoteSyncScriptPath = "/usr/local/bin/vps_sync_data.sh"
 $LocalDeployEnv = Join-Path $RepoRoot ".env.deploy"
 
 # Optional: load local gitignored .env.deploy defaults if CLI params are omitted
@@ -53,8 +54,13 @@ if (Test-Path $LocalDeployEnv) {
             elseif ($k -eq "DEPLOY_REMOTE_PATH" -and -not $RemotePath) { $RemotePath = $v }
             elseif ($k -eq "DEPLOY_SSH_PORT" -and $Port -eq 22 -and $v) { $Port = [int]$v }
             elseif ($k -eq "DEPLOY_SSH_KEY" -and -not $SshKey) { $SshKey = $v }
+            elseif ($k -eq "DEPLOY_SYNC_SCRIPT_PATH" -and -not $RemoteSyncScriptPath) { $RemoteSyncScriptPath = $v }
         }
     }
+}
+
+if (-not $RemoteSyncScriptPath) {
+    $RemoteSyncScriptPath = $DefaultRemoteSyncScriptPath
 }
 
 Write-Host "==> [1/3] Building static frontend locally (web/dist)..." -ForegroundColor Cyan
@@ -87,7 +93,7 @@ if (-not $Target -or -not $RemotePath) {
     Write-Host "Pass parameters directly or create a local gitignored .env.deploy file:" -ForegroundColor Yellow
     Write-Host '  .\deploy.ps1 -Target "user@your-vps-host" -RemotePath "/var/www/ai-frontier-hub"' -ForegroundColor Gray
     Write-Host '  (Add -IncludeData on initial deployment to upload initial data/*.json)' -ForegroundColor Gray
-    Write-Host '  (Add -UpdateSyncScript to also update /usr/local/bin/sync-ai-feed.sh on VPS)' -ForegroundColor Gray
+    Write-Host "  (Add -UpdateSyncScript to also update ${RemoteSyncScriptPath} on VPS)" -ForegroundColor Gray
     exit 0
 }
 
@@ -151,7 +157,12 @@ finally {
 }
 
 if ($UpdateSyncScript) {
-    Write-Host "==> [Optional] Updating remote VPS sync script (${RemoteSyncScriptPath})..." -ForegroundColor Cyan
+    $CleanRemoteSyncScriptPath = $RemoteSyncScriptPath.Trim()
+    if ([string]::IsNullOrWhiteSpace($CleanRemoteSyncScriptPath) -or -not $CleanRemoteSyncScriptPath.StartsWith("/") -or $CleanRemoteSyncScriptPath -match "[\r\n]") {
+        throw "Unsafe or invalid -RemoteSyncScriptPath: '$RemoteSyncScriptPath' (must be a single-line absolute POSIX path)."
+    }
+
+    Write-Host "==> [Optional] Updating remote VPS sync script (${CleanRemoteSyncScriptPath})..." -ForegroundColor Cyan
     if (-not (Test-Path $LocalSyncScript)) {
         throw "Sync script not found: $LocalSyncScript"
     }
@@ -159,7 +170,7 @@ if ($UpdateSyncScript) {
     # Normalize to LF line endings in a temp file and pass through the Hard Security Gate
     $RawContent = [System.IO.File]::ReadAllText($LocalSyncScript)
     $LfContent = $RawContent.Replace("`r`n", "`n").Replace("`r", "`n")
-    $TempLfPath = Join-Path ([System.IO.Path]::GetTempPath()) ("sync-ai-feed-" + [Guid]::NewGuid().ToString("N") + ".sh")
+    $TempLfPath = Join-Path ([System.IO.Path]::GetTempPath()) ("vps_sync_data-" + [Guid]::NewGuid().ToString("N") + ".sh")
 
     try {
         $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
@@ -170,17 +181,18 @@ if ($UpdateSyncScript) {
             throw "Security Gate BLOCKED sync script upload! Secret detected in scripts/vps_sync_data.sh."
         }
 
-        & scp @ScpBaseArgs $TempLfPath "${Target}:${RemoteSyncScriptPath}"
+        & scp @ScpBaseArgs $TempLfPath "${Target}:${CleanRemoteSyncScriptPath}"
         if ($LASTEXITCODE -ne 0) {
-            throw "Failed to upload sync script to ${Target}:${RemoteSyncScriptPath} (exit code $LASTEXITCODE)."
+            throw "Failed to upload sync script to ${Target}:${CleanRemoteSyncScriptPath} (exit code $LASTEXITCODE)."
         }
 
-        & ssh @SshBaseArgs $Target "chmod +x ${RemoteSyncScriptPath}"
+        $EscapedSyncScriptPath = $CleanRemoteSyncScriptPath.Replace("'", "'\''")
+        & ssh @SshBaseArgs $Target "chmod +x '$EscapedSyncScriptPath'"
         if ($LASTEXITCODE -ne 0) {
-            throw "Failed to chmod +x ${RemoteSyncScriptPath} via SSH (exit code $LASTEXITCODE)."
+            throw "Failed to chmod +x ${CleanRemoteSyncScriptPath} via SSH (exit code $LASTEXITCODE)."
         }
 
-        Write-Host "    Updated and marked executable: ${RemoteSyncScriptPath} (LF normalized)" -ForegroundColor Green
+        Write-Host "    Updated and marked executable: ${CleanRemoteSyncScriptPath} (LF normalized)" -ForegroundColor Green
     }
     finally {
         if (Test-Path $TempLfPath) {

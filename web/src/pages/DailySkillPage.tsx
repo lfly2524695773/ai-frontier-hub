@@ -358,7 +358,7 @@ export function DailySkillPage({
             每日 AI 实战精选
           </h1>
           <p className="text-xs leading-relaxed text-zinc-500 sm:text-sm dark:text-zinc-400">
-            从 YouTube 与 B 站白名单硬核创作者中，结合个人学习画像每天精选 0~2 个近 {dataset?.lookback_days ?? 60} 天高含金量 AI 实战视频（≥ {dataset?.min_score ?? 80} 分 · 宁缺毋滥）。
+            从 YouTube 与 B 站白名单硬核创作者中，结合个人学习画像每天精选 0~{dataset?.max_daily_picks ?? 2} 个近 {dataset?.lookback_days ?? 60} 天高含金量 AI 实战视频（≥ {dataset?.min_score ?? 80} 分 · 宁缺毋滥）。
           </p>
         </div>
 

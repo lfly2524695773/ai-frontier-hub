@@ -1,12 +1,12 @@
 # 零成本自动化更新上线指南
 
-本方案采用 **GitHub Actions 云端定时抓取 + DMIT VPS 单向 `curl` 定时拉取**，VPS 端零 Python/Node 依赖、不暴露 SSH 密钥给 GitHub，且通过 `.tmp` 校验 + `mv -f` 原子替换保证线上 `data.json` 绝不被损坏。
+本方案采用 **GitHub Actions 云端定时抓取 + DMIT VPS 单向 `curl` 定时拉取**，VPS 端零 Node/常驻后端依赖、不暴露 SSH 密钥给 GitHub，且通过临时文件完整性校验（非空、非 HTML、`python3 -m json.tool` 语法解析与必需字段检查）+ `mv -f` 原子替换保证线上 `data.json` 与 `daily_skills.json` 绝不被损坏。
 
 ```text
-07:00 CST (23:00 UTC)  GitHub Actions (.github/workflows/daily-fetch.yml)
-                         └─ uv run fetch_and_build.py -> check_secrets.py -> push data.json
-07:10 CST              DMIT VPS cron (scripts/vps_sync_data.sh)
-                         └─ curl -> 校验非空且含 "items" -> mv -f 原子替换线上 data.json
+00:00 CST (16:00 UTC)  GitHub Actions (.github/workflows/daily-fetch.yml)
+                         └─ uv run fetch_and_build.py & fetch_daily_skills.py -> check_secrets.py -> push JSON datasets
+00:30 CST (16:30 UTC)  DMIT VPS cron (/usr/local/bin/vps_sync_data.sh)
+                         └─ curl -> 校验非空、非 HTML、合法 JSON 且含必需字段 -> mv -f 原子替换线上 data.json & daily_skills.json
 ```
 
 ---
@@ -17,8 +17,9 @@
 
 进入 GitHub 仓库 **Settings → Secrets and variables → Actions**：
 
-1. **Repository secrets**（必填）：
-   - `GEMINI_API_KEY`：填入你的 Gemini API Key。
+1. **Repository secrets**：
+   - `GEMINI_API_KEY`（必填）：填入你的 Gemini API Key。
+   - `YOUTUBE_API_KEY`（可选，推荐）：配置后每日实战自动启用 YouTube Data API v3，避开机房 IP RSS 限流。
 2. **Repository variables**（可选）：
    - `GEMINI_MODEL`：如需覆盖默认模型（当前默认 `gemini-3.5-flash-lite`），在此添加；不设置则自动使用脚本默认值。
 
@@ -33,9 +34,9 @@
 1. 推送 `.github/workflows/daily-fetch.yml` 到 `main` 分支。
 2. 打开仓库 **Actions → Daily AI Frontier Fetch → Run workflow** 手动触发一次。
 3. 确认以下环节全部绿色通过：
-   - `uv sync --frozen --no-dev` 与 `uv run fetch_and_build.py`
-   - `python3 scripts/check_secrets.py --path web/public/data/data.json`
-   - 仅有改动时以 `github-actions[bot]` 提交 `chore(data): daily AI frontier digest update [skip ci]`。
+   - `uv sync --frozen --no-dev`、`uv run fetch_and_build.py` 与 `uv run fetch_daily_skills.py`
+   - `python3 scripts/check_secrets.py --path web/public/data/data.json` 与 `web/public/data/daily_skills.json`
+   - 仅有改动时以 `github-actions[bot]` 提交 `chore(data): daily AI frontier & skill digest update [skip ci]`。
 
 ---
 
@@ -45,8 +46,10 @@
 
 | 变量 | 说明 | 默认值 |
 | --- | --- | --- |
-| `RAW_URL` | GitHub Raw 文件地址 | `https://raw.githubusercontent.com/<owner>/<repo>/main/web/public/data/data.json`（已预填当前仓库） |
-| `TARGET_FILE` | 线上静态数据文件路径 | `/var/www/node.lfly520.top/data/data.json` |
+| `RAW_URL` | GitHub Raw `data.json` 地址 | `https://raw.githubusercontent.com/<owner>/<repo>/main/web/public/data/data.json`（已预填当前仓库） |
+| `TARGET_FILE` | 线上静态 `data.json` 路径 | `/var/www/node.lfly520.top/data/data.json` |
+| `SKILLS_RAW_URL` | GitHub Raw `daily_skills.json` 地址 | `https://raw.githubusercontent.com/<owner>/<repo>/main/web/public/data/daily_skills.json`（已预填当前仓库） |
+| `SKILLS_TARGET_FILE` | 线上静态 `daily_skills.json` 路径 | `/var/www/node.lfly520.top/data/daily_skills.json` |
 | `GITHUB_TOKEN_FILE` | 私有仓库 PAT 文件路径（权限必须为 `600`） | 留空（Public 仓库） |
 
 ### 场景 A：Public 仓库（推荐，最简）
@@ -77,7 +80,14 @@
 
 ### 3.1 上传并试跑拉取脚本
 
-在本地将 `scripts/vps_sync_data.sh` 复制到 VPS（例如 `/usr/local/bin/vps_sync_data.sh`），或直接将脚本内容放到 VPS 后赋予执行权限：
+推荐在本地通过根目录部署脚本自动上传（自动完成 LF 换行转换、密钥门禁扫描与 `chmod +x`，默认上传至 `/usr/local/bin/vps_sync_data.sh`，也可通过 `-RemoteSyncScriptPath` 或 `.env.deploy` 中的 `DEPLOY_SYNC_SCRIPT_PATH` 覆盖）：
+
+```powershell
+# 在本地 Windows 仓库根目录执行
+.\deploy.ps1 -UpdateSyncScript
+```
+
+或在 VPS 上手动安装并试跑：
 
 ```bash
 # 在 VPS 上执行
@@ -93,11 +103,16 @@ sudo GITHUB_TOKEN_FILE=/etc/ai-frontier-hub/github_raw_token /usr/local/bin/vps_
 确认输出类似：
 
 ```text
-[2026-12-27 07:10:02] Downloading data.json from https://raw.githubusercontent.com/...
-[2026-12-27 07:10:03] Successfully updated /var/www/node.lfly520.top/data/data.json (18420 bytes).
+[2026-12-27 00:30:02] Downloading data.json from https://raw.githubusercontent.com/...
+[2026-12-27 00:30:03] Successfully updated /var/www/node.lfly520.top/data/data.json (18420 bytes).
+[2026-12-27 00:30:03] Downloading daily_skills.json from https://raw.githubusercontent.com/...
+[2026-12-27 00:30:04] Successfully updated /var/www/node.lfly520.top/data/daily_skills.json (29085 bytes).
+[2026-12-27 00:30:04] All datasets synchronized cleanly.
 ```
 
-### 3.2 配置 `crontab`（每天北京时间 07:10）
+### 3.2 配置 `crontab`（每天北京时间 00:30）
+
+GitHub Actions 每日北京时间 `00:00`（`16:00 UTC`）触发，单次任务超时上限 20 分钟；建议 VPS 在 **北京时间 `00:30`（`16:30 UTC`）** 拉取，留足云端执行与 Raw CDN 刷新缓冲时间。
 
 先检查 VPS 当前系统时区：
 
@@ -109,25 +124,25 @@ timedatectl | grep "Time zone"
 
 - **若 VPS 时区为 `Asia/Shanghai` (CST, UTC+8)**：
   ```cron
-  # Public 仓库：每天北京时间 07:10 拉取
-  10 7 * * * /usr/local/bin/vps_sync_data.sh >> /var/log/ai-frontier-sync.log 2>&1
+  # Public 仓库：每天北京时间 00:30 拉取
+  30 0 * * * /usr/local/bin/vps_sync_data.sh >> /var/log/ai-frontier-sync.log 2>&1
 
   # Private 仓库（二选一）：
-  # 10 7 * * * GITHUB_TOKEN_FILE=/etc/ai-frontier-hub/github_raw_token /usr/local/bin/vps_sync_data.sh >> /var/log/ai-frontier-sync.log 2>&1
+  # 30 0 * * * GITHUB_TOKEN_FILE=/etc/ai-frontier-hub/github_raw_token /usr/local/bin/vps_sync_data.sh >> /var/log/ai-frontier-sync.log 2>&1
   ```
 
 - **若 VPS 时区为 `UTC`（未改为东八区）**：
-  北京时间 07:10 对应 UTC **23:10**：
+  北京时间 00:30 对应 UTC **16:30**：
   ```cron
-  # Public 仓库：每天北京时间 07:10（UTC 23:10）拉取
-  10 23 * * * /usr/local/bin/vps_sync_data.sh >> /var/log/ai-frontier-sync.log 2>&1
+  # Public 仓库：每天北京时间 00:30（UTC 16:30）拉取
+  30 16 * * * /usr/local/bin/vps_sync_data.sh >> /var/log/ai-frontier-sync.log 2>&1
 
   # Private 仓库（二选一）：
-  # 10 23 * * * GITHUB_TOKEN_FILE=/etc/ai-frontier-hub/github_raw_token /usr/local/bin/vps_sync_data.sh >> /var/log/ai-frontier-sync.log 2>&1
+  # 30 16 * * * GITHUB_TOKEN_FILE=/etc/ai-frontier-hub/github_raw_token /usr/local/bin/vps_sync_data.sh >> /var/log/ai-frontier-sync.log 2>&1
   ```
 
 > [!TIP]
-> 建议直接将 VPS 时区统一为东八区（`sudo timedatectl set-timezone Asia/Shanghai`），再使用 `10 7 * * *`，避免后续维护时区换算出错。
+> 建议直接将 VPS 时区统一为东八区（`sudo timedatectl set-timezone Asia/Shanghai`），再使用 `30 0 * * *`，避免后续维护时区换算出错。若担心 GitHub Actions 整点调度偶发排队延迟，也可设为 `30 0,7 * * *` 每日拉取两次。
 
 ### 3.3 查看拉取日志
 
